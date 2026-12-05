@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { brandDealsFromRawRows } from "../src/features/autumn/brand-deals-brief.ts";
+import { addYouTubeDetails } from "../src/features/autumn/youtube-videos.ts";
 
 const [fixturePath, email] = process.argv.slice(2);
 if (!fixturePath || !email) {
@@ -21,7 +22,8 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SER
 
 const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
 const found = brandDealsFromRawRows(fixture.output.rows);
-const deals = { niche: found.niche, autumnTaskId: fixture.task_id, brands: found.brands };
+const brands = await addYouTubeDetails(found.brands);
+const deals = { niche: found.niche, autumnTaskId: fixture.task_id, brands };
 
 const users = await supabase.auth.admin.listUsers();
 if (users.error) {

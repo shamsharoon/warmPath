@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowUpRight, PenLine, Route as RouteIcon } from "lucide-react";
+import { ArrowUpRight, PenLine, Play, Route as RouteIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import type { BrandDeal, SponsoredPost } from "@/features/autumn/brand-deals-brief";
+import { youTubeVideoId } from "@/features/autumn/youtube-videos";
 import { Avatar } from "./avatar";
 
 // The stage for the user's brand deals: one card per brand, with real
@@ -69,6 +70,56 @@ function OutLink({ href, children }: { href: string; children: React.ReactNode }
   );
 }
 
+// The sponsored video itself. YouTube posts show their thumbnail and play
+// on the card when clicked; anything else links out.
+function PostVideo({ post }: { post: SponsoredPost }) {
+  const [playing, setPlaying] = useState(false);
+  const videoId = youTubeVideoId(post.url);
+
+  if (videoId === null) {
+    return post.url ? (
+      <OutLink href={post.url}>Open on {hostOf(post.url) ?? "source"}</OutLink>
+    ) : (
+      <p className="text-[12px] text-muted-foreground">No link to the post. Verify first.</p>
+    );
+  }
+
+  if (playing) {
+    return (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
+        title={post.title ?? "Sponsored video"}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+        className="aspect-video w-full rounded-xl bg-black"
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setPlaying(true)}
+      aria-label={`Play ${post.title ?? "sponsored video"}`}
+      className="group relative block aspect-video w-full overflow-hidden rounded-xl bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        className="size-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+      />
+      <span className="absolute inset-0 grid place-items-center bg-black/10 transition-colors duration-150 group-hover:bg-black/25">
+        <span className="grid size-10 place-items-center rounded-full bg-black/70 text-white">
+          <Play className="ml-0.5 size-4 fill-current" />
+        </span>
+      </span>
+    </button>
+  );
+}
+
 function PostRow({
   post,
   busy,
@@ -85,7 +136,11 @@ function PostRow({
     if (part) meta.push(part);
   }
   return (
-    <li className="flex flex-col gap-2">
+    <li className="flex flex-col gap-2.5">
+      <PostVideo post={post} />
+      {post.title ? (
+        <p className="line-clamp-2 text-[13px] leading-snug font-medium">{post.title}</p>
+      ) : null}
       <div className="flex items-center gap-2.5">
         <Avatar id={creator.profileUrl ?? name} name={name} profileUrl={creator.profileUrl} />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -115,19 +170,11 @@ function PostRow({
           Ask for an intro
         </button>
       </div>
-      <div className="flex flex-col gap-1 pl-[2.875rem]">
-        {post.title ? (
-          <p className="line-clamp-2 text-[13px] leading-snug text-foreground/85">{post.title}</p>
-        ) : null}
-        {post.disclosure ? (
-          <p className="line-clamp-2 text-[12px] text-muted-foreground">&ldquo;{post.disclosure}&rdquo;</p>
-        ) : null}
-        {post.url ? (
-          <OutLink href={post.url}>Watch on {hostOf(post.url) ?? "source"}</OutLink>
-        ) : (
-          <p className="text-[12px] text-muted-foreground">No link to the post. Verify first.</p>
-        )}
-      </div>
+      {post.disclosure ? (
+        <p className="line-clamp-2 text-[12px] text-muted-foreground">
+          Paid: &ldquo;{post.disclosure}&rdquo;
+        </p>
+      ) : null}
     </li>
   );
 }
@@ -171,7 +218,7 @@ function BrandCard({
       <div className="flex flex-col gap-3">
         <Label>Creators they paid</Label>
         {deal.posts.length > 0 ? (
-          <ul className="flex flex-col gap-4">
+          <ul className="flex flex-col gap-6">
             {deal.posts.map((post, postIndex) => (
               <PostRow
                 key={post.url ?? `${post.creator.name}-${postIndex}`}

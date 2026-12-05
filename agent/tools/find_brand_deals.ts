@@ -85,7 +85,7 @@ export default defineWorkflowTool({
     const deals: SavedBrandDeals = {
       niche: niche ?? found.niche,
       autumnTaskId: run.taskId,
-      brands: found.brands,
+      brands: await withYouTubeDetails(found.brands),
     };
     const saveErrors = await saveDeals(userId, resolved, deals);
     return {
@@ -97,6 +97,12 @@ export default defineWorkflowTool({
     };
   },
 });
+
+async function withYouTubeDetails(brands: BrandDeal[]) {
+  "use step";
+  const { addYouTubeDetails } = await import("@/features/autumn/youtube-videos");
+  return addYouTubeDetails(brands);
+}
 
 async function loadSaved(userId: string): Promise<SavedBrandDeals | null> {
   "use step";
