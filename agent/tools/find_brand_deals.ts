@@ -11,8 +11,9 @@ import {
   type SavedBrandDeals,
 } from "@/features/autumn/brand-deals-brief";
 import { runAutumnTask } from "../lib/autumn-run";
-import { loadMe, signedInUserId } from "../lib/me";
-import type { ResolvedPerson } from "../lib/resolve-person";
+import { signedInUserId } from "../lib/me";
+import { resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
+import { personInputSchema } from "../lib/schemas";
 
 // Finds brands that pay creators like the user, with real sponsored posts
 // and the creators who made them. Those creators are the warm way in: one
@@ -22,8 +23,9 @@ import type { ResolvedPerson } from "../lib/resolve-person";
 
 export default defineWorkflowTool({
   description:
-    "Find brand deals for the signed-in user, who is the creator: brands that recently paid creators in the same niche, with up to three real sponsored posts each and the creators who made them, plus the brand's creator program and partnerships contact. Uses saved deals when we have them (free). Otherwise researches with Autumn (several minutes, about 120 credits) and saves them. Afterwards, offer get_warm_lead from the user to one of the paid creators: a creator who worked with the brand is a warmer way in than a cold message to the brand. If it says it doesn't know who the user is, ask their full name, call set_my_profile, then call this again.",
+    "Find brand deals for the signed-in user, who is the creator: brands that recently paid creators in the same niche, with up to three real sponsored posts each and the creators who made them, plus the brand's creator program and partnerships contact. Pass the user's own name as `me`. Uses the deals saved on this login when there are some (free). Otherwise researches with Autumn (several minutes, about 120 credits) and saves them. Afterwards, offer get_warm_lead from the user to one of the paid creators: a creator who worked with the brand is a warmer way in than a cold message to the brand.",
   inputSchema: z.object({
+    me: personInputSchema.describe("The signed-in user, by the name they gave you."),
     niche: z
       .string()
       .optional()
@@ -46,30 +48,28 @@ export default defineWorkflowTool({
       .default(false)
       .describe("Research again even if saved deals exist. Costs credits."),
   }),
-  async task({ niche, audience, maxBrands, refresh }, ctx) {
+  async task({ me, niche, audience, maxBrands, refresh }, ctx) {
     "use workflow";
     const userId = signedInUserId(ctx.session);
     if (userId === null) {
       throw new Error("Brand deals are for the signed-in user. Sign in to Warm Path first.");
     }
-    const resolved = await loadMe(userId);
-    if (resolved === null) {
-      throw new Error(
-        "I don't know who the user is yet. Ask for their full name, call set_my_profile, then try again.",
-      );
-    }
 
     if (!refresh) {
-      const saved = await loadSaved(resolved.profileUrl);
+      const saved = await loadSaved(userId);
       if (saved !== null) {
-        return { creator: resolved, fromSaved: true, ...upgradeSavedDeals(saved) };
+        return { fromSaved: true, ...upgradeSavedDeals(saved) };
       }
     }
+
+    // Looked up fresh from the name each time; nothing about who the user
+    // is gets saved.
+    const resolved = await resolvePerson(me, ctx.abortSignal);
 
     const run = await runAutumnTask(
       {
         prompt: buildBrandDealPrompt({
-          creator: { ...resolved, hint: null },
+          creator: { ...resolved, hint: me.hint ?? null },
           niche: niche ?? null,
           audience: audience ?? null,
           maxBrands,
@@ -87,7 +87,7 @@ export default defineWorkflowTool({
       autumnTaskId: run.taskId,
       brands: found.brands,
     };
-    const saveErrors = await saveDeals(resolved, deals);
+    const saveErrors = await saveDeals(userId, resolved, deals);
     return {
       creator: resolved,
       fromSaved: false,
@@ -98,34 +98,24 @@ export default defineWorkflowTool({
   },
 });
 
-async function loadSaved(creatorUrl: string): Promise<SavedBrandDeals | null> {
+async function loadSaved(userId: string): Promise<SavedBrandDeals | null> {
   "use step";
-  const { DB_UTILS } = await import("@/features/research/db/dbUtils");
-  const person = await DB_UTILS.getSavedPerson(creatorUrl);
-  if (person.err || person.val === null) {
-    return null;
-  }
-  const deals = person.val.info?.brand_deals as SavedBrandDeals | undefined;
-  if (!deals || deals.brands.length === 0) {
-    return null;
-  }
-  return deals;
+  const { getUserBrandDeals } = await import("@/features/auth/user-brand-deals");
+  const found = await getUserBrandDeals(userId);
+  return found.ok ? found.val : null;
 }
 
-// The full list goes on the user. Each paid creator and brand contact is
-// saved as a person so get_warm_lead can route to them.
-async function saveDeals(creator: ResolvedPerson, deals: SavedBrandDeals) {
+// The full list goes on the signed-in login. Each paid creator and brand
+// contact is saved as a person so get_warm_lead can route to them.
+async function saveDeals(userId: string, creator: ResolvedPerson, deals: SavedBrandDeals) {
   "use step";
   const { DB_UTILS } = await import("@/features/research/db/dbUtils");
+  const { saveUserBrandDeals } = await import("@/features/auth/user-brand-deals");
   const saveErrors: string[] = [];
 
-  const savedCreator = await DB_UTILS.savePersonInfo({
-    profileUrl: creator.profileUrl,
-    name: creator.name,
-    info: { brand_deals: deals },
-  });
-  if (savedCreator.err) {
-    saveErrors.push(savedCreator.val.message);
+  const savedForUser = await saveUserBrandDeals(userId, deals);
+  if (savedForUser.err) {
+    saveErrors.push(savedForUser.val.message);
   }
 
   for (const deal of deals.brands) {

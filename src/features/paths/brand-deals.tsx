@@ -11,7 +11,7 @@ import { Avatar } from "./avatar";
 // creators for an intro beats a cold message to the brand.
 
 export type BrandDealsOutput = {
-  creator: { name: string | null; profileUrl: string };
+  creator?: { name: string | null; profileUrl: string };
   niche: string | null;
   brands: BrandDeal[];
   fromSaved?: boolean;
