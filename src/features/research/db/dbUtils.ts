@@ -283,7 +283,8 @@ async function getSavedPerson(
   return parsePerson(found.data);
 }
 
-// Saved people whose name contains `name`, ignoring case. At most 5.
+// Saved people whose name contains the first word of `name`, ignoring
+// case. At most 20.
 async function findPeopleByName(
   name: string,
 ): Promise<Result<SavedPerson[], SaveFailure>> {
@@ -292,12 +293,14 @@ async function findPeopleByName(
     return Err(client.val);
   }
 
-  const pattern = `%${name.trim().replace(/[%_]/g, "")}%`;
+  // Match on the first word, then let the caller check the rest.
+  const firstWord = name.trim().split(/\s+/)[0] ?? "";
+  const pattern = `%${firstWord.replace(/[%_]/g, "")}%`;
   const found = await client.val
     .from("people")
     .select(PERSON_COLUMNS)
     .ilike("name", pattern)
-    .limit(5);
+    .limit(20);
   if (found.error) {
     return Err(new DBError(found.error, "Could not search people."));
   }
