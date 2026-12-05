@@ -1,4 +1,21 @@
 import fixture from "../../../fixtures/warm-path-sample.mock.json";
+import { PLAZA } from "@/lib/flags";
+
+// PROTOTYPE, Plaza flag only: Ali Shamsi joins the personal network so the
+// Plaza can show a character built from a real headshot. Never shown with
+// the flag off.
+if (PLAZA) {
+  const personal = fixture.networks.find((network) => network.id === "personal");
+  if (personal && !personal.known_contacts.some((contact) => contact.name === "Ali Shamsi")) {
+    personal.known_contacts.push({
+      name: "Ali Shamsi",
+      profile_url: "https://warmpath.example/people/ali",
+      relationship: "project_collaborator",
+      strength: "medium",
+      confirmed_by_owner: true,
+    });
+  }
+}
 
 // PROTOTYPE. Path search and ranking over the mock fixture, so the UI and the
 // eve tool have something real to call. Vincent's graph tool replaces this:

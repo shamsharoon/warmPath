@@ -1,27 +1,31 @@
-// Stock ElevenLabs voices from the default library. Never a clone of the real
-// person: the persona is a practice partner, not an impersonation. The model
-// picks one that fits the persona; the user can switch it in the room.
+// Stock voices through Vercel AI Gateway (same AI_GATEWAY_API_KEY as the
+// models). Never a clone of the real person: the persona is a practice
+// partner, not an impersonation. The persona model picks one that fits; the
+// user can switch it in the room.
+//
+// Grok TTS (xAI) and MAI-Voice Flash (Microsoft) both came back in ~0.6 s
+// for a sentence in our tests, which keeps the back-and-forth snappy.
+const GROK = "spacexai/grok-tts";
+const MAI = "microsoft/mai-voice-2.1-flash";
+
 export const VOICES = {
-  sarah: { id: "EXAVITQu4vr4xnSDxMaL", label: "Sarah, soft" },
-  laura: { id: "FGY2WhTYpPnrIDTdsKH5", label: "Laura, upbeat" },
-  alice: { id: "Xb7hH8MSUJpSbSDYk0k2", label: "Alice, crisp British" },
-  matilda: { id: "XrExE9yKIg1WjnnlVkGX", label: "Matilda, friendly" },
-  jessica: { id: "cgSgspJ2msm6clMCkdW9", label: "Jessica, expressive" },
-  lily: { id: "pFZP5JQG7iQjIQuC4Bku", label: "Lily, warm British" },
-  river: { id: "SAz9YHcvj6GT2YYXdXww", label: "River, relaxed" },
-  george: { id: "JBFqnCBsd6RMkjVDRZzb", label: "George, warm British" },
-  charlie: { id: "IKne3meq5aSn9XLyUdCD", label: "Charlie, casual" },
-  liam: { id: "TX3LPaxmHKxFdv7VOQHJ", label: "Liam, young" },
-  will: { id: "bIHbv24MWmeRgasZH58o", label: "Will, easygoing" },
-  chris: { id: "iP95p4xoKVk53GoZ742B", label: "Chris, laid-back" },
-  brian: { id: "nPczCjzI2devNBz1zQrb", label: "Brian, deep" },
-  daniel: { id: "onwK4e9ZLuTAKqWW03F9", label: "Daniel, formal" },
+  ara: { model: GROK, voice: "ara", label: "Ara, warm", hint: "woman, warm and friendly", backup: "iris" },
+  eve: { model: GROK, voice: "eve", label: "Eve, upbeat", hint: "woman, bright and upbeat", backup: "iris" },
+  iris: { model: MAI, voice: "Iris", label: "Iris, clear", hint: "woman, clear and even", backup: "ara" },
+  leo: { model: GROK, voice: "leo", label: "Leo, steady", hint: "man, steady and assured", backup: "grant" },
+  rex: { model: GROK, voice: "rex", label: "Rex, direct", hint: "man, confident and direct", backup: "grant" },
+  sal: { model: GROK, voice: "sal", label: "Sal, relaxed", hint: "man, smooth and relaxed", backup: "jasper" },
+  grant: { model: MAI, voice: "Grant", label: "Grant, low", hint: "man, low and warm", backup: "rex" },
+  jasper: { model: MAI, voice: "Jasper", label: "Jasper, light", hint: "man, light and friendly", backup: "sal" },
 } as const;
 
 export type VoiceKey = keyof typeof VOICES;
 
 export const VOICE_KEYS = Object.keys(VOICES) as [VoiceKey, ...VoiceKey[]];
 
-export function voiceIdFor(key: string): string | null {
-  return key in VOICES ? VOICES[key as VoiceKey].id : null;
+export function isVoiceKey(key: string): key is VoiceKey {
+  return key in VOICES;
 }
+
+// For the persona prompt: "ara (woman, warm and friendly), ...".
+export const VOICE_MENU = VOICE_KEYS.map((key) => `${key} (${VOICES[key].hint})`).join(", ");

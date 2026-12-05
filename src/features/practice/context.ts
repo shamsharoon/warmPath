@@ -1,4 +1,5 @@
 import { GOALS, type Hop, type PathResult, type Route, tiesOf } from "@/features/paths/graph";
+import { PUBLIC_BACKGROUND } from "./profiles";
 import type { PracticeContext } from "./types";
 
 // Turns what the stage already shows into the practice room's brief: who
@@ -46,6 +47,7 @@ export function practiceContextFor(
     target,
     topic: result.search.topic ?? null,
     goal: result.search.goal ? (GOALS[result.search.goal] ?? result.search.goal) : null,
+    background: PUBLIC_BACKGROUND[personId] ?? [],
     tieToYou: contact ? { label: contact.label, strength: contact.strength } : null,
     evidence: hops.slice(0, 12).map((hop) => {
       const otherId = hop.from === personId ? hop.to : hop.from;

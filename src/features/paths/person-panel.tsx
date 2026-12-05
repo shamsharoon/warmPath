@@ -26,6 +26,7 @@ export function PersonPanel({
   onDraft,
   onReach,
   onPractice,
+  talking = false,
 }: {
   personId: string;
   result: PathResult;
@@ -37,7 +38,10 @@ export function PersonPanel({
   onRestore: (personId: string) => void;
   onDraft: (route: Route) => void;
   onReach: (personId: string) => void;
-  onPractice: (personId: string) => void;
+  // Left out when the Plaza flag is off: no practice button then.
+  onPractice?: (personId: string) => void;
+  // Mid-practice with this person: practising and excluding make no sense.
+  talking?: boolean;
 }) {
   const person = result.people[personId];
   const everyRoute = [...result.routes, ...result.leads];
@@ -68,7 +72,8 @@ export function PersonPanel({
   const draftable =
     route && route.status === "route" && route.people.includes(personId) ? route : null;
   const reachable = browsing && !contact && personId !== result.owner.id;
-  const practicable = personId !== result.owner.id;
+  const practicable = Boolean(onPractice) && personId !== result.owner.id && !talking;
+  const excludable = Boolean(contact) && !talking;
 
   return (
     <aside className="ml-2 flex h-full w-[19rem] flex-col rounded-2xl bg-card">
@@ -193,7 +198,7 @@ export function PersonPanel({
         ) : null}
       </div>
 
-      {draftable || contact || reachable || practicable ? (
+      {draftable || excludable || reachable || practicable ? (
         <footer className="flex flex-col gap-2 p-4">
           {reachable ? (
             <button
@@ -219,7 +224,7 @@ export function PersonPanel({
           {practicable ? (
             <button
               type="button"
-              onClick={() => onPractice(personId)}
+              onClick={() => onPractice?.(personId)}
               className="inline-flex items-center justify-center gap-1.5 rounded-full border border-brand/40 px-4 py-2 text-[13px] text-brand hover:border-brand hover:bg-brand/[0.06]"
             >
               <Mic className="size-3.5" />
@@ -228,7 +233,7 @@ export function PersonPanel({
                 : `Practice talking to ${first}`}
             </button>
           ) : null}
-          {contact && excluded ? (
+          {excludable && excluded ? (
             <button
               type="button"
               onClick={() => onRestore(personId)}
@@ -237,7 +242,7 @@ export function PersonPanel({
               <Undo2 className="size-3.5" />
               Ask {first} again
             </button>
-          ) : contact ? (
+          ) : excludable ? (
             <button
               type="button"
               onClick={() => onExclude(personId)}

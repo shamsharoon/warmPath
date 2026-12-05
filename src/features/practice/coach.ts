@@ -9,7 +9,7 @@ import {
   type PracticeContext,
   type Turn,
 } from "./types";
-import { VOICE_KEYS } from "./voices";
+import { VOICE_MENU } from "./voices";
 
 // Server only. Builds a practice persona from public evidence, plays it, and
 // coaches the user afterwards. Every call goes through MODEL (AI Gateway).
@@ -31,6 +31,9 @@ function facts(context: PracticeContext): string {
     );
   } else {
     lines.push(`- ${context.person.name} does not know ${context.requesterName} directly.`);
+  }
+  for (const fact of context.background) {
+    lines.push(`- About ${context.person.name}: ${fact}`);
   }
   for (const item of context.evidence) {
     const parts = [`${item.label} with ${item.withName}`];
@@ -60,7 +63,7 @@ export async function buildPersona(
         "- Ground the role and what they care about in the evidence. Hedge anything the evidence does not say.",
         "- Invent a believable temperament and objections, but never invent private facts, opinions on real controversies, or personal details.",
         "- Make them realistic, not a pushover: a busy person who needs a clear, specific, easy-to-decline ask.",
-        `- Pick a voice from: ${VOICE_KEYS.join(", ")}. Choose one that fits the temperament.`,
+        `- Pick a voice that fits their first name and temperament, from: ${VOICE_MENU}.`,
       ].join("\n"),
     });
     return Ok(output);
@@ -87,7 +90,7 @@ export function fallbackPersona(context: PracticeContext): Persona {
     opener: context.tieToYou
       ? "Oh hey! Good to see you. What's up?"
       : `Hi, I'm ${first}. Have we met?`,
-    voice: "river",
+    voice: "sal",
   };
 }
 

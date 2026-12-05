@@ -9,7 +9,9 @@ import { PathColumns } from "./path-columns";
 import { PathMark } from "./path-mark";
 import { PersonPanel } from "./person-panel";
 import { practiceContextFor } from "@/features/practice/context";
+import { unlockAudio } from "@/features/practice/use-voice";
 import { Plaza } from "@/features/plaza/plaza";
+import { PLAZA } from "@/lib/flags";
 import type { PracticeContext } from "@/features/practice/types";
 
 const EXAMPLES: Record<string, string[]> = {
@@ -73,6 +75,16 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   }
   const contentId = panelId ?? (shownId && result.people[shownId] ? shownId : null);
 
+  // Walk up to someone in the plaza and start rehearsing with them. Their
+  // info panel stays open beside the conversation.
+  function startPractice(id: string) {
+    unlockAudio();
+    setView("plaza");
+    setFocus(id);
+    setInspected(id);
+    if (practice?.person.id !== id) setPractice(practiceContextFor(result, id, route));
+  }
+
   function update(next: Search) {
     setLocal({ callId: latest?.callId ?? "", search: next });
     setPicked(null);
@@ -96,7 +108,6 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               onClick={() => {
                 setView("map");
                 setPractice(null);
-            setFocus(null);
                 setFocus(null);
                 setNetworkId(network.id);
                 update({ networkId: network.id, excluded: [] });
@@ -106,17 +117,19 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               {network.id === "personal" ? "My network" : network.name}
             </button>
           ))}
-          <button
-            type="button"
-            aria-pressed={view === "plaza"}
-            onClick={() => {
-              setView("plaza");
-              setInspected(null);
-            }}
-            className="rounded-full px-3 py-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
-          >
-            Plaza
-          </button>
+          {PLAZA ? (
+            <button
+              type="button"
+              aria-pressed={view === "plaza"}
+              onClick={() => {
+                setView("plaza");
+                setInspected(null);
+              }}
+              className="rounded-full px-3 py-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
+            >
+              Plaza
+            </button>
+          ) : null}
         </div>
 
         <span className="ml-auto rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground">
@@ -153,7 +166,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               </p>
             ) : null}
           </div>
-          {view === "plaza" ? (
+          {PLAZA && view === "plaza" ? (
             <Plaza
               result={result}
               route={route}
@@ -165,11 +178,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
                 setFocus(id);
                 setInspected(id && id !== result.owner.id ? id : null);
               }}
-              onPractice={(id) => {
-                setFocus(id);
-                setInspected(null);
-                setPractice(practiceContextFor(result, id, route));
-              }}
+              onPractice={startPractice}
               onStopPractice={() => setPractice(null)}
               onReach={(id) => {
                 update({ ...search, targetId: id });
@@ -230,7 +239,8 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
             busy={agent.status !== "idle"}
             onClose={() => {
               setInspected(null);
-              setFocus(null);
+              // Mid-conversation, closing the panel keeps you with them.
+              if (!practice) setFocus(null);
               setTrail([]);
             }}
             onReach={(id) => {
@@ -238,13 +248,9 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               setInspected(id);
             }}
             onSelect={setPicked}
-            onPractice={(id) => {
-              // Practice happens in the plaza: walk up to them there.
-              setView("plaza");
-              setFocus(id);
-              setPractice(practiceContextFor(result, id, route));
-              setInspected(null);
-            }}
+            // Practice happens in the plaza: walk up to them there.
+            onPractice={PLAZA ? startPractice : undefined}
+            talking={practice?.person.id === contentId}
             onExclude={(id) => update({ ...search, excluded: [...search.excluded, id] })}
             onRestore={(id) =>
               update({

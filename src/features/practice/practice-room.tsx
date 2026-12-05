@@ -6,14 +6,15 @@ import {
   ArrowUp,
   Check,
   Copy,
+  Keyboard,
   Lightbulb,
   Loader2,
   Mic,
   RotateCcw,
-  Square,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Presence } from "@/features/plaza/character";
+import { loadPersona } from "./preload";
 import type { Feedback, Mood, Persona, PracticeContext, Turn } from "./types";
 import { useVoice } from "./use-voice";
 import { VOICES, type VoiceKey } from "./voices";
@@ -34,27 +35,9 @@ function parseLine(raw: string): { text: string; mood: Mood | null; agrees: bool
   return { text, mood: mood ?? null, agrees };
 }
 
-// One persona request per brief, so React's double effects in dev (and a
-// quick back-and-forth) don't pay for two model calls.
-const personaRequests = new Map<string, Promise<Persona>>();
-
-function loadPersona(context: PracticeContext): Promise<Persona> {
-  const key = JSON.stringify(context);
-  let request = personaRequests.get(key);
-  if (!request) {
-    request = fetch("/api/practice/persona", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: key,
-    }).then(async (response) => {
-      const body = (await response.json()) as { persona?: Persona; error?: string };
-      if (!body.persona) throw new Error(body.error ?? "Persona failed.");
-      return body.persona;
-    });
-    request.catch(() => personaRequests.delete(key));
-    personaRequests.set(key, request);
-  }
-  return request;
+// While streaming, a tag can be half-written at the end ("[agr"): never say it.
+function speakable(text: string) {
+  return text.replace(/\[[^\]]*$/, "");
 }
 
 const SCENARIO_TITLE: Record<PracticeContext["scenario"], (c: PracticeContext) => string> = {
@@ -63,9 +46,10 @@ const SCENARIO_TITLE: Record<PracticeContext["scenario"], (c: PracticeContext) =
   reconnect: (c) => `Catch up with ${c.person.name.split(" ")[0]}`,
 };
 
-// Overlays the plaza once you've walked up to someone: their speech bubble
-// up top, the transcript and your mic at the bottom. The 3D character in the
-// middle talks with this room's voice through `presence`.
+// Overlays the plaza once you've walked up to someone. Everything floats on
+// the scene: what it's for up top, their speech bubble over their head, and
+// one big mic at the bottom. The 3D character in the middle talks with this
+// room's voice through `presence`.
 export function PracticeRoom({
   context,
   presence,
@@ -75,25 +59,27 @@ export function PracticeRoom({
   presence: React.RefObject<Presence>;
   onClose: () => void;
 }) {
-  const voice = useVoice();
+  const voice = useVoice(presence);
   const first = context.person.name.split(" ")[0];
   const [persona, setPersona] = useState<Persona | null>(null);
-  const [voiceKey, setVoiceKey] = useState<VoiceKey>("river");
+  const [voiceKey, setVoiceKey] = useState<VoiceKey>("sal");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [streaming, setStreaming] = useState<string | null>(null);
   const [mood, setMood] = useState<Mood>("neutral");
   const [agreed, setAgreed] = useState(false);
   const [draft, setDraft] = useState("");
+  const [typing, setTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hints, setHints] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [scoring, setScoring] = useState(false);
   const [copied, setCopied] = useState(false);
-  const transcriptEnd = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const speakRef = useRef(voice.speak);
   speakRef.current = voice.speak;
 
-  // Walk up: build the persona, then they say hello.
+  // Walk up: build the persona (usually ready already, see preload.ts), then
+  // they say hello.
   useEffect(() => {
     let live = true;
     loadPersona(context)
@@ -110,14 +96,14 @@ export function PracticeRoom({
   }, [context]);
 
   useEffect(() => {
-    transcriptEnd.current?.scrollIntoView({ block: "end" });
-  }, [turns, streaming]);
+    presence.current.mood = mood;
+  }, [presence, mood]);
 
   useEffect(() => {
-    presence.current.level = voice.level;
-    presence.current.mood = mood;
-  }, [presence, voice.level, mood]);
+    if (typing) input.current?.focus();
+  }, [typing]);
 
+  const thinking = streaming !== null && voice.state !== "speaking";
   const busy = streaming !== null || voice.state === "transcribing" || !persona;
 
   async function say(text: string) {
@@ -131,6 +117,8 @@ export function PracticeRoom({
     setTurns(next);
     setStreaming("");
     setMood("thinking");
+    // Speech starts with the first finished sentence, while the rest streams.
+    const utterance = voice.begin(voiceKey);
     try {
       const response = await fetch("/api/practice/reply", {
         method: "POST",
@@ -148,20 +136,23 @@ export function PracticeRoom({
         const line = parseLine(raw);
         if (line.mood) setMood(line.mood);
         setStreaming(line.text);
+        utterance.push(speakable(line.text));
       }
       const line = parseLine(raw);
       if (!line.text) {
         // The model errored mid-stream (e.g. no AI Gateway key): give the
         // line back so they can send it again.
+        voice.stop();
         setTurns(turns);
         setDraft(message);
+        setTyping(true);
         throw new Error(`${first} didn't answer. Check the AI Gateway key and try again.`);
       }
       setTurns([...next, { role: "persona", text: raw }]);
       setStreaming(null);
       setMood(line.agrees ? "happy" : (line.mood ?? "neutral"));
       if (line.agrees) setAgreed(true);
-      await voice.speak(line.text, voiceKey);
+      await utterance.end(line.text);
     } catch (cause) {
       setStreaming(null);
       setMood("neutral");
@@ -169,9 +160,36 @@ export function PracticeRoom({
     }
   }
 
+  function talk() {
+    if (!persona || streaming !== null) return;
+    voice.unlock();
+    setError(null);
+    voice.listen({
+      onText: (text) => void say(text),
+      onInterim: setDraft,
+      onError: setError,
+    });
+  }
+
+  // Space to talk, like a walkie-talkie (not while typing).
+  const talkRef = useRef(talk);
+  talkRef.current = talk;
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.code !== "Space" || event.repeat) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, button, [contenteditable]")) return;
+      event.preventDefault();
+      talkRef.current();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   async function score() {
     if (!persona) return;
     voice.stop();
+    voice.cancelListening();
     setScoring(true);
     setError(null);
     try {
@@ -201,51 +219,68 @@ export function PracticeRoom({
 
   const lines = persona ? [{ role: "persona" as const, text: persona.opener }, ...turns] : [];
   const lastPersona = [...lines].reverse().find((line) => line.role === "persona");
+  // Stays the same while a line streams in and once it lands: no flicker.
+  const personaLines = lines.filter((line) => line.role === "persona").length;
+  const lastYou = [...turns].reverse().find((line) => line.role === "user");
   const bubble =
-    streaming !== null
-      ? streaming || "…"
-      : voice.state === "listening"
-        ? null
-        : lastPersona
-          ? parseLine(lastPersona.text).text
-          : null;
+    streaming !== null ? streaming || null : lastPersona ? parseLine(lastPersona.text).text : null;
   const listening = voice.state === "listening";
+  const transcribing = voice.state === "transcribing";
+  const speaking = voice.state === "speaking";
+
+  const status = !persona
+    ? error
+      ? null
+      : `Getting to know ${first}…`
+    : listening
+      ? "Listening… pause or tap to send"
+      : transcribing
+        ? "Got it…"
+        : thinking
+          ? `${first} is thinking…`
+          : speaking
+            ? `${first} is talking. Tap to cut in`
+            : voice.canListen
+              ? "Tap to talk, or press space"
+              : "Type your reply";
 
   return (
     <motion.section
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25, ease: EASE }}
+      transition={{ duration: 0.35, ease: EASE, delay: 0.15 }}
       className="pointer-events-none absolute inset-0 z-20 flex flex-col"
     >
-      <header className="pointer-events-auto m-3 flex items-center gap-3 rounded-2xl bg-card/90 py-2 pr-3 pl-2 shadow-float backdrop-blur">
+      <header className="flex items-start gap-3 px-4 pt-3">
         <button
           type="button"
           onClick={() => {
             voice.stop();
+            voice.cancelListening();
             onClose();
           }}
-          aria-label="Back to routes"
-          className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
+          aria-label="Stop practicing"
+          title="Stop practicing"
+          className="pointer-events-auto grid size-9 shrink-0 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-sm backdrop-blur transition hover:bg-card hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
         </button>
-        <div className="flex min-w-0 flex-col">
-          <h2 className="truncate text-[17px] font-semibold tracking-tight">
+        <div className="flex min-w-0 flex-col pt-0.5">
+          <h2 className="truncate text-[16px] font-semibold tracking-tight">
             {SCENARIO_TITLE[context.scenario](context)}
           </h2>
           <p className="text-[12px] text-muted-foreground">
-            AI practice persona built from public evidence. Not the real {first}.
+            Practice persona from public evidence. Not the real {first}.
           </p>
         </div>
-        <div className="ml-auto flex items-center gap-2">
-          {voice.eleven ? (
+        <div className="pointer-events-auto ml-auto flex shrink-0 items-center gap-1.5">
+          {voice.enabled ? (
             <select
               aria-label="Voice"
               value={voiceKey}
               onChange={(event) => setVoiceKey(event.target.value as VoiceKey)}
-              className="rounded-full border bg-card px-3 py-1 text-[12px] text-muted-foreground"
+              className="h-8 rounded-full bg-card/80 px-3 text-[12px] text-muted-foreground shadow-sm backdrop-blur outline-none hover:text-foreground"
             >
               {Object.entries(VOICES).map(([key, entry]) => (
                 <option key={key} value={key}>
@@ -253,17 +288,13 @@ export function PracticeRoom({
                 </option>
               ))}
             </select>
-          ) : (
-            <span className="rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] text-muted-foreground">
-              Browser voice
-            </span>
-          )}
+          ) : null}
           <button
             type="button"
             aria-pressed={hints}
             onClick={() => setHints(!hints)}
             disabled={!persona}
-            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] text-muted-foreground hover:text-foreground aria-pressed:border-brand aria-pressed:text-brand disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-card/80 px-3 text-[12px] text-muted-foreground shadow-sm backdrop-blur hover:text-foreground aria-pressed:bg-brand aria-pressed:text-brand-foreground disabled:opacity-50"
           >
             <Lightbulb className="size-3.5" />
             Hints
@@ -279,7 +310,7 @@ export function PracticeRoom({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -8 }}
               transition={{ duration: 0.2, ease: EASE }}
-              className="pointer-events-auto absolute top-0 left-3 z-10 flex w-64 flex-col gap-3 rounded-2xl bg-card/95 p-4 text-[13px] shadow-float"
+              className="pointer-events-auto absolute top-3 left-4 z-10 flex max-h-[calc(100%-1.5rem)] w-60 flex-col gap-3 overflow-y-auto rounded-2xl bg-card/95 p-4 text-[13px] shadow-float backdrop-blur"
             >
               <div>
                 <p className="text-[12px] font-medium text-muted-foreground">Who they seem to be</p>
@@ -320,24 +351,52 @@ export function PracticeRoom({
             />
           </div>
         ) : (
-          <div className="absolute inset-x-0 top-[2%] flex justify-center px-6">
+          // Sits just above their head (the camera frames them low enough).
+          <div className="absolute inset-x-0 top-[4%] flex flex-col items-center gap-2 px-6">
             <AnimatePresence mode="wait">
               {bubble ? (
                 <motion.div
-                  key={lastPersona?.text ?? "stream"}
-                  initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  key={`line-${personaLines + (streaming !== null ? 1 : 0)}`}
+                  initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                  animate={{ opacity: listening ? 0.55 : 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.22, ease: EASE }}
-                  className="pointer-events-auto relative max-w-[30rem] rounded-2xl bg-card px-4 py-2.5 text-center text-[15px] leading-snug shadow-float"
+                  className="pointer-events-auto relative max-w-[28rem] rounded-[20px] bg-card px-4 py-2.5 text-center text-[15px] leading-snug shadow-float"
                 >
                   <p className="max-h-28 overflow-y-auto">{bubble}</p>
-                  <span className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-card" />
+                  <span className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 rounded-[2px] bg-card" />
                 </motion.div>
-              ) : !persona && !error ? (
-                <p key="arriving" className="path-shimmer rounded-full bg-card/80 px-3 py-1 text-[14px] font-medium">
-                  Getting to know {first}…
-                </p>
+              ) : thinking || !persona ? (
+                <motion.div
+                  key="dots"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="relative flex gap-1 rounded-[20px] bg-card px-4 py-3.5 shadow-float"
+                >
+                  {[0, 1, 2].map((dot) => (
+                    <motion.span
+                      key={dot}
+                      className="size-1.5 rounded-full bg-muted-foreground"
+                      animate={{ opacity: [0.3, 1, 0.3] }}
+                      transition={{ duration: 1, repeat: Infinity, delay: dot * 0.15 }}
+                    />
+                  ))}
+                  <span className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 rounded-[2px] bg-card" />
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+            <AnimatePresence>
+              {agreed ? (
+                <motion.span
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[12px] font-medium text-emerald-700"
+                >
+                  <Check className="size-3" />
+                  {first} said yes. End and score when you&apos;re ready
+                </motion.span>
               ) : null}
             </AnimatePresence>
           </div>
@@ -345,100 +404,142 @@ export function PracticeRoom({
       </div>
 
       {!feedback ? (
-        <footer className="pointer-events-auto flex flex-col gap-2 bg-gradient-to-t from-stage via-stage/90 to-transparent px-5 pt-6 pb-4">
-          <div className="flex items-center justify-center gap-2">
-            <p className="text-[14px] font-semibold">{context.person.name}</p>
-            {persona ? <p className="text-[12px] text-muted-foreground">{persona.role}</p> : null}
-            {agreed ? (
-              <motion.span
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[12px] font-medium text-emerald-700"
+        <footer className="flex flex-col items-center gap-2 bg-gradient-to-t from-stage via-stage/85 to-transparent px-4 pt-10 pb-4">
+          <AnimatePresence mode="wait">
+            {error ? (
+              <motion.p
+                key="error"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="max-w-[28rem] text-center text-[13px] text-destructive"
               >
-                <Check className="size-3" />
-                Said yes
-              </motion.span>
+                {error}
+              </motion.p>
+            ) : listening && draft ? (
+              <motion.p
+                key="interim"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="max-w-[28rem] truncate text-center text-[13px] text-foreground/70"
+              >
+                {draft}
+              </motion.p>
+            ) : lastYou && !listening ? (
+              <motion.p
+                key={lastYou.text}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="max-w-[28rem] truncate text-center text-[13px] text-muted-foreground"
+              >
+                You: {lastYou.text}
+              </motion.p>
             ) : null}
-          </div>
-          {turns.length > 0 ? (
-            <div className="max-h-28 overflow-y-auto rounded-xl px-1 text-[13px]">
-              {lines.slice(-6).map((line, index) => (
-                <p key={`${index}-${line.text.slice(0, 12)}`} className="py-0.5">
-                  <span className="font-medium">
-                    {line.role === "user" ? "You" : first}:
-                  </span>{" "}
-                  <span className="text-foreground/80">{parseLine(line.text).text}</span>
-                </p>
-              ))}
-              <div ref={transcriptEnd} />
-            </div>
-          ) : null}
+          </AnimatePresence>
 
-          {error ? <p className="text-[13px] text-destructive">{error}</p> : null}
-
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void say(draft);
-            }}
-            className="flex items-center gap-2"
-          >
-            <button
-              type="button"
-              disabled={!voice.canListen || streaming !== null || !persona}
-              onClick={() => {
-                voice.unlock();
-                voice.listen((text) => void say(text), setDraft);
-              }}
-              aria-label={listening ? "Stop and send" : "Talk"}
-              title={voice.canListen ? undefined : "This browser can't listen. Type instead."}
-              className={`grid size-11 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-40 ${
-                listening
-                  ? "practice-listening bg-brand text-brand-foreground"
-                  : "bg-foreground text-background hover:bg-foreground/85"
-              }`}
-            >
-              {voice.state === "transcribing" ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : listening ? (
-                <Square className="size-4" />
-              ) : (
-                <Mic className="size-4" />
-              )}
-            </button>
-            <div className="path-composer flex-1" data-busy={streaming !== null ? "" : undefined}>
-              <div className="flex items-center rounded-[17px] bg-card pr-1.5">
-                <input
-                  value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
-                  placeholder={listening ? "Listening…" : `Say something to ${first}`}
-                  disabled={busy}
-                  className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-[14px] outline-none placeholder:text-muted-foreground"
-                />
-                <button
-                  type="submit"
-                  disabled={busy || !draft.trim()}
-                  aria-label="Send"
-                  className="grid size-8 place-items-center rounded-full bg-brand text-brand-foreground disabled:opacity-30"
+          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
+            <div className="flex justify-end">
+              {typing ? (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void say(draft);
+                  }}
+                  className="pointer-events-auto w-full max-w-[22rem]"
                 >
-                  <ArrowUp className="size-4" />
+                  <div className="path-composer" data-busy={streaming !== null ? "" : undefined}>
+                    <div className="flex items-center rounded-[17px] bg-card pr-1.5">
+                      <input
+                        ref={input}
+                        value={draft}
+                        onChange={(event) => setDraft(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape") setTyping(false);
+                        }}
+                        placeholder={`Say something to ${first}`}
+                        disabled={busy}
+                        className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-[14px] outline-none placeholder:text-muted-foreground"
+                      />
+                      <button
+                        type="submit"
+                        disabled={busy || !draft.trim()}
+                        aria-label="Send"
+                        className="grid size-8 place-items-center rounded-full bg-brand text-brand-foreground disabled:opacity-30"
+                      >
+                        <ArrowUp className="size-4" />
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setTyping(true)}
+                  aria-label="Type instead"
+                  title="Type instead"
+                  className="pointer-events-auto grid size-10 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-sm backdrop-blur hover:bg-card hover:text-foreground"
+                >
+                  <Keyboard className="size-4" />
                 </button>
-              </div>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={() => void score()}
-              disabled={turns.length === 0 || scoring || streaming !== null}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-medium disabled:opacity-40 ${
-                agreed
-                  ? "bg-brand text-brand-foreground"
-                  : "border text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {scoring ? <Loader2 className="size-3.5 animate-spin" /> : null}
-              End and score
-            </button>
-          </form>
+
+            <div className="relative grid size-16 place-items-center">
+              {/* Grows with your voice while listening. */}
+              <span
+                ref={(element) => {
+                  voice.meter.current = element;
+                }}
+                aria-hidden
+                className={`absolute inset-0 rounded-full bg-brand/25 transition-opacity duration-200 ${
+                  listening ? "opacity-100" : "opacity-0"
+                }`}
+                style={{ transform: "scale(calc(1 + var(--mic, 0) * 0.55))" }}
+              />
+              {speaking ? (
+                <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-foreground/10" />
+              ) : null}
+              <button
+                type="button"
+                disabled={!voice.canListen || !persona || transcribing || streaming !== null}
+                onClick={talk}
+                aria-label={listening ? "Send" : speaking ? "Cut in and talk" : "Talk"}
+                title={voice.canListen ? undefined : "This browser can't listen. Type instead."}
+                className={`pointer-events-auto relative grid size-16 place-items-center rounded-full shadow-float transition-[background-color,transform] duration-200 hover:scale-[1.04] active:scale-95 disabled:opacity-40 disabled:hover:scale-100 ${
+                  listening ? "bg-brand text-brand-foreground" : "bg-foreground text-background"
+                }`}
+              >
+                {transcribing || thinking ? (
+                  <Loader2 className="size-6 animate-spin" />
+                ) : listening ? (
+                  <ArrowUp className="size-6" strokeWidth={2.5} />
+                ) : (
+                  <Mic className="size-6" strokeWidth={2.25} />
+                )}
+              </button>
+            </div>
+
+            <div className="flex justify-start">
+              <button
+                type="button"
+                onClick={() => void score()}
+                disabled={turns.length === 0 || scoring || streaming !== null}
+                className={`pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium shadow-sm backdrop-blur transition disabled:opacity-40 ${
+                  agreed
+                    ? "bg-brand text-brand-foreground"
+                    : "bg-card/80 text-muted-foreground hover:bg-card hover:text-foreground"
+                }`}
+              >
+                {scoring ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+                End and score
+              </button>
+            </div>
+          </div>
+
+          <p className="h-4 text-[12px] text-muted-foreground" aria-live="polite">
+            {status}
+          </p>
         </footer>
       ) : null}
     </motion.section>

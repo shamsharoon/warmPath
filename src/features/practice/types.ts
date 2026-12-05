@@ -25,6 +25,8 @@ export const practiceContextSchema = z.object({
       }),
     )
     .max(12),
+  // Public facts about the person themselves: jobs, school, projects.
+  background: z.array(z.string().max(300)).max(12).default([]),
 });
 
 export type PracticeContext = z.infer<typeof practiceContextSchema>;
