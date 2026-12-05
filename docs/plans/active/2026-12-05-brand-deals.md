@@ -1,0 +1,31 @@
+# Brand deals
+
+Branch: `brand-deals`.
+
+## Purpose
+
+Help creators get brand deals. A creator says what they make ("running content, 12k on TikTok"). Warm Path finds brands that pay creators like them, the person who runs creator partnerships at each brand, and a warm route to that person through people the creator knows. Then it drafts the pitch. After that, flip it: a brand finds creators and a route to them.
+
+## Findings (2026-12-05)
+
+- The brand side is half built and fake: `find_warm_path` takes `network: "brand"` and `goal: "running_creator"`, but that reads the mock fixture (`fixtures/warm-path-sample.mock.json`, Stridewear). `src/features/paths/workspace.tsx:73` says there is no brand data in Supabase.
+- Nothing exists for the creator side.
+- Reusable pieces: `agent/tools/find_people_for_goal.ts` (Autumn search for people, saves to `people.info`), `get_warm_lead` (route from requester to any person, saved graph first, then Autumn), `runAutumnTask` and `resolvePerson` in `agent/lib/`.
+- The key idea: a brand deal is a warm intro to one person, the brand's partnerships lead. So the creator flow is "find brands + their partnerships lead" followed by the existing `get_warm_lead`.
+
+## Steps
+
+- [x] 1. `find_brand_deals` tool: Autumn finds brands that recently sponsored similar creators, with sponsorship evidence, the partnerships contact, and a creator program link. Saves each contact to `people.info.brand_deal`. Proof: typecheck passes.
+- [x] 2. Agent instructions: when to call it, then offer `get_warm_lead` to the contact, and how to draft a pitch. Proof: typecheck passes.
+- [ ] 3. One live run (about 30 Autumn credits) with a real creator. Save the raw output in `fixtures/`. Proof: fixture file plus credits used.
+- [ ] 4. Show brand deals on the stage, not only in chat. Proof: checked by hand in the browser.
+- [ ] 5. Brand side: replace the fixture with a real "find creators for a brief" tool, then route from brand staff to each creator. Proof: one live run.
+
+## Decision Log
+
+- 2026-12-05: Build both directions, creator side first (Shams).
+- 2026-12-05: Reuse `get_warm_lead` for the route to the partnerships contact instead of a new route search.
+
+## Surprises
+
+## Outcome

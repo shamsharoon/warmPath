@@ -8,11 +8,9 @@
 
 ## Where I stopped
 
-2026-12-05: Autumn is faster and streams. Tasks run on `scout`; the chat shows Autumn's live thoughts and searches, a timer, and names as they land; runs return once 75% of rows are saved; first batches are small with "find more"; briefs say where to look. People search about 28s / 7 credits, route search about 66s / 17 credits. Plan: [docs/plans/active/2026-12-05-autumn-speed.md](docs/plans/active/2026-12-05-autumn-speed.md). Next: hand check the live feed in chat, then add live brand cards on `brand-deals`.
+2026-12-05, branch `brand-deals`: working on brand deals, creator side first. Plan: [docs/plans/active/2026-12-05-brand-deals.md](docs/plans/active/2026-12-05-brand-deals.md). `find_brand_deals` tool and agent instructions done. Next: one live run with a real creator.
 
 2026-12-05: scaffold deployed to https://warm-path-tawny.vercel.app (Vercel project `warm-path`, Supabase project `warm-path` via the Vercel integration, CLI linked). Stock shadcn. No tables yet. Email confirmation is off on hosted Supabase (hackathon). Sign-up proven on the live site. AI SDK (AI Gateway) and an Autumn client added; one real call to each worked. Model is Claude Haiku 5.5 for cheap testing (2026-12-05); switch `src/features/ai/model.ts` and `agent/agent.ts` back to Sonnet 5.5 or Gemini 4 Hydrogen for the demo. `pnpm dev` signs in automatically as `dev@warmpath.test`, no password.
-
-Plaza prototype (from branch `mii-spike`, 2026-12-05, Julian, from Vincent's idea), **behind the `NEXT_PUBLIC_ENABLE_PLAZA` flag, off by default**: with it off, normal users see none of it (no Plaza tab, no Practice button, the practice/voice/avatar APIs answer 404, no Ali). Set `NEXT_PUBLIC_ENABLE_PLAZA=true` locally to try it. A **Plaza** tab shows the network as 3D characters built from parts (`src/features/plaza/character/`); each look comes from `lookFor(id)` or, from a headshot, `/api/avatar/from-photo` (vision model through AI Gateway; LinkedIn blocks fetching photos without sign-in, so feed it an image). Click someone and the camera walks up; **Practice** opens a voice rehearsal with an AI persona built from their public evidence and background. Voices are Grok TTS / MAI-Voice through AI Gateway (no ElevenLabs), mic via gpt-4o-mini-transcribe. Prototype-only data: Ali Shamsi's (live id `shambo2`) headshot look (`src/features/avatar/seeded-looks.ts`) and fallback background (`src/features/practice/profiles.ts`).
 
 ## Features for the weekend
 
