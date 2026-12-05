@@ -8,7 +8,7 @@ Hackathon build: move fast. No tests. Keep builds quick (no extra build steps).
 - UI: stock shadcn. Add components with `npx shadcn add <name>` before writing custom ones.
 - AI: Vercel AI SDK (`ai`) through Vercel AI Gateway. Use `MODEL` from `src/features/ai/model.ts` as the `model` in `generateText` / `streamText`; structured output via `Output.object({ schema })` with Zod. No API key: the gateway uses the Vercel OIDC token (`vercel env pull .env.local` locally).
 - Autumn (people research, `https://api.autumn.ai`): call `getAutumnClient()` from `src/features/autumn/client.ts`. A task runs for minutes: `startTask` → poll `getState` until `done` → `getRows`. `continueTask` adds columns to a finished task. Every row cell carries a source URL. Autumn costs credits and has no cap; `getCredits` is free.
-- Shared team login: on local dev and Vercel previews, signed-out visitors are signed in automatically as `dev@warmpath.test` (`DEV_LOGIN_EMAIL` / `DEV_LOGIN_PASSWORD`, set on Vercel for Development and Preview only). Never in production: `getDevLogin()` returns null when `VERCEL_ENV` is production. `/login` skips it, so you can still sign in as someone else.
+- Dev sign-in: under `pnpm dev` only, you're signed in automatically as `dev@warmpath.test` and `/login` redirects to `/`. No password: `src/lib/supabase/dev-login.ts` uses `SUPABASE_SERVICE_ROLE_KEY` to make a one-time login token. Builds (preview, production) never do this because `NODE_ENV` isn't `development` there.
 - Server-only keys live in `src/lib/server-env.ts`; public ones in `src/lib/env.ts`.
 - Cache Components is on: anything reading cookies or the session must sit inside `<Suspense>`.
 

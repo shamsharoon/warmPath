@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
-import { getDevLogin } from "@/lib/server-env";
+import { isDevLoginOn, signInAsDev } from "./dev-login";
 
 const PUBLIC_PATHS = ["/login", "/auth"];
 
@@ -12,6 +12,21 @@ function isPublicPath(pathname: string) {
     }
   }
   return false;
+}
+
+function redirectKeepingCookies(
+  request: NextRequest,
+  pathname: string,
+  response: NextResponse,
+) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  url.search = "";
+  const redirect = NextResponse.redirect(url);
+  for (const cookie of response.cookies.getAll()) {
+    redirect.cookies.set(cookie);
+  }
+  return redirect;
 }
 
 export async function updateSession(request: NextRequest) {
@@ -47,22 +62,18 @@ export async function updateSession(request: NextRequest) {
   let isSignedIn = Boolean(data?.claims);
   const isPublic = isPublicPath(request.nextUrl.pathname);
 
-  // Dev and preview only: sign in as the shared team account. Skipped on
-  // /login so signing out still lets you try another account.
-  const devLogin = getDevLogin();
-  if (!isSignedIn && !isPublic && devLogin !== null) {
-    const { error } = await supabase.auth.signInWithPassword(devLogin);
-    isSignedIn = error === null;
+  // `pnpm dev` only: sign in as the shared dev account and skip /login.
+  if (isDevLoginOn()) {
+    if (!isSignedIn) {
+      isSignedIn = await signInAsDev(supabase);
+    }
+    if (isSignedIn && request.nextUrl.pathname.startsWith("/login")) {
+      return redirectKeepingCookies(request, "/", response);
+    }
   }
 
   if (!isSignedIn && !isPublic) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    const redirect = NextResponse.redirect(loginUrl);
-    for (const cookie of response.cookies.getAll()) {
-      redirect.cookies.set(cookie);
-    }
-    return redirect;
+    return redirectKeepingCookies(request, "/login", response);
   }
 
   return response;

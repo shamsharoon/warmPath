@@ -15,7 +15,7 @@ Find the warm path to anyone through people you already know. Built for HackAI b
 
 1. `pnpm install`
 2. `vercel link --project warm-path`, then `vercel env pull .env.local`. This pulls the Supabase keys, the Autumn key, and the AI Gateway token.
-3. `pnpm dev`, then open http://localhost:3000. You're signed in automatically as the shared team account `dev@warmpath.test` (local dev and preview builds only, never production).
+3. `pnpm dev`, then open http://localhost:3000. You're signed in automatically as the shared account `dev@warmpath.test` and never see the login screen (`pnpm dev` only).
 
 To use a local database instead: `pnpm db:start` (needs Docker), then put the URL and publishable key it prints in `.env.local`. Local Supabase skips email confirmation; its emails show up in Mailpit at http://127.0.0.1:54324.
 
