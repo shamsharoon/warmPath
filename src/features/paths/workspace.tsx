@@ -76,7 +76,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
       <header className="flex items-center gap-4 px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <PathMark className="size-6" />
-          <span className="text-[16px] font-semibold tracking-tight">Warm Path</span>
+          <span className="text-[16px] font-semibold tracking-tight">Kwok&apos;s Path</span>
         </div>
 
         <div className="flex rounded-full bg-foreground/[0.06] p-0.5 text-[13px] font-medium">
