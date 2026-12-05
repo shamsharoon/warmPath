@@ -30,12 +30,16 @@ All four new tools are background tasks. Each returns a short summary (counts + 
 - [x] 2. Write `agent/lib/autumn-run.ts`: start → poll `getState` with sleep → `getRows`. Proof: a temporary background tool ran through the dev server; Autumn task `caa29c8e10da4286` returned 1 row for 2 credits.
 - [x] 3. Save research to Supabase: `DB_UTILS.saveGraph`, `savePersonInfo`, `getSavedPerson` in `src/features/research/db/dbUtils.ts`. Proof: `vincent-to-julian.connectors-10.live.json` saved 12 people and 20 relationships; a second save added 0; person details saved and read back.
 - [x] 4. `get_warm_lead` tool (`agent/tools/get_warm_lead.ts`). Proof: agent ran it live, Shams → Julian, 3 connectors, Autumn task `efb23c6ed8c84a52`, 22 credits; ranker returned the direct route; saving that run's rows added 4 people and 9 relationships, 10 of 17 Shams relationships carry a source URL.
-- [ ] 5. `get_information` tool. Proof: live run saves one person.
-- [ ] 6. `research_my_network` tool. Proof: live run on a team member saves contacts.
-- [ ] 7. `find_people_for_goal` tool. Proof: "vector DB teammate" returns candidates with fit evidence.
-- [ ] 8. Update `agent/instructions.md`: when to call each tool, search the graph first, research only when there is no route. Proof: `pnpm agent` picks the right tool.
+- [x] 5. `get_information` tool. Proof: one plain-language chat (session `session_01M941RXVXBGAF0JN5J83D3Q1S`), 54 credits total. "Who is Julian Cruzet?" researched and saved `info.details`; asking again answered from saved details in 3s.
+- [x] 6. `research_my_network` tool. Proof: one plain-language chat (session `session_01M941RXVXBGAF0JN5J83D3Q1S`), 54 credits total. "Who do I know? Just find 3" returned Vincent, Julian, J McKesey with CutOS evidence, saved as relationships.
+- [x] 7. `find_people_for_goal` tool. Proof: one plain-language chat (session `session_01M941RXVXBGAF0JN5J83D3Q1S`), 54 credits total. Vector DB teammate in Toronto returned 2 candidates with project evidence, saved as `info.goal_fit`.
+- [x] 8. Update `agent/instructions.md`: when to call each tool, search the graph first, research only when there is no route. Proof: one plain-language chat (session `session_01M941RXVXBGAF0JN5J83D3Q1S`), 54 credits total. The agent picked the right tool for all 6 turns, and for "route to Vincent Wong" tried `find_warm_path` first, then `get_warm_lead`.
 
 ## Decision Log
+
+- 2026-12-05: Shams wants plain language, no links. Tools take a name; `agent/lib/resolve-person.ts` checks saved `people` by exact name (free), then a 1-row Autumn search. The agent asks once for the user's own name and profile link.
+- 2026-12-05: `get_information` reuses `people.info.details` unless asked to refresh. `savePersonInfo` merges keys so `details` and `goal_fit` live side by side.
+- 2026-12-05: Profile URLs returned by tools are lower-cased, so the agent does not mistake one person for two.
 
 - 2026-12-05: `get_warm_lead` still returns the ranked result when saving fails, with `saved: { error }`, so a database problem never wastes the credits already spent.
 
@@ -65,3 +69,5 @@ All four new tools are background tasks. Each returns a short summary (counts + 
 - 2026-12-05: Live sources came back `null` again, matching the citation gap in `HANDOFF.md`.
 
 ## Outcome
+
+All five Autumn tools work from plain-language chat: `get_warm_lead`, `get_information`, `research_my_network`, `find_people_for_goal`, `autumn_get_credits`. Research is handed straight to Vincent's ranker and also saved to `people` and `relationships` for reuse. Open: `find_warm_path` still searches the mock fixtures, not the saved tables (Vincent/Julian). `relationships` constraints Vincent added by hand are not in a migration file.
