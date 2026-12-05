@@ -160,9 +160,14 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               focusId={focus && result.people[focus] ? focus : null}
               practice={practice}
               busy={agent.status !== "idle"}
-              onFocus={setFocus}
+              onFocus={(id) => {
+                // Same info panel as the map; the camera walks over too.
+                setFocus(id);
+                setInspected(id && id !== result.owner.id ? id : null);
+              }}
               onPractice={(id) => {
                 setFocus(id);
+                setInspected(null);
                 setPractice(practiceContextFor(result, id, route));
               }}
               onStopPractice={() => setPractice(null)}
@@ -225,6 +230,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
             busy={agent.status !== "idle"}
             onClose={() => {
               setInspected(null);
+              setFocus(null);
               setTrail([]);
             }}
             onReach={(id) => {

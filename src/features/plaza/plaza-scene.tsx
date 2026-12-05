@@ -1,6 +1,6 @@
 "use client";
 
-import { ContactShadows, Line } from "@react-three/drei";
+import { ContactShadows } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -95,7 +95,7 @@ function CameraRig({
       goalLook.current.copy(target).setY(1.02);
     } else {
       lastFocus.current = null;
-      const distance = Math.max(9, radius * 1.45);
+      const distance = Math.max(10.5, radius * 1.6);
       goalPos.current.set(pointer.x * 0.6, distance * 0.78, distance * 1.02);
       goalLook.current.set(0, 0, 0.6);
     }
@@ -106,6 +106,55 @@ function CameraRig({
     cameraAt.current.copy(camera.position);
   });
   return null;
+}
+
+// The route as a trail of dots on the floor between the people on it. It
+// reads their live positions, so it follows anyone you pick up and move.
+const TRAIL_MAX = 160;
+const TRAIL_STEP = 0.3;
+const TRAIL_GAP = 0.5;
+
+function RouteTrail({
+  people,
+  live,
+}: {
+  people: string[];
+  live: Map<string, THREE.Vector3>;
+}) {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  useFrame((state) => {
+    const trail = mesh.current;
+    if (!trail) return;
+    let count = 0;
+    const t = state.clock.elapsedTime;
+    for (let i = 0; i + 1 < people.length; i += 1) {
+      const a = live.get(people[i]);
+      const b = live.get(people[i + 1]);
+      if (!a || !b) continue;
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const length = Math.hypot(dx, dz);
+      for (let d = TRAIL_GAP; d < length - TRAIL_GAP && count < TRAIL_MAX; d += TRAIL_STEP) {
+        const k = d / length;
+        // A gentle pulse runs along the trail toward the target.
+        const pulse = 0.75 + 0.25 * Math.sin(d * 3 - t * 4);
+        dummy.position.set(a.x + dx * k, 0.015, a.z + dz * k);
+        dummy.scale.setScalar(pulse);
+        dummy.updateMatrix();
+        trail.setMatrixAt(count, dummy.matrix);
+        count += 1;
+      }
+    }
+    trail.count = count;
+    trail.instanceMatrix.needsUpdate = true;
+  });
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, TRAIL_MAX]} frustumCulled={false}>
+      <cylinderGeometry args={[0.07, 0.07, 0.01, 16]} />
+      <meshBasicMaterial color="#6355ff" transparent opacity={0.75} />
+    </instancedMesh>
+  );
 }
 
 // Outside the component so the React compiler leaves the DOM writes alone.
@@ -164,11 +213,6 @@ export default function PlazaScene({
   const labels = useRef(new Map<string, HTMLSpanElement>());
   const [hovered, setHovered] = useState<string | null>(null);
   const cameraAt = useRef(new THREE.Vector3(0, 12, 12));
-  const homes = useMemo(() => new Map(spots.map((spot) => [spot.id, spot.home])), [spots]);
-  const routePoints = routePeople
-    .map((id) => homes.get(id))
-    .filter((home): home is [number, number] => Boolean(home))
-    .map(([x, z]) => new THREE.Vector3(x, 0.02, z));
 
   return (
     <div className="relative size-full">
@@ -187,9 +231,7 @@ export default function PlazaScene({
       <Floor radius={radius + 6} onMiss={() => onSelect(null)} />
       <ContactShadows position={[0, 0.005, 0]} scale={radius * 2 + 6} blur={2.2} far={2} opacity={0.35} resolution={512} />
 
-      {routePoints.length > 1 ? (
-        <Line points={routePoints} color="#6355ff" lineWidth={3} dashed dashSize={0.25} gapSize={0.15} transparent opacity={0.7} />
-      ) : null}
+      {routePeople.length > 1 ? <RouteTrail people={routePeople} live={live} /> : null}
 
       {spots.map((spot) => (
         <Character
@@ -205,6 +247,7 @@ export default function PlazaScene({
           isTarget={spot.id === targetId}
           isOwner={spot.id === ownerId}
           dimmed={dimOthers && spot.id !== focusId}
+          grabbable={!talking}
           onSelect={onSelect}
           onHover={setHovered}
         />

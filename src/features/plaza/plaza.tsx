@@ -137,7 +137,7 @@ export function Plaza({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 8 }}
                 transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1], delay: 0.35 }}
-                className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-card py-2 pr-2 pl-5 shadow-float"
+                className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-card py-2 pr-2 pl-5 shadow-float lg:hidden"
               >
                 <div className="flex flex-col">
                   <p className="text-[14px] font-semibold leading-tight">{focused.name}</p>
@@ -165,7 +165,7 @@ export function Plaza({
                 exit={{ opacity: 0 }}
                 className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-card/80 px-3 py-1 text-[12px] text-muted-foreground"
               >
-                Click someone to walk over
+                Click someone to walk over, or drag them around
               </motion.p>
             ) : null}
           </AnimatePresence>

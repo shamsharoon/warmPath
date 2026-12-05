@@ -1,7 +1,7 @@
 "use client";
 
 import { type ThreeEvent, useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { type Look, lookFor, seeded } from "./look";
 
@@ -13,6 +13,8 @@ import { type Look, lookFor, seeded } from "./look";
 export type Presence = { level: number; mood: "neutral" | "happy" | "skeptical" | "thinking" };
 
 const INK = "#24242c";
+// Held this high off the floor while you carry someone.
+const HOLD = 0.85;
 
 function Mat({ color, ...rest }: { color: string } & Partial<THREE.MeshStandardMaterialParameters>) {
   return <meshStandardMaterial color={color} roughness={0.62} metalness={0} {...rest} />;
@@ -114,6 +116,10 @@ function Hair({ look }: { look: Look }) {
   }
 }
 
+function setCursor(cursor: string) {
+  document.body.style.cursor = cursor;
+}
+
 export function Character({
   id,
   home,
@@ -126,6 +132,7 @@ export function Character({
   isTarget,
   isOwner,
   dimmed,
+  grabbable,
   onSelect,
   onHover,
 }: {
@@ -140,6 +147,7 @@ export function Character({
   isTarget: boolean;
   isOwner: boolean;
   dimmed: boolean;
+  grabbable: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
 }) {
@@ -169,7 +177,27 @@ export function Character({
     wave: 0,
     hop: 0,
     look: 0,
+    // Their spot. Starts where the layout put them; dropping them moves it.
+    homeX: home[0],
+    homeZ: home[1],
+    // Picking up: a press becomes a carry once the pointer moves a bit.
+    pressed: null as { x: number; y: number } | null,
+    held: false,
+    dragX: home[0],
+    dragZ: home[1],
+    lift: 0,
+    fall: 0,
+    squash: 0,
+    sway: 0,
   });
+  const grabPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), -(HOLD + 1.05)), []);
+  const grabPoint = useMemo(() => new THREE.Vector3(), []);
+
+  // A new layout (another search) gives them a new spot.
+  useEffect(() => {
+    walk.current.homeX = home[0];
+    walk.current.homeZ = home[1];
+  }, [home]);
 
   const wasFocused = useRef(false);
 
@@ -188,28 +216,49 @@ export function Character({
     // route being shown (those stand still on their spot).
     const still = focused || highlighted || isOwner;
     let speed = 0;
-    if (still) {
-      w.goal.set(home[0], 0, home[1]);
-      if (focused) w.goal.copy(pos);
+    if (w.held) {
+      // Carried: follow the pointer, legs kicking, arms up.
+      const before = pos.x;
+      pos.x += (w.dragX - pos.x) * Math.min(1, dt * 18);
+      pos.z += (w.dragZ - pos.z) * Math.min(1, dt * 18);
+      w.lift += (HOLD - w.lift) * Math.min(1, dt * 10);
+      w.sway += ((pos.x - before) / Math.max(dt, 0.001) * -0.08 - w.sway) * Math.min(1, dt * 6);
+      w.goal.set(pos.x, 0, pos.z);
+    } else if (w.lift > 0 || w.fall !== 0) {
+      // Dropped: fall, and bounce once if it was a long way down.
+      w.fall += 14 * dt;
+      w.lift -= w.fall * dt;
+      if (w.lift <= 0) {
+        w.lift = 0;
+        w.squash = Math.min(0.35, w.fall * 0.05);
+        w.fall = w.fall > 3 ? -w.fall * 0.28 : 0;
+      }
+      w.goal.set(pos.x, 0, pos.z);
+    } else if (still) {
+      w.goal.set(w.homeX, 0, w.homeZ);
+      if (focused) w.goal.copy(pos).setY(0);
     } else {
       w.wait -= dt;
       if (w.wait <= 0 && pos.distanceTo(w.goal) < 0.05) {
         const angle = random() * Math.PI * 2;
         const reach = 0.25 + random() * 0.55;
-        w.goal.set(home[0] + Math.cos(angle) * reach, 0, home[1] + Math.sin(angle) * reach);
+        w.goal.set(w.homeX + Math.cos(angle) * reach, 0, w.homeZ + Math.sin(angle) * reach);
         w.wait = 2 + random() * 4;
       }
     }
-    const toGoal = w.goal.clone().sub(pos);
+    pos.y = w.lift;
+    w.sway *= w.held ? 1 : Math.max(0, 1 - dt * 5);
+    group.rotation.z = THREE.MathUtils.clamp(w.sway, -0.5, 0.5);
+    const toGoal = w.goal.clone().sub(pos).setY(0);
     const distance = toGoal.length();
-    if (distance > 0.03) {
+    if (distance > 0.03 && !w.held && w.lift === 0) {
       speed = Math.min(0.75, distance * 2.5);
       pos.addScaledVector(toGoal.normalize(), speed * dt);
     }
 
     // Face where they walk, or the camera when you're with them.
     let facing: number | null = null;
-    if (focused && cameraAt.current) {
+    if ((focused || w.held) && cameraAt.current) {
       const toCam = cameraAt.current.clone().sub(pos);
       facing = Math.atan2(toCam.x, toCam.z);
     } else if (speed > 0.05) {
@@ -224,11 +273,19 @@ export function Character({
     // Legs and arms swing with the walk.
     w.stride += dt * speed * 14;
     const swing = Math.sin(w.stride) * Math.min(1, speed * 2) * 0.7;
-    if (legL.current) legL.current.rotation.x = swing;
-    if (legR.current) legR.current.rotation.x = -swing;
-    if (armL.current) armL.current.rotation.x = -swing * 0.8;
+    const kick = w.held ? Math.sin(t * 16) * 0.55 : 0;
+    if (legL.current) legL.current.rotation.x = swing + kick;
+    if (legR.current) legR.current.rotation.x = -swing - kick;
+    if (armL.current) {
+      armL.current.rotation.x = -swing * 0.8;
+      const raise = w.held ? -2.5 + Math.sin(t * 9) * 0.2 : -0.12;
+      armL.current.rotation.z += (raise - armL.current.rotation.z) * Math.min(1, dt * 10);
+    }
     if (armR.current) {
-      if (w.wave > 0) {
+      if (w.held) {
+        armR.current.rotation.x = 0;
+        armR.current.rotation.z += (2.5 - Math.sin(t * 9) * 0.2 - armR.current.rotation.z) * Math.min(1, dt * 10);
+      } else if (w.wave > 0) {
         w.wave -= dt;
         armR.current.rotation.x = 0;
         armR.current.rotation.z = 2.5 + Math.sin(t * 14) * 0.35;
@@ -239,9 +296,11 @@ export function Character({
     }
 
     // Bob, hop on hover, talk.
-    const level = talking ? presence.current?.level ?? 0 : 0;
+    const level = talking ? presence.current?.level ?? 0 : w.held ? 0.45 : 0;
     if (w.hop > 0) w.hop = Math.max(0, w.hop - dt * 3);
+    w.squash = Math.max(0, w.squash - dt * 1.6);
     if (body.current) {
+      body.current.scale.set(1 + w.squash * 0.6, 1 - w.squash, 1 + w.squash * 0.6);
       body.current.position.y =
         Math.abs(Math.sin(w.stride)) * 0.04 * Math.min(1, speed * 2) +
         Math.sin(t * 2) * 0.008 +
@@ -251,7 +310,7 @@ export function Character({
       w.look += dt;
       const glance = focused ? 0 : Math.sin(w.look * 0.6 + look.phase * 6) * 0.35;
       head.current.rotation.y += (glance - head.current.rotation.y) * Math.min(1, dt * 3);
-      const mood = talking ? presence.current?.mood ?? "neutral" : "neutral";
+      const mood = talking ? presence.current?.mood ?? "neutral" : w.held ? "skeptical" : "neutral";
       const tilt = mood === "thinking" ? 0.18 : mood === "skeptical" ? -0.08 : 0;
       head.current.rotation.z += (tilt - head.current.rotation.z) * Math.min(1, dt * 4);
       head.current.rotation.x = level * 0.12 * Math.sin(t * 9);
@@ -313,16 +372,53 @@ export function Character({
       onPointerOver={(event: ThreeEvent<PointerEvent>) => {
         event.stopPropagation();
         onHover(id);
-        walk.current.hop = 1;
-        document.body.style.cursor = "pointer";
+        if (!walk.current.held) walk.current.hop = 1;
+        if (!walk.current.held) setCursor(grabbable ? "grab" : "pointer");
       }}
       onPointerOut={() => {
         onHover(null);
-        document.body.style.cursor = "";
+        if (!walk.current.held) setCursor("");
       }}
-      onClick={(event: ThreeEvent<MouseEvent>) => {
+      // Selection happens on pointer up; this only stops the click falling
+      // through to the floor, which would deselect them again.
+      onClick={(event: ThreeEvent<MouseEvent>) => event.stopPropagation()}
+      onPointerDown={(event: ThreeEvent<PointerEvent>) => {
         event.stopPropagation();
-        onSelect(id);
+        walk.current.pressed = { x: event.clientX, y: event.clientY };
+        (event.target as unknown as Element).setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event: ThreeEvent<PointerEvent>) => {
+        const w = walk.current;
+        if (!w.pressed) return;
+        event.stopPropagation();
+        if (!w.held) {
+          const moved = Math.hypot(event.clientX - w.pressed.x, event.clientY - w.pressed.y);
+          if (!grabbable || moved < 6) return;
+          w.held = true;
+          w.fall = 0;
+          setCursor("grabbing");
+        }
+        // The head follows the pointer: aim at the plane their head is in.
+        if (event.ray.intersectPlane(grabPlane, grabPoint)) {
+          w.dragX = grabPoint.x;
+          w.dragZ = grabPoint.z;
+        }
+      }}
+      onPointerUp={(event: ThreeEvent<PointerEvent>) => {
+        const w = walk.current;
+        event.stopPropagation();
+        (event.target as unknown as Element).releasePointerCapture(event.pointerId);
+        if (w.held) {
+          // Wherever you put them down is their spot now.
+          w.held = false;
+          w.homeX = w.dragX;
+          w.homeZ = w.dragZ;
+          w.wait = 3;
+          setCursor("grab");
+        } else if (w.pressed) {
+          onSelect(id);
+        }
+        w.pressed = null;
       }}
     >
       {highlighted ? (
