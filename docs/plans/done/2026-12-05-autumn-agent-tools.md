@@ -68,6 +68,14 @@ All four new tools are background tasks. Each returns a short summary (counts + 
 - 2026-12-05: `buildConnectorBrief` (`src/features/autumn/brief.ts`) already builds the `get_warm_lead` Autumn input. Step 4 can reuse it.
 - 2026-12-05: Live sources came back `null` again, matching the citation gap in `HANDOFF.md`.
 
+## Follow-up: check saved data first (2026-12-05)
+
+- `get_warm_lead` ranks the saved tables first (`DB_UTILS.loadGraph` → Vincent's `findConnection`) and calls Autumn only when there is no default route. After new research it ranks everything saved, not only that run.
+- `research_my_network` returns saved contacts when there are at least as many as asked for.
+- `relationships.kind` added (migration `20261205214326_relationship_kind.sql`, backfilled 126 rows) so the ranker scores saved links the same as fresh ones. `buildEdges` in `src/features/graph/normalize.ts` is now exported.
+- Proof: agent chat, "Who do I know? Just 3" in 3s and "route to Vincent Wong" in 8s, both from saved data, 0 credits.
+- `find_warm_path` (Julian's) still reads the mock fixtures; left alone because the UI draws from its output.
+
 ## Outcome
 
 All five Autumn tools work from plain-language chat: `get_warm_lead`, `get_information`, `research_my_network`, `find_people_for_goal`, `autumn_get_credits`. Research is handed straight to Vincent's ranker and also saved to `people` and `relationships` for reuse. Open: `find_warm_path` still searches the mock fixtures, not the saved tables (Vincent/Julian). `relationships` constraints Vincent added by hand are not in a migration file.

@@ -408,7 +408,7 @@ export function normalizeAutumnConnectorRows(
 
 // Collapse observations into edges. Dedup repeat citations to one project.
 // An owner override forces strength (do_not_ask -> 0, confirmed -> 3 or 1).
-function buildEdges(
+export function buildEdges(
   observations: Observation[],
   overrides: OwnerOverride[],
 ) {
