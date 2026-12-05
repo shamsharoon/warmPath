@@ -1,28 +1,40 @@
 // The Autumn question behind find_brand_deals. No imports, so the probe
 // script (scripts/probe-brand-deals.mjs) can load it with plain Node and
 // ask Autumn exactly what the agent tool asks.
+//
+// One row per sponsored post. A creator who already got paid by a brand
+// is a warmer way in than a cold message to the brand's marketing team,
+// so each post names its creator and their profile.
 
 export const BRAND_DEAL_COLUMNS = {
   creator_niche: {
     type: "str",
     description:
-      "What the creator makes, in a few words, from their public content. Same value on every row.",
+      "What the user (the creator looking for deals) makes, in a few words, from their public content. Same value on every row.",
   },
-  brand_name: { type: "str", description: "Brand name." },
-  brand_url: { type: "url", description: "Brand website." },
-  sponsorship_evidence: {
-    type: "str",
-    description:
-      "One sentence naming a specific recent paid partnership or sponsored post between this brand and a creator in the same niche: who, what, when.",
-  },
-  sponsorship_url: {
+  brand_name: { type: "str", description: "Brand name. Spell it the same way on every row for that brand." },
+  brand_url: { type: "url", description: "The brand's official homepage, not a tracking or campaign link." },
+  post_url: {
     type: "url",
     description:
-      "Direct public URL of that sponsored video, post, or article. Must be a real page, not a search result.",
+      "Direct URL of one sponsored video or post for this brand: YouTube, TikTok, Instagram, or a Meta Branded Content Library entry. Must be a real page, not a search result.",
   },
-  sponsored_creator: {
+  post_title: { type: "str", description: "Title or first line of that post." },
+  platform: { type: "str", description: "YouTube, TikTok, Instagram, Facebook, X, LinkedIn, or newsletter." },
+  post_date: { type: "str", description: "When it was posted: YYYY-MM-DD or YYYY-MM." },
+  disclosure: {
     type: "str",
-    description: "Name or handle of the creator in that partnership.",
+    description:
+      "The words that show it was paid: a 'Paid partnership with' label, '#ad', 'sponsored by', or 'thanks to X for sponsoring'. Quote it.",
+  },
+  paid_creator_name: { type: "str", description: "Name or handle of the creator who made the post." },
+  paid_creator_profile_url: {
+    type: "url",
+    description: "That creator's main profile or channel URL.",
+  },
+  paid_creator_audience: {
+    type: "str",
+    description: "That creator's follower or subscriber count on that platform, e.g. '48K subscribers'.",
   },
   creator_program_url: {
     type: "url",
@@ -32,7 +44,7 @@ export const BRAND_DEAL_COLUMNS = {
   contact_name: {
     type: "str",
     description:
-      "Full name of the person at the brand who runs creator, influencer, or partnership marketing. Must be a real named person with a public profile.",
+      "Full name of the person at the brand who runs creator, influencer, or partnership marketing, if public.",
   },
   contact_profile_url: {
     type: "url",
@@ -42,11 +54,13 @@ export const BRAND_DEAL_COLUMNS = {
   fit_reason: {
     type: "str",
     description:
-      "One sentence on why this creator fits this brand, using the creator's actual content and the brand's past campaigns.",
+      "One sentence on why the user fits this brand, using the user's actual content and this brand's sponsored posts.",
   },
 } as const;
 
 export const BRAND_DEAL_COLUMN_NAMES = Object.keys(BRAND_DEAL_COLUMNS);
+
+export const POSTS_PER_BRAND = 3;
 
 export type BrandDealBriefInput = {
   creator: { name: string | null; profileUrl: string | null; hint?: string | null };
@@ -64,7 +78,7 @@ export function buildBrandDealPrompt(input: BrandDealBriefInput): string {
   if (creator.hint) {
     who = `${who}, ${creator.hint}`;
   }
-  const lines = [`The creator is ${who}.`];
+  const lines = [`The user is a creator: ${who}.`];
 
   if (niche) {
     lines.push(`They make ${niche} content.`);
@@ -77,34 +91,46 @@ export function buildBrandDealPrompt(input: BrandDealBriefInput): string {
     lines.push(`Their audience: ${audience}.`);
   }
   lines.push(
-    `Find up to ${maxBrands} distinct brands that have paid creators in this niche in the last two years and would plausibly sponsor this creator.`,
-    "Prefer brands that work with small and mid-size creators, not only celebrities.",
-    "Only include a brand when you can cite a specific past creator partnership.",
-    "For each brand, find the named person who runs creator, influencer, or partnership marketing there, with their public profile.",
-    "Do not rank the brands.",
+    `Find up to ${maxBrands} distinct brands that have paid creators in this niche in the last two years and would plausibly sponsor this user.`,
+    `For each brand, find up to ${POSTS_PER_BRAND} real sponsored posts by different creators. One row per post.`,
+    "Look for disclosed paid posts: Meta's Branded Content Library (facebook.com/ads/library/branded_content), Instagram and TikTok 'Paid partnership' labels, YouTube 'Includes paid promotion' and 'sponsored by' mentions, and #ad.",
+    "Prefer small and mid-size creators (under about 500K followers): they are easier for the user to reach than celebrities.",
+    "Only include a post when the disclosure shows it was paid.",
+    "Do not rank anything.",
   );
   return lines.join("\n");
 }
 
-// One brand found for a creator, as the tool returns it and the stage
+export type SponsoredPost = {
+  url: string | null;
+  title: string | null;
+  platform: string | null;
+  date: string | null;
+  disclosure: string | null;
+  creator: {
+    name: string | null;
+    // Lower-cased, the same id the graph uses.
+    profileUrl: string | null;
+    audience: string | null;
+  };
+};
+
+// One brand found for the user, as the tool returns it and the stage
 // draws it.
 export type BrandDeal = {
   brand: string | null;
   brandUrl: string | null;
-  sponsorshipEvidence: string | null;
-  sponsorshipUrl: string | null;
-  sponsoredCreator: string | null;
+  posts: SponsoredPost[];
   creatorProgramUrl: string | null;
   fitReason: string | null;
   contact: {
     name: string | null;
-    // Lower-cased, the same id the graph uses. Null when Autumn found no one.
     profileUrl: string | null;
     role: string | null;
   };
 };
 
-// Saved on the creator's people row as info.brand_deals.
+// Saved on the user's people row as info.brand_deals.
 export type SavedBrandDeals = {
   niche: string | null;
   autumnTaskId: string;
@@ -124,31 +150,102 @@ function rawText(row: Record<string, unknown>, column: string): string | null {
   return text === "" ? null : text;
 }
 
-// Reads Autumn's raw output rows (cells shaped { value, source_id }).
+function lowerUrl(text: string | null): string | null {
+  return text === null ? null : text.toLowerCase();
+}
+
+// Keep the first non-empty value seen for a brand-level field.
+function firstOf(current: string | null, next: string | null): string | null {
+  return current ?? next;
+}
+
+// Reads Autumn's raw output rows (cells shaped { value, source_id }) and
+// groups the posts by brand, in the order brands first appear.
 export function brandDealsFromRawRows(rows: Record<string, unknown>[]): {
   niche: string | null;
   brands: BrandDeal[];
 } {
   let niche: string | null = null;
-  const brands: BrandDeal[] = [];
+  const byBrand = new Map<string, BrandDeal>();
   for (const row of rows) {
     if (niche === null) {
       niche = rawText(row, "creator_niche");
     }
-    brands.push({
-      brand: rawText(row, "brand_name"),
-      brandUrl: rawText(row, "brand_url"),
-      sponsorshipEvidence: rawText(row, "sponsorship_evidence"),
-      sponsorshipUrl: rawText(row, "sponsorship_url"),
-      sponsoredCreator: rawText(row, "sponsored_creator"),
-      creatorProgramUrl: rawText(row, "creator_program_url"),
-      fitReason: rawText(row, "fit_reason"),
-      contact: {
+    const name = rawText(row, "brand_name");
+    const key = (name ?? "unnamed").toLowerCase();
+    let deal = byBrand.get(key);
+    if (!deal) {
+      deal = {
+        brand: name,
+        brandUrl: null,
+        posts: [],
+        creatorProgramUrl: null,
+        fitReason: null,
+        contact: { name: null, profileUrl: null, role: null },
+      };
+      byBrand.set(key, deal);
+    }
+    deal.brandUrl = firstOf(deal.brandUrl, rawText(row, "brand_url"));
+    deal.creatorProgramUrl = firstOf(deal.creatorProgramUrl, rawText(row, "creator_program_url"));
+    deal.fitReason = firstOf(deal.fitReason, rawText(row, "fit_reason"));
+    if (deal.contact.name === null) {
+      deal.contact = {
         name: rawText(row, "contact_name"),
-        profileUrl: rawText(row, "contact_profile_url")?.toLowerCase() ?? null,
+        profileUrl: lowerUrl(rawText(row, "contact_profile_url")),
         role: rawText(row, "contact_role"),
+      };
+    }
+
+    const post: SponsoredPost = {
+      url: rawText(row, "post_url"),
+      title: rawText(row, "post_title"),
+      platform: rawText(row, "platform"),
+      date: rawText(row, "post_date"),
+      disclosure: rawText(row, "disclosure"),
+      creator: {
+        name: rawText(row, "paid_creator_name"),
+        profileUrl: lowerUrl(rawText(row, "paid_creator_profile_url")),
+        audience: rawText(row, "paid_creator_audience"),
       },
+    };
+    const duplicate = deal.posts.some((seen) => seen.url !== null && seen.url === post.url);
+    if (!duplicate && (post.url !== null || post.creator.name !== null)) {
+      deal.posts.push(post);
+    }
+  }
+  return { niche, brands: [...byBrand.values()] };
+}
+
+// Deals saved before posts existed had one sponsorship per brand. Turn
+// those into a one-post list so old saved research still draws.
+type OldBrandDeal = Omit<BrandDeal, "posts"> & {
+  posts?: SponsoredPost[];
+  sponsorshipEvidence?: string | null;
+  sponsorshipUrl?: string | null;
+  sponsoredCreator?: string | null;
+};
+
+export function upgradeSavedDeals(saved: SavedBrandDeals): SavedBrandDeals {
+  const brands: BrandDeal[] = [];
+  for (const deal of saved.brands as OldBrandDeal[]) {
+    if (deal.posts) {
+      brands.push(deal as BrandDeal);
+      continue;
+    }
+    const { sponsorshipEvidence, sponsorshipUrl, sponsoredCreator, ...rest } = deal;
+    brands.push({
+      ...rest,
+      posts: [
+        {
+          url: sponsorshipUrl ?? null,
+          title: sponsorshipEvidence ?? null,
+          platform: null,
+          date: null,
+          disclosure: null,
+          creator: { name: sponsoredCreator ?? null, profileUrl: null, audience: null },
+        },
+      ],
     });
   }
-  return { niche, brands };
+  return { ...saved, brands };
 }

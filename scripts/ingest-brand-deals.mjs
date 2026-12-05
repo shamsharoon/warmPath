@@ -59,8 +59,6 @@ for (const deal of deals.brands) {
       brandUrl: deal.brandUrl,
       role: deal.contact.role,
       creatorProgramUrl: deal.creatorProgramUrl,
-      sponsorshipEvidence: deal.sponsorshipEvidence,
-      sponsorshipUrl: deal.sponsorshipUrl,
       foundFor: creatorUrl,
     },
   });

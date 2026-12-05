@@ -3,11 +3,12 @@
 import { ArrowUpRight, PenLine, Route as RouteIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
-import type { BrandDeal } from "@/features/autumn/brand-deals-brief";
+import type { BrandDeal, SponsoredPost } from "@/features/autumn/brand-deals-brief";
 import { Avatar } from "./avatar";
 
-// The stage for a creator's brand deals: one card per brand, with the
-// proof it pays creators like them and the person to reach.
+// The stage for the user's brand deals: one card per brand, with real
+// sponsored posts and the creators who made them. Asking one of those
+// creators for an intro beats a cold message to the brand.
 
 export type BrandDealsOutput = {
   creator: { name: string | null; profileUrl: string };
@@ -68,17 +69,80 @@ function OutLink({ href, children }: { href: string; children: React.ReactNode }
   );
 }
 
+function PostRow({
+  post,
+  busy,
+  onIntro,
+}: {
+  post: SponsoredPost;
+  busy: boolean;
+  onIntro: (post: SponsoredPost) => void;
+}) {
+  const creator = post.creator;
+  const name = creator.name ?? "Unknown creator";
+  const meta: string[] = [];
+  for (const part of [creator.audience, post.platform, post.date]) {
+    if (part) meta.push(part);
+  }
+  return (
+    <li className="flex flex-col gap-2">
+      <div className="flex items-center gap-2.5">
+        <Avatar id={creator.profileUrl ?? name} name={name} profileUrl={creator.profileUrl} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          {creator.profileUrl ? (
+            <a
+              href={creator.profileUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="truncate text-[14px] font-medium underline-offset-2 hover:underline"
+            >
+              {name}
+            </a>
+          ) : (
+            <p className="truncate text-[14px] font-medium">{name}</p>
+          )}
+          {meta.length > 0 ? (
+            <p className="truncate text-[12px] text-muted-foreground">{meta.join(" · ")}</p>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          disabled={busy || !creator.name}
+          onClick={() => onIntro(post)}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand px-2.5 py-1 text-[12px] font-medium text-brand-foreground transition-opacity duration-150 hover:bg-brand/90 disabled:opacity-40"
+        >
+          <RouteIcon className="size-3" />
+          Ask for an intro
+        </button>
+      </div>
+      <div className="flex flex-col gap-1 pl-[2.875rem]">
+        {post.title ? (
+          <p className="line-clamp-2 text-[13px] leading-snug text-foreground/85">{post.title}</p>
+        ) : null}
+        {post.disclosure ? (
+          <p className="line-clamp-2 text-[12px] text-muted-foreground">&ldquo;{post.disclosure}&rdquo;</p>
+        ) : null}
+        {post.url ? (
+          <OutLink href={post.url}>Watch on {hostOf(post.url) ?? "source"}</OutLink>
+        ) : (
+          <p className="text-[12px] text-muted-foreground">No link to the post. Verify first.</p>
+        )}
+      </div>
+    </li>
+  );
+}
+
 function BrandCard({
   deal,
   index,
   busy,
-  onRoute,
+  onIntro,
   onPitch,
 }: {
   deal: BrandDeal;
   index: number;
   busy: boolean;
-  onRoute: (deal: BrandDeal) => void;
+  onIntro: (deal: BrandDeal, post: SponsoredPost) => void;
   onPitch: (deal: BrandDeal) => void;
 }) {
   const brand = deal.brand ?? "Unnamed brand";
@@ -100,81 +164,63 @@ function BrandCard({
         </div>
       </header>
 
-      <div className="flex flex-col gap-1">
-        <Label>
-          Paid {deal.sponsoredCreator ? deal.sponsoredCreator : "a creator like you"}
-        </Label>
-        <p className="text-[13px] leading-relaxed text-foreground/85">
-          {deal.sponsorshipEvidence ?? "No sponsorship found."}
-        </p>
-        {deal.sponsorshipUrl ? (
-          <OutLink href={deal.sponsorshipUrl}>{hostOf(deal.sponsorshipUrl) ?? "Source"}</OutLink>
+      {deal.fitReason ? (
+        <p className="text-[13px] leading-relaxed text-foreground/85">{deal.fitReason}</p>
+      ) : null}
+
+      <div className="flex flex-col gap-3">
+        <Label>Creators they paid</Label>
+        {deal.posts.length > 0 ? (
+          <ul className="flex flex-col gap-4">
+            {deal.posts.map((post, postIndex) => (
+              <PostRow
+                key={post.url ?? `${post.creator.name}-${postIndex}`}
+                post={post}
+                busy={busy}
+                onIntro={(chosen) => onIntro(deal, chosen)}
+              />
+            ))}
+          </ul>
         ) : (
-          <p className="text-[12px] text-muted-foreground">No link to the post yet. Verify before pitching.</p>
+          <p className="text-[13px] text-muted-foreground">No sponsored posts found.</p>
         )}
       </div>
 
-      {deal.fitReason ? (
-        <div className="flex flex-col gap-1">
-          <Label>Why you fit</Label>
-          <p className="text-[13px] leading-relaxed">{deal.fitReason}</p>
-        </div>
-      ) : null}
-
-      <div className="mt-auto flex flex-col gap-3 border-t pt-4">
-        {contact.name ? (
-          <div className="flex items-center gap-2.5">
-            <Avatar
-              id={contact.profileUrl ?? contact.name}
-              name={contact.name}
-              profileUrl={contact.profileUrl}
-            />
-            <div className="flex min-w-0 flex-col">
-              <p className="truncate text-[14px] font-medium">{contact.name}</p>
-              <p className="truncate text-[12px] text-muted-foreground">
-                {contact.role ?? "Partnerships"}
-              </p>
-            </div>
-            {contact.profileUrl ? (
-              <a
-                href={contact.profileUrl}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`${contact.name}'s profile`}
-                className="ml-auto grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
-              >
-                <ArrowUpRight className="size-4" />
-              </a>
-            ) : null}
-          </div>
-        ) : (
-          <p className="text-[13px] text-muted-foreground">No named contact found.</p>
-        )}
-
-        {deal.creatorProgramUrl ? (
-          <OutLink href={deal.creatorProgramUrl}>Creator program</OutLink>
-        ) : null}
-
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={busy || !contact.name}
-            onClick={() => onRoute(deal)}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[13px] font-medium text-brand-foreground transition-opacity hover:bg-brand/90 disabled:opacity-40"
-          >
-            <RouteIcon className="size-3.5" />
-            Find warm route
-          </button>
+      <div className="mt-auto flex flex-col gap-2 border-t pt-4">
+        <Label>Or pitch {brand} directly</Label>
+        <div className="flex items-center gap-2">
+          <p className="min-w-0 flex-1 truncate text-[13px]">
+            {contact.name ? (
+              contact.profileUrl ? (
+                <a
+                  href={contact.profileUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium underline-offset-2 hover:underline"
+                >
+                  {contact.name}
+                </a>
+              ) : (
+                <span className="font-medium">{contact.name}</span>
+              )
+            ) : (
+              <span className="text-muted-foreground">No named contact</span>
+            )}
+            {contact.role ? <span className="text-muted-foreground">, {contact.role}</span> : null}
+          </p>
           <button
             type="button"
             disabled={busy}
             onClick={() => onPitch(deal)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-foreground/[0.06] px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-foreground/[0.1] disabled:opacity-40"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium transition-colors duration-150 hover:bg-foreground/[0.1] disabled:opacity-40"
           >
-            <PenLine className="size-3.5" />
+            <PenLine className="size-3" />
             Draft pitch
           </button>
         </div>
+        {deal.creatorProgramUrl ? (
+          <OutLink href={deal.creatorProgramUrl}>Creator program</OutLink>
+        ) : null}
       </div>
     </motion.article>
   );
@@ -203,11 +249,14 @@ export function BrandDeals({
             deal={deal}
             index={index}
             busy={busy}
-            onRoute={(chosen) =>
+            onIntro={(chosen, post) => {
+              const who = post.creator.profileUrl
+                ? `${post.creator.name} (${post.creator.profileUrl})`
+                : post.creator.name;
               onSend(
-                `Find me a warm route to ${chosen.contact.name} at ${chosen.brand}.`,
-              )
-            }
+                `Find me a warm route to ${who}. They made a sponsored post for ${chosen.brand}, and I'd like them to introduce me to ${chosen.brand}.`,
+              );
+            }}
             onPitch={(chosen) =>
               onSend(
                 `Draft my pitch to ${chosen.contact.name ?? chosen.brand} at ${chosen.brand}.`,

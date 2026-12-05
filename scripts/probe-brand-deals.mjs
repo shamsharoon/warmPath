@@ -7,7 +7,9 @@ import { writeFileSync } from "node:fs";
 import {
   BRAND_DEAL_COLUMN_NAMES,
   BRAND_DEAL_COLUMNS,
+  brandDealsFromRawRows,
   buildBrandDealPrompt,
+  POSTS_PER_BRAND,
 } from "../src/features/autumn/brand-deals-brief.ts";
 
 const API_KEY = process.env.AUTUMN_API_KEY;
@@ -27,7 +29,7 @@ const prompt = buildBrandDealPrompt({
   creator: { name, profileUrl: null, hint: hint ?? null },
   niche: niche ?? null,
   audience: null,
-  maxBrands: 5,
+  maxBrands: 4,
 });
 const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const OUT_PATH = `fixtures/brand-deals-${slug}.live.json`;
@@ -62,7 +64,7 @@ async function main() {
         kind: "research",
         schema: BRAND_DEAL_COLUMNS,
         schema_order: BRAND_DEAL_COLUMN_NAMES,
-        target_count: 5,
+        target_count: 4 * POSTS_PER_BRAND,
       },
     },
     clarify: false,
@@ -93,13 +95,17 @@ async function main() {
   writeFileSync(OUT_PATH, JSON.stringify({ task_id: taskId, prompt, output }, null, 2));
   console.log(`[${now()}] wrote ${OUT_PATH}\n`);
 
-  for (const row of output.rows ?? []) {
-    console.log(`${row.brand_name?.value} (${row.brand_url?.value})`);
-    console.log(`  niche: ${row.creator_niche?.value}`);
-    console.log(`  proof: ${row.sponsorship_evidence?.value}`);
-    console.log(`  contact: ${row.contact_name?.value}, ${row.contact_role?.value}, ${row.contact_profile_url?.value}`);
-    console.log(`  program: ${row.creator_program_url?.value}`);
-    console.log(`  fit: ${row.fit_reason?.value}\n`);
+  const { niche, brands } = brandDealsFromRawRows(output.rows ?? []);
+  console.log(`niche: ${niche}\n`);
+  for (const deal of brands) {
+    console.log(`${deal.brand} (${deal.brandUrl})`);
+    for (const post of deal.posts) {
+      console.log(`  ${post.creator.name} [${post.creator.audience ?? "?"}] ${post.platform ?? ""} ${post.date ?? ""}`);
+      console.log(`    ${post.url}`);
+      console.log(`    "${post.disclosure}"`);
+    }
+    console.log(`  contact: ${deal.contact.name}, ${deal.contact.role}`);
+    console.log(`  program: ${deal.creatorProgramUrl}\n`);
   }
 
   const after = await api("GET", "/credits");

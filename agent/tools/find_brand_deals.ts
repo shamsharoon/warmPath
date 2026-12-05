@@ -5,6 +5,8 @@ import {
   BRAND_DEAL_COLUMNS,
   brandDealsFromRawRows,
   buildBrandDealPrompt,
+  POSTS_PER_BRAND,
+  upgradeSavedDeals,
   type BrandDeal,
   type SavedBrandDeals,
 } from "@/features/autumn/brand-deals-brief";
@@ -12,14 +14,15 @@ import { runAutumnTask } from "../lib/autumn-run";
 import { loadMe, signedInUserId } from "../lib/me";
 import type { ResolvedPerson } from "../lib/resolve-person";
 
-// Finds brands that pay creators like this one, and the person at each
-// brand who runs creator partnerships. A brand deal starts with a warm
-// intro to that person, so the next step is get_warm_lead to them.
+// Finds brands that pay creators like the user, with real sponsored posts
+// and the creators who made them. Those creators are the warm way in: one
+// who already got paid can introduce the user or name the right person,
+// so the next step is get_warm_lead to a creator.
 // Saved deals are reused, so asking again costs nothing.
 
 export default defineWorkflowTool({
   description:
-    "Find brand deals for the signed-in user, who is the creator: brands that recently paid creators in the same niche, proof of each sponsorship, the brand's creator program, and the person who runs creator partnerships there. Uses saved deals when we have them (free). Otherwise researches with Autumn (several minutes, about 90 credits) and saves them. Afterwards, offer get_warm_lead from the user to the contact of the brand they pick. If it says it doesn't know who the user is, ask their full name, call set_my_profile, then call this again.",
+    "Find brand deals for the signed-in user, who is the creator: brands that recently paid creators in the same niche, with up to three real sponsored posts each and the creators who made them, plus the brand's creator program and partnerships contact. Uses saved deals when we have them (free). Otherwise researches with Autumn (several minutes, about 120 credits) and saves them. Afterwards, offer get_warm_lead from the user to one of the paid creators: a creator who worked with the brand is a warmer way in than a cold message to the brand. If it says it doesn't know who the user is, ask their full name, call set_my_profile, then call this again.",
   inputSchema: z.object({
     niche: z
       .string()
@@ -36,7 +39,7 @@ export default defineWorkflowTool({
       .int()
       .min(1)
       .max(10)
-      .default(5)
+      .default(4)
       .describe("How many brands to look for."),
     refresh: z
       .boolean()
@@ -59,7 +62,7 @@ export default defineWorkflowTool({
     if (!refresh) {
       const saved = await loadSaved(resolved.profileUrl);
       if (saved !== null) {
-        return { creator: resolved, fromSaved: true, ...saved };
+        return { creator: resolved, fromSaved: true, ...upgradeSavedDeals(saved) };
       }
     }
 
@@ -73,7 +76,7 @@ export default defineWorkflowTool({
         }),
         schema: BRAND_DEAL_COLUMNS,
         schemaOrder: BRAND_DEAL_COLUMN_NAMES,
-        targetCount: maxBrands,
+        targetCount: maxBrands * POSTS_PER_BRAND,
       },
       ctx.abortSignal,
     );
@@ -109,8 +112,8 @@ async function loadSaved(creatorUrl: string): Promise<SavedBrandDeals | null> {
   return deals;
 }
 
-// The full list goes on the creator; each contact is saved as a person so
-// get_warm_lead can route to them.
+// The full list goes on the user. Each paid creator and brand contact is
+// saved as a person so get_warm_lead can route to them.
 async function saveDeals(creator: ResolvedPerson, deals: SavedBrandDeals) {
   "use step";
   const { DB_UTILS } = await import("@/features/research/db/dbUtils");
@@ -126,6 +129,30 @@ async function saveDeals(creator: ResolvedPerson, deals: SavedBrandDeals) {
   }
 
   for (const deal of deals.brands) {
+    for (const post of deal.posts) {
+      if (post.creator.profileUrl === null) {
+        continue;
+      }
+      const savedCreatorPost = await DB_UTILS.savePersonInfo({
+        profileUrl: post.creator.profileUrl,
+        name: post.creator.name,
+        info: {
+          sponsored_post: {
+            brand: deal.brand,
+            url: post.url,
+            title: post.title,
+            platform: post.platform,
+            date: post.date,
+            disclosure: post.disclosure,
+            audience: post.creator.audience,
+          },
+        },
+      });
+      if (savedCreatorPost.err) {
+        saveErrors.push(savedCreatorPost.val.message);
+      }
+    }
+
     if (deal.contact.profileUrl === null) {
       continue;
     }
@@ -147,8 +174,6 @@ function contactInfo(deal: BrandDeal, creatorUrl: string) {
     brandUrl: deal.brandUrl,
     role: deal.contact.role,
     creatorProgramUrl: deal.creatorProgramUrl,
-    sponsorshipEvidence: deal.sponsorshipEvidence,
-    sponsorshipUrl: deal.sponsorshipUrl,
     foundFor: creatorUrl,
   };
 }
