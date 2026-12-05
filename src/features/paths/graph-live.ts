@@ -7,10 +7,12 @@ import type {
   PersonId,
   RankedPath,
 } from "@/features/graph/types";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type {
   Hop,
   PathResult,
   Person,
+  PersonAbout,
   Route,
   Search,
 } from "./graph";
@@ -195,6 +197,83 @@ export async function tiesOf(personIdOrUrl: string): Promise<Hop[]> {
   return hops;
 }
 
+type RoleRow = {
+  profile_url: string;
+  company: string | null;
+  team: string | null;
+  role: string | null;
+  start_date: string | null;
+  end_date: string | null;
+};
+
+type InterestRow = { profile_url: string; topic: string | null };
+
+async function loadAbout(
+  graph: Graph,
+): Promise<Record<string, PersonAbout>> {
+  const admin = createAdminClient();
+  if (admin.err) return {};
+  const supabase = admin.val;
+  const [rolesRes, interestsRes] = await Promise.all([
+    supabase
+      .from("person_roles")
+      .select("profile_url, company, team, role, start_date, end_date")
+      .returns<RoleRow[]>(),
+    supabase
+      .from("person_interests")
+      .select("profile_url, topic")
+      .returns<InterestRow[]>(),
+  ]);
+
+  const rolesByPerson = new Map<string, RoleRow[]>();
+  for (const row of rolesRes.data ?? []) {
+    if (!row.profile_url) continue;
+    (rolesByPerson.get(row.profile_url) ?? rolesByPerson.set(row.profile_url, []).get(row.profile_url)!).push(row);
+  }
+
+  const topicsByPerson = new Map<string, string[]>();
+  for (const row of interestsRes.data ?? []) {
+    if (!row.profile_url || !row.topic) continue;
+    const list = topicsByPerson.get(row.profile_url) ?? [];
+    if (!list.includes(row.topic)) list.push(row.topic);
+    topicsByPerson.set(row.profile_url, list);
+  }
+
+  // School: scan education_overlap edges and pull a plausible institution
+  // out of the evidence text ("Ontario Tech University: Computer Science").
+  const schoolByPerson = new Map<string, string>();
+  for (const edge of graph.edges) {
+    for (const obs of edge.observations) {
+      if (obs.relationshipType !== "education_overlap" || !obs.summary) continue;
+      const school = obs.summary.split(/[:;,]/)[0]?.trim();
+      if (!school) continue;
+      if (!schoolByPerson.has(edge.a)) schoolByPerson.set(edge.a, school);
+      if (!schoolByPerson.has(edge.b)) schoolByPerson.set(edge.b, school);
+    }
+  }
+
+  function pickCurrent(roles: RoleRow[]): RoleRow | null {
+    const current = roles.filter((r) => !r.end_date);
+    const pool = current.length ? current : roles;
+    if (pool.length === 0) return null;
+    return [...pool].sort((a, b) => (b.start_date ?? "").localeCompare(a.start_date ?? ""))[0];
+  }
+
+  const out: Record<string, PersonAbout> = {};
+  for (const profileUrl of Object.keys(graph.people)) {
+    const roles = rolesByPerson.get(profileUrl) ?? [];
+    const current = pickCurrent(roles);
+    out[idOf(profileUrl)] = {
+      currentCompany: current?.company ?? null,
+      currentTeam: current?.team ?? null,
+      currentRole: current?.role ?? null,
+      school: schoolByPerson.get(profileUrl) ?? null,
+      topics: (topicsByPerson.get(profileUrl) ?? []).slice(0, 4),
+    };
+  }
+  return out;
+}
+
 function buildTiesIndex(graph: Graph): Record<string, Hop[]> {
   const out: Record<string, Hop[]> = {};
   for (const edge of graph.edges) {
@@ -235,11 +314,14 @@ export async function findPaths(search: Search): Promise<PathResult> {
       }
     : graph;
 
-  const result = await findConnection({
-    graph: filteredGraph,
-    targetId: targetUrl,
-    query: search.topic ?? null,
-  });
+  const [result, about] = await Promise.all([
+    findConnection({
+      graph: filteredGraph,
+      targetId: targetUrl,
+      query: search.topic ?? null,
+    }),
+    loadAbout(filteredGraph),
+  ]);
 
   const routes: Route[] = [];
   if (result.default) routes.push(toRoute(result.default));
@@ -279,5 +361,6 @@ export async function findPaths(search: Search): Promise<PathResult> {
     notes,
     people,
     ties: buildTiesIndex(filteredGraph),
+    about,
   };
 }

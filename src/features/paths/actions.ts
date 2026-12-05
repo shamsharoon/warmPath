@@ -8,7 +8,12 @@ import type { PathResult, Search } from "./graph";
 // DB is unreachable or the schema shifts.
 export async function fetchPathResult(search: Search): Promise<PathResult> {
   try {
-    return await findPathsLive(search);
+    const result = await findPathsLive(search);
+    console.log("[fetchPathResult] contacts=", result.contacts.length,
+      "people=", Object.keys(result.people).length,
+      "ties keys=", result.ties ? Object.keys(result.ties).length : "undefined",
+      "jmckesey ties=", result.ties?.["jmckesey"]?.length ?? "n/a");
+    return result;
   } catch (error) {
     console.error("fetchPathResult failed", error);
     const owner = { id: "you", name: "You", profileUrl: "" };

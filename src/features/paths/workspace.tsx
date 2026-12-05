@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { ChatPanel } from "./chat-panel";
 import { findPaths, GOALS, NETWORKS, type PathResult, type Search } from "./graph";
+import { Landing } from "./landing";
 import { PathColumns } from "./path-columns";
 import { PathMark } from "./path-mark";
 import { PersonPanel } from "./person-panel";
@@ -117,6 +118,11 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
     setTrail([]);
   }
 
+  // Pre-interaction state: nothing has entered the stage yet. Flips on the
+  // first chat message, the first agent tool result, or any local edit.
+  const hasInteracted = fromAgent || local !== null || agent.messages.length > 0;
+  const landingPeople = result.contacts.map((entry) => entry.person);
+
   return (
     <div className="grid h-dvh grid-rows-[auto_1fr]">
       <header className="flex items-center gap-4 px-4 py-2.5">
@@ -148,6 +154,18 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
         {signOut}
       </header>
 
+      {!hasInteracted ? (
+        <Landing
+          owner={result.owner}
+          people={landingPeople}
+          busy={agent.status !== "idle"}
+          onSend={(text) => void agent.send(text)}
+          onPickPerson={(id) => {
+            update({ ...search, targetId: id });
+            setInspected(id);
+          }}
+        />
+      ) : (
       <div
         className="flex min-h-0 flex-col gap-2 px-2 pb-2 lg:flex-row lg:gap-0"
       >
@@ -271,6 +289,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
         />
         </div>
       </div>
+      )}
     </div>
   );
 }

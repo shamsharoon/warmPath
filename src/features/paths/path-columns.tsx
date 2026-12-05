@@ -73,6 +73,13 @@ export function PathColumns({
       ? [result.target]
       : [];
 
+  // With a target selected, only show contacts who actually sit on a route
+  // to it. Browsing (no target) still shows everyone.
+  const visibleContacts =
+    targets.length > 0
+      ? result.contacts.filter((c) => routeFor[c.person.id])
+      : result.contacts;
+
   // Browsing: each person you open gets a column of who they know.
   const browsing = targets.length === 0;
   const shown = new Set([result.owner.id, ...result.contacts.map((c) => c.person.id)]);
@@ -255,9 +262,9 @@ export function PathColumns({
 
         <div className="relative flex shrink-0 flex-col gap-3">
           <ColumnTitle>
-            People {isPerson ? "you" : "they"} know · {result.contacts.length}
+            People {isPerson ? "you" : "they"} know · {visibleContacts.length}
           </ColumnTitle>
-          {result.contacts.map((contact, index) => {
+          {visibleContacts.map((contact, index) => {
             const id = contact.person.id;
             const excluded = result.search.excluded.includes(id);
             const entry = routeFor[id];

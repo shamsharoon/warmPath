@@ -45,12 +45,14 @@ type Props = {
   name: string;
   profileUrl?: string | null;
   className?: string;
+  size?: number;
 };
 
-export function Avatar({ id, name, profileUrl, className }: Props) {
+export function Avatar({ id, name, profileUrl, className, size = 36 }: Props) {
   const url = avatarUrlFor(profileUrl);
   const [failed, setFailed] = useState(false);
-  const classes = `grid size-9 shrink-0 place-items-center rounded-full overflow-hidden text-[11px] font-medium text-foreground/70 ${className ?? ""}`;
+  const classes = `grid shrink-0 place-items-center rounded-full overflow-hidden text-[11px] font-medium text-foreground/70 ${className ?? ""}`;
+  const sized = { width: size, height: size };
 
   if (url && !failed) {
     return (
@@ -61,7 +63,7 @@ export function Avatar({ id, name, profileUrl, className }: Props) {
         alt=""
         aria-hidden
         className={classes}
-        style={{ background: tintFor(id), objectFit: "cover" }}
+        style={{ ...sized, background: tintFor(id), objectFit: "cover" }}
         onError={() => setFailed(true)}
         referrerPolicy="no-referrer"
         loading="lazy"
@@ -73,7 +75,7 @@ export function Avatar({ id, name, profileUrl, className }: Props) {
     <span
       data-avatar
       className={classes}
-      style={{ background: tintFor(id) }}
+      style={{ ...sized, background: tintFor(id) }}
     >
       {initials(name)}
     </span>

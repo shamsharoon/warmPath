@@ -1,10 +1,44 @@
 "use client";
 
-import { ArrowUpRight, PenLine, Route as RouteIcon, Undo2, UserX, X } from "lucide-react";
+import { ArrowUpRight, Briefcase, GraduationCap, PenLine, Route as RouteIcon, Sparkles, Undo2, UserX, X } from "lucide-react";
 import { Avatar } from "./avatar";
 import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
 
 const STRENGTH_WORDS = ["Thin", "Weak", "Medium", "Strong"];
+
+const MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+// "2026-10" or "2026-10-15" → "Oct 2026". "2026" → "2026".
+function prettyDate(value: string | null): string | null {
+  if (!value) return null;
+  const match = /^(\d{4})(?:-(\d{1,2}))?/.exec(value);
+  if (!match) return value;
+  const year = match[1];
+  const month = match[2] ? parseInt(match[2], 10) : null;
+  if (!month || month < 1 || month > 12) return year;
+  return `${MONTHS[month - 1]} ${year}`;
+}
+
+// Strip "(github.com/x)", "(https://...)", trailing "(domain.com)" from
+// evidence text so the reader isn't eating URLs mid-sentence.
+function cleanEvidence(text: string): string {
+  return text
+    .replace(/\s*\((?:https?:\/\/)?[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s)]*)?\)/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function sourceLabel(url: string): string {
+  try {
+    const u = new URL(url);
+    return u.hostname.replace(/^www\./, "");
+  } catch {
+    return "Source";
+  }
+}
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
@@ -68,20 +102,39 @@ export function PersonPanel({
     route && route.status === "route" && route.people.includes(personId) ? route : null;
   const reachable = browsing && !contact && personId !== result.owner.id;
 
+  const about = result.about?.[personId];
+  const workLine = about?.currentCompany
+    ? [
+        about.currentRole,
+        about.currentTeam ? `on ${about.currentTeam}` : null,
+        `at ${about.currentCompany}`,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : null;
+
   return (
     <aside className="ml-2 flex h-full w-[19rem] flex-col rounded-2xl bg-card">
       <header className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-[18px] leading-tight font-semibold tracking-tight">{person.name}</h2>
-          <p className="text-[13px] text-muted-foreground">
-            {contact
-              ? `${contact.label} · ${STRENGTH_WORDS[contact.strength]} tie to ${youName}`
-              : isTarget
-                ? "Who you want to reach"
-                : candidate
-                  ? "Fits what you asked for"
-                  : `Not someone ${youName} know${youName === "you" ? "" : "s"} directly`}
-          </p>
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <Avatar
+            id={person.id}
+            name={person.name}
+            profileUrl={person.profileUrl}
+            size={48}
+          />
+          <div className="flex min-w-0 flex-col gap-1">
+            <h2 className="text-[18px] leading-tight font-semibold tracking-tight">{person.name}</h2>
+            <p className="text-[13px] text-muted-foreground">
+              {contact
+                ? `${contact.label} · ${STRENGTH_WORDS[contact.strength]} tie to ${youName}`
+                : isTarget
+                  ? "Who you want to reach"
+                  : candidate
+                    ? "Fits what you asked for"
+                    : `Not someone ${youName} know${youName === "you" ? "" : "s"} directly`}
+            </p>
+          </div>
         </div>
         <button
           type="button"
@@ -94,6 +147,28 @@ export function PersonPanel({
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pb-5">
+        {about && (workLine || about.school || about.topics.length > 0) ? (
+          <div className="flex flex-col gap-2 rounded-xl border px-3 py-2.5">
+            {workLine ? (
+              <div className="flex items-start gap-2 text-[13px]">
+                <Briefcase className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                <span className="text-foreground/85">{workLine}</span>
+              </div>
+            ) : null}
+            {about.school ? (
+              <div className="flex items-start gap-2 text-[13px]">
+                <GraduationCap className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                <span className="text-foreground/85">{about.school}</span>
+              </div>
+            ) : null}
+            {about.topics.length > 0 ? (
+              <div className="flex items-start gap-2 text-[13px]">
+                <Sparkles className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                <span className="text-foreground/85">{about.topics.join(" · ")}</span>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         {candidate ? (
           <div className="flex flex-col gap-1.5">
             <Eyebrow>Why they fit</Eyebrow>
@@ -107,34 +182,49 @@ export function PersonPanel({
         {links.length > 0 ? (
           <div className="flex flex-col gap-2">
             <Eyebrow>{browsing ? `Who ${first} knows` : "What connects them"}</Eyebrow>
-            <ul className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-3">
               {links.map((hop) => {
                 const other = result.people[hop.from === personId ? hop.to : hop.from];
+                const strengthWord = STRENGTH_WORDS[Math.min(3, Math.max(0, Math.round(hop.strength)))];
+                const prettyWhen = prettyDate(hop.date);
+                const cleaned = hop.evidence ? cleanEvidence(hop.evidence) : null;
                 return (
-                  <li key={`${hop.from}>${hop.to}`} className="flex gap-3">
+                  <li
+                    key={`${hop.from}>${hop.to}`}
+                    className="flex gap-3 rounded-xl border px-3 py-2.5"
+                  >
                     <Avatar id={other.id} name={other.name} profileUrl={other.profileUrl} />
-                    <div className="flex min-w-0 flex-col gap-1 pt-0.5">
-                    <p className="text-[14px] font-medium">{other.name}</p>
-                    <p className="text-[12px] text-muted-foreground">
-                      {hop.label}
-                      {hop.date ? ` · ${hop.date}` : ""}
-                    </p>
-                    {hop.evidence ? (
-                      <p className="text-[13px] text-foreground/85">{hop.evidence}</p>
-                    ) : null}
-                    {hop.sourceUrl ? (
-                      <a
-                        href={hop.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex w-fit items-center gap-1 text-[12px] text-brand underline-offset-2 hover:underline"
-                      >
-                        {new URL(hop.sourceUrl).pathname.slice(1) || "Source"}
-                        <ArrowUpRight className="size-3" />
-                      </a>
-                    ) : (
-                      <p className="text-[12px] text-muted-foreground">No source found.</p>
-                    )}
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="truncate text-[14px] font-medium">{other.name}</p>
+                        <span className="shrink-0 rounded-full bg-foreground/[0.06] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                          {strengthWord}
+                        </span>
+                      </div>
+                      <p className="text-[12px] text-muted-foreground">
+                        {hop.label}
+                        {prettyWhen ? ` · ${prettyWhen}` : ""}
+                      </p>
+                      {cleaned ? (
+                        <p className="text-[13px] leading-snug text-foreground/85">
+                          {cleaned}
+                        </p>
+                      ) : (
+                        <p className="text-[12px] italic text-muted-foreground">
+                          Lead — page found, no claim verified.
+                        </p>
+                      )}
+                      {hop.sourceUrl ? (
+                        <a
+                          href={hop.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex w-fit items-center gap-1 text-[12px] text-brand underline-offset-2 hover:underline"
+                        >
+                          {sourceLabel(hop.sourceUrl)}
+                          <ArrowUpRight className="size-3" />
+                        </a>
+                      ) : null}
                     </div>
                   </li>
                 );
