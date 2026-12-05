@@ -1,0 +1,239 @@
+"use client";
+
+import { ArrowUpRight, PenLine, Route as RouteIcon, Undo2, UserX, X } from "lucide-react";
+import { Avatar } from "./avatar";
+import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
+
+const STRENGTH_WORDS = ["Thin", "Weak", "Medium", "Strong"];
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-[12px] font-medium text-muted-foreground">
+      {children}
+    </p>
+  );
+}
+
+export function PersonPanel({
+  personId,
+  result,
+  route,
+  busy,
+  onClose,
+  onSelect,
+  onExclude,
+  onRestore,
+  onDraft,
+  onReach,
+}: {
+  personId: string;
+  result: PathResult;
+  route: Route | null;
+  busy: boolean;
+  onClose: () => void;
+  onSelect: (routeId: string) => void;
+  onExclude: (personId: string) => void;
+  onRestore: (personId: string) => void;
+  onDraft: (route: Route) => void;
+  onReach: (personId: string) => void;
+}) {
+  const person = result.people[personId];
+  const everyRoute = [...result.routes, ...result.leads];
+  const contact = result.contacts.find((entry) => entry.person.id === personId);
+  const candidate = result.candidates.find((entry) => entry.person.id === personId);
+  const excluded = result.search.excluded.includes(personId);
+  const isTarget = result.target?.id === personId;
+  const youName = result.search.networkId === "personal" ? "you" : result.owner.name;
+
+  // With a search running: the links on its routes. Browsing: everyone
+  // this person has a documented link with.
+  const browsing = !result.target;
+  const links: Hop[] = browsing
+    ? tiesOf(personId).filter((hop) => hop.to !== result.owner.id)
+    : [];
+  for (const entry of browsing ? [] : everyRoute) {
+    for (const hop of entry.hops) {
+      const involved = hop.from === personId || hop.to === personId;
+      const known = links.some((link) => link.from === hop.from && link.to === hop.to);
+      if (involved && hop.kind === "researched" && !known) {
+        links.push(hop);
+      }
+    }
+  }
+
+  const through = everyRoute.filter((entry) => entry.people.includes(personId));
+  const first = person.name.split(" ")[0];
+  const draftable =
+    route && route.status === "route" && route.people.includes(personId) ? route : null;
+  const reachable = browsing && !contact && personId !== result.owner.id;
+
+  return (
+    <aside className="ml-2 flex h-full w-[19rem] flex-col rounded-2xl bg-card">
+      <header className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-[18px] leading-tight font-semibold tracking-tight">{person.name}</h2>
+          <p className="text-[13px] text-muted-foreground">
+            {contact
+              ? `${contact.label} · ${STRENGTH_WORDS[contact.strength]} tie to ${youName}`
+              : isTarget
+                ? "Who you want to reach"
+                : candidate
+                  ? "Fits what you asked for"
+                  : `Not someone ${youName} know${youName === "you" ? "" : "s"} directly`}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
+        >
+          <X className="size-4" />
+        </button>
+      </header>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pb-5">
+        {candidate ? (
+          <div className="flex flex-col gap-1.5">
+            <Eyebrow>Why they fit</Eyebrow>
+            <p className="text-[14px]">{candidate.fitEvidence}</p>
+            <p className="text-[13px] text-muted-foreground">
+              Availability {candidate.availability ?? "unknown"}. Ask before you count on them.
+            </p>
+          </div>
+        ) : null}
+
+        {links.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            <Eyebrow>{browsing ? `Who ${first} knows` : "What connects them"}</Eyebrow>
+            <ul className="flex flex-col gap-4">
+              {links.map((hop) => {
+                const other = result.people[hop.from === personId ? hop.to : hop.from];
+                return (
+                  <li key={`${hop.from}>${hop.to}`} className="flex gap-3">
+                    <Avatar id={other.id} name={other.name} />
+                    <div className="flex min-w-0 flex-col gap-1 pt-0.5">
+                    <p className="text-[14px] font-medium">{other.name}</p>
+                    <p className="text-[12px] text-muted-foreground">
+                      {hop.label}
+                      {hop.date ? ` · ${hop.date}` : ""}
+                    </p>
+                    {hop.evidence ? (
+                      <p className="text-[13px] text-foreground/85">{hop.evidence}</p>
+                    ) : null}
+                    {hop.sourceUrl ? (
+                      <a
+                        href={hop.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex w-fit items-center gap-1 text-[12px] text-brand underline-offset-2 hover:underline"
+                      >
+                        {new URL(hop.sourceUrl).pathname.slice(1) || "Source"}
+                        <ArrowUpRight className="size-3" />
+                      </a>
+                    ) : (
+                      <p className="text-[12px] text-muted-foreground">No source found.</p>
+                    )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : result.target && !isTarget ? (
+          <p className="text-[13px] text-muted-foreground">
+            Nothing on record connects {first} to {result.target.name}.
+          </p>
+        ) : null}
+
+        {through.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            <Eyebrow>{isTarget ? "Ways in" : `Routes through ${first}`}</Eyebrow>
+            <ul className="flex flex-col gap-1.5">
+              {through.map((entry) => (
+                <li key={entry.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(entry.id)}
+                    aria-pressed={entry.id === route?.id}
+                    className="flex w-full flex-col gap-0.5 rounded-xl border px-3 py-2 text-left hover:border-foreground/40 aria-pressed:border-brand"
+                  >
+                    <span className="text-[13px]">
+                      {entry.people
+                        .map((id, index) =>
+                          index === 0 && youName === "you" ? "You" : result.people[id].name,
+                        )
+                        .join(" → ")}
+                    </span>
+                    <span className="text-[12px] text-muted-foreground">
+                      {entry.status === "lead"
+                        ? "Lead to verify"
+                        : `${STRENGTH_WORDS[Math.min(3, Math.round(entry.weakest))]} weakest link`}
+                      {entry.id === result.picks.best ? " · Best ask" : ""}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {isTarget && result.notes.length > 0 ? (
+          <div className="flex flex-col gap-1.5">
+            <Eyebrow>Check first</Eyebrow>
+            {result.notes.map((note) => (
+              <p key={note} className="text-[13px] text-muted-foreground">
+                {note}
+              </p>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      {draftable || contact || reachable ? (
+        <footer className="flex flex-col gap-2 p-4">
+          {reachable ? (
+            <button
+              type="button"
+              onClick={() => onReach(personId)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[13px] text-background hover:bg-foreground/85"
+            >
+              <RouteIcon className="size-3.5" />
+              Find a way to {first}
+            </button>
+          ) : null}
+          {draftable ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onDraft(draftable)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[13px] text-background hover:bg-foreground/85 disabled:opacity-50"
+            >
+              <PenLine className="size-3.5" />
+              Draft the ask to {result.people[draftable.people[1]].name.split(" ")[0]}
+            </button>
+          ) : null}
+          {contact && excluded ? (
+            <button
+              type="button"
+              onClick={() => onRestore(personId)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[13px] hover:border-foreground/40"
+            >
+              <Undo2 className="size-3.5" />
+              Ask {first} again
+            </button>
+          ) : contact ? (
+            <button
+              type="button"
+              onClick={() => onExclude(personId)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[13px] text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+            >
+              <UserX className="size-3.5" />
+              Don&apos;t ask {first}
+            </button>
+          ) : null}
+        </footer>
+      ) : null}
+    </aside>
+  );
+}

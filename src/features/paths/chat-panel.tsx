@@ -1,0 +1,290 @@
+"use client";
+
+import type { EveMessage, EveToolPart } from "eve/react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowUp, Check, Search, Sparkles, Square, SquarePen, UserRound, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { PathMark } from "./path-mark";
+
+// Path: the assistant panel. Plain replies, one quiet line per tool step,
+// suggestions that sit right above the composer.
+
+const TOOL_STEPS: Record<string, { running: string; done: string }> = {
+  find_warm_path: { running: "Searching your network", done: "Searched your network" },
+  autumn_get_credits: { running: "Checking Autumn credits", done: "Checked Autumn credits" },
+};
+
+const FOLLOW_UPS = ["Draft the ask", "Why this route?", "Who else could help?"];
+
+const EASE = [0.2, 0.7, 0.2, 1] as const;
+
+function toolDetail(part: EveToolPart): string {
+  if (part.name !== "find_warm_path" || part.state !== "completed") {
+    return "";
+  }
+  const output = part.output as { routes?: unknown[]; leads?: unknown[] };
+  const routes = output.routes?.length ?? 0;
+  const leads = output.leads?.length ?? 0;
+  return `${routes} route${routes === 1 ? "" : "s"}${leads ? `, ${leads} to verify` : ""}`;
+}
+
+function ToolStep({ part }: { part: EveToolPart }) {
+  const step = TOOL_STEPS[part.name] ?? { running: part.label, done: part.label };
+  const done = part.state === "completed";
+  const failed = part.state === "failed" || part.state === "rejected";
+  const detail = toolDetail(part);
+  return (
+    <div className="flex items-center gap-2 text-[13px]">
+      {done ? (
+        <Check className="size-3.5 text-muted-foreground" />
+      ) : failed ? (
+        <X className="size-3.5 text-destructive" />
+      ) : (
+        <Search className="size-3.5 text-muted-foreground" />
+      )}
+      {done || failed ? (
+        <span className="text-muted-foreground">
+          {failed ? `${step.running} failed` : step.done}
+          {detail ? <span className="text-foreground/40"> · {detail}</span> : null}
+        </span>
+      ) : (
+        <span className="path-shimmer font-medium">{step.running}…</span>
+      )}
+    </div>
+  );
+}
+
+export function ChatPanel({
+  messages,
+  busy,
+  error,
+  examples,
+  onSend,
+  onStop,
+  onClear,
+}: {
+  messages: readonly EveMessage[];
+  busy: boolean;
+  error: string | null;
+  examples: string[];
+  onSend: (message: string) => void;
+  onStop: () => void;
+  onClear: () => void;
+}) {
+  const end = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [draft, setDraft] = useState("");
+
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [messages, busy]);
+
+  // Grow with the message, up to a few lines.
+  useEffect(() => {
+    const element = field.current;
+    if (element) {
+      element.style.height = "auto";
+      element.style.height = `${Math.min(element.scrollHeight, 128)}px`;
+    }
+  }, [draft]);
+
+  function send(text: string) {
+    const message = text.trim();
+    if (!message || busy) {
+      return;
+    }
+    onSend(message);
+    setDraft("");
+  }
+
+  const last = messages.at(-1);
+  // Thinking before anything has come back from this turn.
+  const waiting =
+    busy && (last?.role === "user" || (last?.role === "assistant" && last.parts.length === 0));
+  const searched = messages.some((message) =>
+    message.parts.some((part) => part.type === "tool" && part.name === "find_warm_path"),
+  );
+  const showFollowUps = !busy && searched && last?.role === "assistant";
+
+  return (
+    <aside className="flex h-full min-h-0 flex-col rounded-2xl bg-card">
+      <header className="flex items-center justify-between px-4 pt-3.5 pb-1">
+        <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+          <PathMark className="size-5" />
+          Path
+        </h2>
+        {messages.length > 0 ? (
+          <button
+            type="button"
+            onClick={onClear}
+            aria-label="New chat"
+            className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
+          >
+            <SquarePen className="size-4" />
+          </button>
+        ) : null}
+      </header>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3">
+        {messages.length === 0 ? (
+          <div className="mt-auto flex flex-col gap-4">
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: EASE }}
+              className="flex flex-col gap-1.5 px-1"
+            >
+              <p className="text-[20px] leading-tight font-semibold tracking-tight">
+                Hi, I&apos;m Path
+              </p>
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
+                Name a person or describe who you need. Path finds the warmest intro through
+                people you know.
+              </p>
+            </motion.div>
+            <div className="flex flex-col">
+              {examples.map((example, index) => {
+                const Icon = example.startsWith("Find") ? Sparkles : UserRound;
+                return (
+                  <motion.button
+                    key={example}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: 0.08 + index * 0.05, ease: EASE }}
+                    type="button"
+                    onClick={() => send(example)}
+                    className="flex items-start gap-2.5 rounded-xl px-2 py-2 text-left text-[13px] leading-snug hover:bg-foreground/[0.05]"
+                  >
+                    <Icon className="mt-px size-4 shrink-0 text-brand" />
+                    {example}
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {messages.map((message) =>
+          message.role === "user" ? (
+            <motion.div
+              key={message.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              className="ml-8 self-end rounded-2xl rounded-br-md bg-foreground/[0.055] px-3.5 py-2 text-[14px] leading-relaxed"
+            >
+              {message.parts.map((part) => (part.type === "text" ? part.text : ""))}
+            </motion.div>
+          ) : (
+            <motion.div
+              key={message.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              className="flex flex-col gap-2.5"
+            >
+              {message.parts.map((part, index) => {
+                if (part.type === "tool" && !part.hidden) {
+                  return <ToolStep key={part.callId} part={part} />;
+                }
+                if (part.type === "text" && part.text) {
+                  return (
+                    <p
+                      key={part.id ?? index}
+                      className="text-[14px] leading-relaxed whitespace-pre-wrap"
+                    >
+                      {part.text}
+                    </p>
+                  );
+                }
+                return null;
+              })}
+            </motion.div>
+          ),
+        )}
+
+        {waiting ? (
+          <p className="path-shimmer text-[13px] font-medium">Thinking…</p>
+        ) : null}
+
+        <AnimatePresence>
+          {showFollowUps ? (
+            <motion.div
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3, delay: 0.15, ease: EASE }}
+              className="flex flex-wrap gap-1.5"
+            >
+              {FOLLOW_UPS.map((followUp) => (
+                <button
+                  key={followUp}
+                  type="button"
+                  onClick={() => send(followUp)}
+                  className="rounded-full bg-foreground/[0.05] px-3 py-1.5 text-[12px] font-medium hover:bg-foreground/[0.09]"
+                >
+                  {followUp}
+                </button>
+              ))}
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
+        {error ? <p className="text-[13px] text-destructive">{error}</p> : null}
+        <div ref={end} />
+      </div>
+
+      <form
+        className="px-3 pb-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          send(draft);
+        }}
+      >
+        {/* Light orbits the border while focused or working (globals.css). */}
+        <div className="path-composer" data-busy={busy || undefined}>
+          <div className="flex items-end gap-2 rounded-[17px] bg-card py-2 pr-2 pl-3.5">
+            <textarea
+              ref={field}
+              name="message"
+              rows={1}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  send(draft);
+                }
+              }}
+              placeholder="Ask Path who to reach…"
+              aria-label="Message Path"
+              className="min-h-7 flex-1 resize-none bg-transparent py-1 text-[14px] leading-5 outline-none placeholder:text-muted-foreground"
+            />
+            {busy ? (
+              <button
+                type="button"
+                onClick={onStop}
+                aria-label="Stop"
+                className="grid size-7 shrink-0 place-items-center rounded-full bg-foreground text-background hover:bg-foreground/85"
+              >
+                <Square className="size-2.5 fill-current" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                aria-label="Send"
+                disabled={!draft.trim()}
+                className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition-opacity hover:bg-brand/90 disabled:bg-foreground/10 disabled:text-foreground/40"
+              >
+                <ArrowUp className="size-4" />
+              </button>
+            )}
+          </div>
+        </div>
+        <p className="pt-2 text-center text-[11px] text-muted-foreground">
+          Path can make mistakes. Check the sources.
+        </p>
+      </form>
+    </aside>
+  );
+}

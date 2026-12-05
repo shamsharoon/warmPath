@@ -47,6 +47,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --color-brand: var(--brand);
+  --color-stage: var(--stage);
   --color-brand-foreground: var(--brand-foreground);
   --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-sweep: cubic-bezier(0.65, 0, 0.35, 1);
@@ -84,13 +85,20 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  --brand: #3a5fc8;
-  --brand-foreground: #f6f5f0;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /* Stanley Studio's language: grey app shell, white rounded panels,
+     near-black ink, one violet accent. */
+  --brand: #6355ff; /* Stan purple */
+  --brand-foreground: #ffffff;
+  --background: #f1f1f3;
+  --foreground: #1c1c1c;
+  --border: #e7e7ea;
+  --muted-foreground: #77777d;
+  --line-strong: #d9d9de;
+  --stage: #f8f8f9;
 }
 
 .dark {
+  --line-strong: oklch(1 0 0 / 18%);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -150,5 +158,116 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* The chosen route inks in hop by hop. */
+.route-draw {
+  stroke-dashoffset: 1;
+  animation: route-draw 0.5s var(--ease-sweep) forwards;
+}
+@keyframes route-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Path: shimmering status text while it works. */
+.path-shimmer {
+  background: linear-gradient(
+      90deg,
+      var(--muted-foreground) 0%,
+      var(--muted-foreground) 35%,
+      var(--brand) 50%,
+      var(--muted-foreground) 65%,
+      var(--muted-foreground) 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: path-shimmer 1.8s linear infinite;
+}
+@keyframes path-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* Path's composer. At rest: a hairline. Focused: a beam of light orbits the
+   border and splits into a spectrum where it's brightest, with a soft halo
+   trailing it. Working: the same beam, faster. */
+@property --path-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.path-composer {
+  position: relative;
+  isolation: isolate;
+  padding: 1px;
+  border-radius: 18px;
+  background: var(--border);
+  transition: box-shadow 0.4s var(--ease-soft);
+}
+.path-composer::before,
+.path-composer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--path-angle),
+    rgb(99 85 255 / 0.45) 0deg,
+    rgb(99 85 255 / 0.45) 190deg,
+    #6355ff 240deg,
+    #7c5cff 262deg,
+    #6fd3ff 284deg,
+    #ffffff 296deg,
+    #ff8ad6 310deg,
+    #6355ff 336deg,
+    rgb(99 85 255 / 0.45) 360deg
+  );
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-soft);
+  animation: path-orbit 3.6s linear infinite;
+}
+/* The halo: the same light, spread out past the edge. The layer is much
+   bigger than the light it draws (padding + content-box), so the blur fades
+   out before it reaches the layer's edge instead of being cut off square. */
+.path-composer::after {
+  inset: -40px;
+  padding: 37px;
+  border-radius: 55px;
+  background-clip: content-box;
+  background-origin: content-box;
+  filter: blur(14px);
+}
+.path-composer:focus-within,
+.path-composer[data-busy] {
+  box-shadow:
+    0 0 0 4px rgb(99 85 255 / 0.07),
+    0 10px 36px -8px rgb(99 85 255 / 0.45),
+    0 0 70px -18px rgb(111 211 255 / 0.35);
+}
+.path-composer:focus-within::before,
+.path-composer[data-busy]::before {
+  opacity: 1;
+}
+.path-composer:focus-within::after,
+.path-composer[data-busy]::after {
+  opacity: 0.75;
+}
+.path-composer[data-busy]::before,
+.path-composer[data-busy]::after {
+  animation-duration: 1.6s;
+}
+@keyframes path-orbit {
+  to {
+    --path-angle: 360deg;
   }
 }
