@@ -26,7 +26,7 @@ export async function resolvePerson(
     throw new Error("Give a name or a profile URL for each person.");
   }
 
-  const saved = await findSavedByExactName(person.name);
+  const saved = await findSavedByName(person.name);
   if (saved !== null) {
     return saved;
   }
@@ -64,20 +64,49 @@ export async function resolvePerson(
   return { name: cellText(row, "name") ?? person.name, profileUrl };
 }
 
-async function findSavedByExactName(name: string) {
+// A saved person whose name has every word the user said, as whole words:
+// "Vincent" finds "Vincent Wong", "Shams" doesn't find "Ali Shamsi".
+// Several matches throw so the agent asks which one the user means.
+async function findSavedByName(name: string) {
   "use step";
   const { DB_UTILS } = await import("@/features/research/db/dbUtils");
   const found = await DB_UTILS.findPeopleByName(name);
   if (found.err) {
     return null;
   }
-  const wanted = name.trim().toLowerCase();
+
+  const wanted = words(name);
+  const matches: { name: string | null; profileUrl: string }[] = [];
   for (const person of found.val) {
-    if (person.name?.trim().toLowerCase() === wanted) {
-      return { name: person.name, profileUrl: person.profile_url };
+    const have = words(person.name ?? "");
+    let all = true;
+    for (const word of wanted) {
+      if (!have.includes(word)) {
+        all = false;
+      }
+    }
+    if (all) {
+      matches.push({ name: person.name, profileUrl: person.profile_url });
     }
   }
+
+  if (matches.length === 1) {
+    return matches[0];
+  }
+  if (matches.length > 1) {
+    const options = [];
+    for (const match of matches) {
+      options.push(`${match.name} (${match.profileUrl})`);
+    }
+    throw new Error(
+      `More than one saved person matches "${name}": ${options.join(", ")}. Ask the user which one they mean, then call again with the full name.`,
+    );
+  }
   return null;
+}
+
+function words(text: string): string[] {
+  return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 }
 
 // A cell as text, or null when Autumn left it empty.
