@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, PenLine, Route as RouteIcon, Undo2, UserX, X } from "lucide-react";
+import { ArrowUpRight, Mic, PenLine, Route as RouteIcon, Undo2, UserX, X } from "lucide-react";
 import { Avatar } from "./avatar";
 import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
 
@@ -25,6 +25,7 @@ export function PersonPanel({
   onRestore,
   onDraft,
   onReach,
+  onPractice,
 }: {
   personId: string;
   result: PathResult;
@@ -36,6 +37,7 @@ export function PersonPanel({
   onRestore: (personId: string) => void;
   onDraft: (route: Route) => void;
   onReach: (personId: string) => void;
+  onPractice: (personId: string) => void;
 }) {
   const person = result.people[personId];
   const everyRoute = [...result.routes, ...result.leads];
@@ -66,6 +68,7 @@ export function PersonPanel({
   const draftable =
     route && route.status === "route" && route.people.includes(personId) ? route : null;
   const reachable = browsing && !contact && personId !== result.owner.id;
+  const practicable = personId !== result.owner.id;
 
   return (
     <aside className="ml-2 flex h-full w-[19rem] flex-col rounded-2xl bg-card">
@@ -190,7 +193,7 @@ export function PersonPanel({
         ) : null}
       </div>
 
-      {draftable || contact || reachable ? (
+      {draftable || contact || reachable || practicable ? (
         <footer className="flex flex-col gap-2 p-4">
           {reachable ? (
             <button
@@ -211,6 +214,18 @@ export function PersonPanel({
             >
               <PenLine className="size-3.5" />
               Draft the ask to {result.people[draftable.people[1]].name.split(" ")[0]}
+            </button>
+          ) : null}
+          {practicable ? (
+            <button
+              type="button"
+              onClick={() => onPractice(personId)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-brand/40 px-4 py-2 text-[13px] text-brand hover:border-brand hover:bg-brand/[0.06]"
+            >
+              <Mic className="size-3.5" />
+              {draftable && draftable.people[1] === personId
+                ? `Practice the ask on ${first}`
+                : `Practice talking to ${first}`}
             </button>
           ) : null}
           {contact && excluded ? (

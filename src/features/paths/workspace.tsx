@@ -8,6 +8,9 @@ import { findPaths, GOALS, NETWORKS, type Search } from "./graph";
 import { PathColumns } from "./path-columns";
 import { PathMark } from "./path-mark";
 import { PersonPanel } from "./person-panel";
+import { practiceContextFor } from "@/features/practice/context";
+import { Plaza } from "@/features/plaza/plaza";
+import type { PracticeContext } from "@/features/practice/types";
 
 const EXAMPLES: Record<string, string[]> = {
   personal: [
@@ -28,6 +31,11 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   const [inspected, setInspected] = useState<string | null>(null);
   // People opened up while browsing with no search running.
   const [trail, setTrail] = useState<string[]>([]);
+  // The person you walked up to, to rehearse the ask on.
+  const [practice, setPractice] = useState<PracticeContext | null>(null);
+  // "plaza" shows the same network as 3D people you can walk up to.
+  const [view, setView] = useState<"map" | "plaza">("map");
+  const [focus, setFocus] = useState<string | null>(null);
 
   let latest: { callId: string; search: Search } | null = null;
   for (const message of agent.messages) {
@@ -84,8 +92,12 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
             <button
               key={network.id}
               type="button"
-              aria-pressed={search.networkId === network.id}
+              aria-pressed={view === "map" && search.networkId === network.id}
               onClick={() => {
+                setView("map");
+                setPractice(null);
+            setFocus(null);
+                setFocus(null);
                 setNetworkId(network.id);
                 update({ networkId: network.id, excluded: [] });
               }}
@@ -94,6 +106,17 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               {network.id === "personal" ? "My network" : network.name}
             </button>
           ))}
+          <button
+            type="button"
+            aria-pressed={view === "plaza"}
+            onClick={() => {
+              setView("plaza");
+              setInspected(null);
+            }}
+            className="rounded-full px-3 py-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
+          >
+            Plaza
+          </button>
         </div>
 
         <span className="ml-auto rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground">
@@ -105,7 +128,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
       <div
         className="flex min-h-0 flex-col gap-2 px-2 pb-2 lg:flex-row lg:gap-0"
       >
-        <main className="grid min-h-0 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)] rounded-2xl bg-stage">
+        <main className="relative grid min-h-0 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)] rounded-2xl bg-stage">
           <div className="flex items-baseline gap-3 px-6 pt-5">
             <motion.h1
               key={search.goal ?? result.target?.id ?? "start"}
@@ -130,6 +153,30 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               </p>
             ) : null}
           </div>
+          {view === "plaza" ? (
+            <Plaza
+              result={result}
+              route={route}
+              focusId={focus && result.people[focus] ? focus : null}
+              practice={practice}
+              busy={agent.status !== "idle"}
+              onFocus={setFocus}
+              onPractice={(id) => {
+                setFocus(id);
+                setPractice(practiceContextFor(result, id, route));
+              }}
+              onStopPractice={() => setPractice(null)}
+              onReach={(id) => {
+                update({ ...search, targetId: id });
+                setFocus(null);
+              }}
+              onDraft={(chosen) =>
+                void agent.send(
+                  `Draft the ask to ${result.people[chosen.people[1]].name} for an intro to ${result.people[chosen.people.at(-1)!].name}.`,
+                )
+              }
+            />
+          ) : (
           <PathColumns
             result={result}
             route={route}
@@ -150,6 +197,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               setInspected(id);
             }}
           />
+          )}
         </main>
 
         {/* Slides open and shut by animating its width; the stage reflows with it. */}
@@ -184,6 +232,13 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               setInspected(id);
             }}
             onSelect={setPicked}
+            onPractice={(id) => {
+              // Practice happens in the plaza: walk up to them there.
+              setView("plaza");
+              setFocus(id);
+              setPractice(practiceContextFor(result, id, route));
+              setInspected(null);
+            }}
             onExclude={(id) => update({ ...search, excluded: [...search.excluded, id] })}
             onRestore={(id) =>
               update({
@@ -218,6 +273,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
             }
             agent.newSession();
             setLocal(null);
+            setPractice(null);
             setPicked(null);
             setInspected(null);
             setTrail([]);

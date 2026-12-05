@@ -271,3 +271,16 @@
     --path-angle: 360deg;
   }
 }
+
+/* Mic ring while you're speaking. */
+.practice-listening {
+  animation: practice-listening 1.2s ease-out infinite;
+}
+@keyframes practice-listening {
+  from {
+    box-shadow: 0 0 0 0 rgb(99 85 255 / 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(99 85 255 / 0);
+  }
+}

@@ -1,0 +1,16 @@
+import { buildPersona, fallbackPersona } from "@/features/practice/coach";
+import { fail, readJson, signedIn } from "@/features/practice/http";
+import { practiceContextSchema } from "@/features/practice/types";
+
+export async function POST(request: Request) {
+  if (!(await signedIn())) return fail(401, "Sign in first.");
+  const context = await readJson(request, practiceContextSchema);
+  if (!context) return fail(400, "Bad practice context.");
+
+  const persona = await buildPersona(context);
+  if (persona.err) {
+    console.error("[practice] persona fell back:", persona.val.message);
+    return Response.json({ persona: fallbackPersona(context), fallback: true });
+  }
+  return Response.json({ persona: persona.val, fallback: false });
+}
