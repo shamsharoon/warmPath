@@ -3,6 +3,7 @@
 Hackathon build: move fast. No tests. Keep builds quick (no extra build steps).
 
 - Plan and where we stopped: `PLAN.md`.
+- Local agent handoff and Autumn experiment results: `HANDOFF.md`.
 - Database: Supabase Postgres. Schema changes are plain SQL files in `supabase/migrations/` (`pnpm db:new <name>`). Query with supabase-js from `src/lib/supabase/server.ts`.
 - Validate outside input with Zod `safeParse`. Return expected failures as ts-results `Result` values; server actions turn them into plain `{ error }` objects.
 - UI: stock shadcn. Add components with `npx shadcn add <name>` before writing custom ones.

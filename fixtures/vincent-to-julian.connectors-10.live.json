@@ -1,0 +1,432 @@
+{
+  "total": 10,
+  "rows": [
+    {
+      "connector_profile_url": {
+        "value": "https://github.com/shambo2"
+      },
+      "connector_name": {
+        "value": "Ali Shamsi",
+        "source_id": "6b984"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet",
+        "reasoning": "The page lists Julian Cruzet's GitHub profile URL as https://github.com/JulianCruzet.",
+        "source_id": "83c49",
+        "evidence": [
+          [
+            "83c49",
+            "\"github_url\": \"https://github.com/JulianCruzet\""
+          ]
+        ]
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "b7950",
+        "source_ids": [
+          "bc7e3"
+        ]
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributed VinceKLW/suture (2 commits, 2026-11) and VinceKLW/otu-webring (1 commit, 2026-10) alongside Vincent Wong.",
+        "source_id": "b7950",
+        "source_ids": [
+          "ad195"
+        ]
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributed JulianCruzet/whispr (12 commits, 2026-11) and JulianCruzet/recoup (24 commits, 2026-10) alongside Julian Cruzet.",
+        "source_id": "bc7e3",
+        "source_ids": [
+          "5f225"
+        ]
+      },
+      "relationship_date": {
+        "value": "2026-10",
+        "source_id": "ad195",
+        "source_ids": [
+          "5f225"
+        ]
+      }
+    },
+    {
+      "connector_profile_url": {
+        "value": "https://github.com/JMcKesey"
+      },
+      "connector_name": {
+        "value": "Jonathan David McKesey",
+        "source_id": "aa834"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet",
+        "reasoning": "The page lists Julian Cruzet's GitHub profile URL as https://github.com/JulianCruzet.",
+        "source_id": "83c49",
+        "evidence": [
+          [
+            "83c49",
+            "\"github_url\": \"https://github.com/JulianCruzet\""
+          ]
+        ]
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "ad195",
+        "source_ids": [
+          "cb770"
+        ]
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring (3 commits, 2026-02) alongside Vincent Wong.",
+        "source_id": "ad195"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributed JulianCruzet/Newtons-Cradle (1 commit, 2025-03) alongside Julian Cruzet.",
+        "source_id": "cb770"
+      },
+      "relationship_date": {
+        "value": "2025-03",
+        "source_id": "cb770"
+      }
+    },
+    {
+      "connector_profile_url": {
+        "value": "https://github.com/WDWLWMeaning"
+      },
+      "connector_name": {
+        "value": "Eric Beaulne",
+        "source_id": "28dae"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet",
+        "reasoning": "The page lists Julian Cruzet's GitHub profile URL as https://github.com/JulianCruzet.",
+        "source_id": "83c49",
+        "evidence": [
+          [
+            "83c49",
+            "\"github_url\": \"https://github.com/JulianCruzet\""
+          ]
+        ]
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "ad195",
+        "source_ids": [
+          "3b7b6"
+        ]
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring (1 commit, 2026-09) alongside Vincent Wong.",
+        "source_id": "ad195"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributed JulianCruzet/Mangarr (24 commits, 2026-04) alongside Julian Cruzet.",
+        "source_id": "3b7b6"
+      },
+      "relationship_date": {
+        "value": "2026-04",
+        "source_id": "3b7b6"
+      }
+    },
+    {
+      "connector_profile_url": {
+        "value": "https://github.com/shamsharoon"
+      },
+      "connector_name": {
+        "value": "shams haroon",
+        "source_id": "50627"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet",
+        "reasoning": "The page lists Julian Cruzet's GitHub profile URL as https://github.com/JulianCruzet.",
+        "source_id": "83c49",
+        "evidence": [
+          [
+            "83c49",
+            "\"github_url\": \"https://github.com/JulianCruzet\""
+          ]
+        ]
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "ad195"
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Vincent Wong (co-author on the repo's contributor list).",
+        "source_id": "ad195"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Julian Cruzet, who is a co-contributor on the same repo (5 commits).",
+        "source_id": "ad195"
+      },
+      "relationship_date": {
+        "value": "2026-02",
+        "source_id": "ad195"
+      }
+    },
+    {
+      "connector_profile_url": {
+        "value": "https://github.com/AliH7861"
+      },
+      "connector_name": {
+        "value": "Ali H",
+        "source_id": "3e070"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet",
+        "reasoning": "The page lists Julian Cruzet's GitHub profile URL as https://github.com/JulianCruzet.",
+        "source_id": "83c49",
+        "evidence": [
+          [
+            "83c49",
+            "\"github_url\": \"https://github.com/JulianCruzet\""
+          ]
+        ]
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "ad195"
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Vincent Wong (co-author on the repo's contributor list).",
+        "source_id": "ad195"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Julian Cruzet, who is a co-contributor on the same repo (5 commits).",
+        "source_id": "ad195"
+      },
+      "relationship_date": {
+        "value": "2026-02",
+        "source_id": "ad195"
+      }
+    },
+    {
+      "connector_profile_url": {
+        "value": "https://github.com/sunnypatell"
+      },
+      "connector_name": {
+        "value": "Sunny Patel",
+        "source_id": "060cb"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet",
+        "reasoning": "The page lists Julian Cruzet's GitHub profile URL as https://github.com/JulianCruzet.",
+        "source_id": "83c49",
+        "evidence": [
+          [
+            "83c49",
+            "\"github_url\": \"https://github.com/JulianCruzet\""
+          ]
+        ]
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "ad195"
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Vincent Wong (co-author on the repo's contributor list).",
+        "source_id": "ad195"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Julian Cruzet, who is a co-contributor on the same repo (5 commits).",
+        "source_id": "ad195"
+      },
+      "relationship_date": {
+        "value": "2026-02",
+        "source_id": "ad195"
+      }
+    },
+    {
+      "connector_profile_url": {
+        "value": "https://github.com/matt-serrano"
+      },
+      "connector_name": {
+        "value": "Matthew Serrano",
+        "source_id": "df7ec"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet",
+        "reasoning": "The page lists Julian Cruzet's GitHub profile URL as https://github.com/JulianCruzet.",
+        "source_id": "83c49",
+        "evidence": [
+          [
+            "83c49",
+            "\"github_url\": \"https://github.com/JulianCruzet\""
+          ]
+        ]
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "ad195"
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Vincent Wong (co-author on the repo's contributor list).",
+        "source_id": "ad195"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Julian Cruzet, who is a co-contributor on the same repo (5 commits).",
+        "source_id": "ad195"
+      },
+      "relationship_date": {
+        "value": "2026-04",
+        "source_id": "ad195"
+      }
+    },
+    {
+      "connector_profile_url": {
+        "value": "https://github.com/AkramUmad572"
+      },
+      "connector_name": {
+        "value": "Umad Akram",
+        "source_id": "bb325"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet",
+        "reasoning": "The page lists Julian Cruzet's GitHub profile URL as https://github.com/JulianCruzet.",
+        "source_id": "83c49",
+        "evidence": [
+          [
+            "83c49",
+            "\"github_url\": \"https://github.com/JulianCruzet\""
+          ]
+        ]
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "ad195"
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Vincent Wong (co-author on the repo's contributor list).",
+        "source_id": "ad195"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Julian Cruzet, who is a co-contributor on the same repo (5 commits).",
+        "source_id": "ad195"
+      },
+      "relationship_date": {
+        "value": "2026-02",
+        "source_id": "ad195"
+      }
+    },
+    {
+      "connector_profile_url": {
+        "value": "https://github.com/jb-cheng"
+      },
+      "connector_name": {
+        "value": "Jun Bin Cheng",
+        "source_id": "e0a4f"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet",
+        "reasoning": "The page lists Julian Cruzet's GitHub profile URL as https://github.com/JulianCruzet.",
+        "source_id": "83c49",
+        "evidence": [
+          [
+            "83c49",
+            "\"github_url\": \"https://github.com/JulianCruzet\""
+          ]
+        ]
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "ad195"
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Vincent Wong (co-author on the repo's contributor list).",
+        "source_id": "ad195"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Julian Cruzet, who is a co-contributor on the same repo (5 commits).",
+        "source_id": "ad195"
+      },
+      "relationship_date": {
+        "value": "2026-02",
+        "source_id": "ad195"
+      }
+    },
+    {
+      "connector_profile_url": {
+        "value": "https://github.com/Koops0"
+      },
+      "connector_name": {
+        "value": "Kershan Arulneswaran",
+        "source_id": "64103"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet",
+        "reasoning": "The page lists Julian Cruzet's GitHub profile URL as https://github.com/JulianCruzet.",
+        "source_id": "83c49",
+        "evidence": [
+          [
+            "83c49",
+            "\"github_url\": \"https://github.com/JulianCruzet\""
+          ]
+        ]
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "ad195"
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Vincent Wong (co-author on the repo's contributor list).",
+        "source_id": "ad195"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributed VinceKLW/otu-webring alongside Julian Cruzet, who is a co-contributor on the same repo (5 commits).",
+        "source_id": "ad195"
+      },
+      "relationship_date": {
+        "value": "2026-08",
+        "source_id": "ad195"
+      }
+    }
+  ],
+  "output": {
+    "id": "research",
+    "name": "research",
+    "kind": "research",
+    "path": "outputs/research.jsonl",
+    "schema": {
+      "connector_name": {
+        "type": "str",
+        "description": "Full name of a documented mutual collaborator, distinct from Vincent and Julian."
+      },
+      "connector_profile_url": {
+        "type": "url",
+        "description": "Canonical public professional or GitHub profile of connector."
+      },
+      "target_profile_url": {
+        "type": "url",
+        "description": "Julian Cruzet public GitHub or professional profile."
+      },
+      "route_type": {
+        "type": "str",
+        "description": "Always via_connector."
+      },
+      "requester_to_connector_evidence": {
+        "type": "str",
+        "description": "Cited specific public project or collaboration between Vincent and connector."
+      },
+      "connector_to_target_evidence": {
+        "type": "str",
+        "description": "Cited specific public project or collaboration between connector and Julian."
+      },
+      "relationship_date": {
+        "type": "date",
+        "description": "YYYY-MM or YYYY if documented; otherwise empty."
+      }
+    },
+    "schema_order": [
+      "connector_name",
+      "connector_profile_url",
+      "target_profile_url",
+      "route_type",
+      "requester_to_connector_evidence",
+      "connector_to_target_evidence",
+      "relationship_date"
+    ],
+    "target_count": 10,
+    "created_at": "2026-12-05T18:50:38.963763+00:00",
+    "updated_at": "2026-12-05T18:51:20.673729+00:00"
+  },
+  "offset": 0
+}

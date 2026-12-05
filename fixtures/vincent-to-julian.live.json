@@ -1,0 +1,151 @@
+{
+  "total": 3,
+  "rows": [
+    {
+      "connector_name": {
+        "value": "Vincent Wong",
+        "reasoning": "The GitHub profile page states the name as Vincent Wong.",
+        "source_id": "a875c",
+        "evidence": [
+          [
+            "a875c",
+            "\"name\": \"Vincent Wong\""
+          ]
+        ]
+      },
+      "connector_profile_url": {
+        "value": "https://github.com/VinceKLW"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet"
+      },
+      "route_type": {
+        "value": "direct",
+        "source_id": "50627"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributors on GitHub repo VinceKLW/otu-webring (VinceKLW 38 commits, JulianCruzet 5 commits) and on VinceKLW/suture + JulianCruzet/suture-demo-api (JulianCruzet 97 commits, VinceKLW 14 commits).",
+        "source_id": "50627",
+        "source_ids": [
+          "884c0"
+        ]
+      },
+      "relationship_date": {
+        "value": "2026-11",
+        "source_id": "50dc2"
+      },
+      "requester_to_connector_evidence": {
+        "value": "n/a - direct route, no connector hop; Vincent connects to Julian directly via the shared repos cited in connector_to_target_evidence.",
+        "source_id": "50627"
+      }
+    },
+    {
+      "connector_name": {
+        "value": "Ali Shamsi",
+        "source_id": "6b984"
+      },
+      "connector_profile_url": {
+        "value": "https://github.com/shambo2"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet"
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "6b984"
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributor on GitHub repo VinceKLW/suture (VinceKLW 14 commits, shambo2 2 commits).",
+        "source_id": "884c0"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributor on GitHub repo JulianCruzet/recoup (JulianCruzet 28 commits, shambo2 24 commits) and JulianCruzet/whispr (JulianCruzet 48 commits, shambo2 12 commits).",
+        "source_id": "b1568",
+        "source_ids": [
+          "b8cea"
+        ]
+      },
+      "relationship_date": {
+        "value": "2026-11",
+        "source_id": "b8cea"
+      }
+    },
+    {
+      "connector_name": {
+        "value": "Ahmed Elshikh",
+        "source_id": "acaa3"
+      },
+      "connector_profile_url": {
+        "value": "https://github.com/ahelshikh"
+      },
+      "target_profile_url": {
+        "value": "https://github.com/JulianCruzet"
+      },
+      "route_type": {
+        "value": "via_connector",
+        "source_id": "acaa3"
+      },
+      "requester_to_connector_evidence": {
+        "value": "Co-contributor on GitHub repo VinceKLW/suture (VinceKLW 14 commits, ahelshikh 20 commits).",
+        "source_id": "884c0"
+      },
+      "connector_to_target_evidence": {
+        "value": "Co-contributor on GitHub repo VinceKLW/suture (JulianCruzet 97 commits, ahelshikh 20 commits); Julian also co-owned the related JulianCruzet/suture-demo-api.",
+        "source_id": "884c0"
+      },
+      "relationship_date": {
+        "value": "2026-11",
+        "source_id": "884c0"
+      }
+    }
+  ],
+  "output": {
+    "id": "research",
+    "name": "research",
+    "kind": "research",
+    "path": "outputs/research.jsonl",
+    "schema": {
+      "connector_name": {
+        "type": "str",
+        "description": "Full name of Vincent for a direct route, or of a documented mutual collaborator for an indirect route."
+      },
+      "connector_profile_url": {
+        "type": "url",
+        "description": "Canonical public professional or GitHub profile of connector."
+      },
+      "target_profile_url": {
+        "type": "url",
+        "description": "Julian Cruzet public GitHub or professional profile."
+      },
+      "route_type": {
+        "type": "str",
+        "description": "direct or via_connector."
+      },
+      "requester_to_connector_evidence": {
+        "type": "str",
+        "description": "Cited specific public project or collaboration between Vincent and connector. Empty for direct routes."
+      },
+      "connector_to_target_evidence": {
+        "type": "str",
+        "description": "Cited specific public project or collaboration between connector and Julian, or Vincent and Julian for a direct route."
+      },
+      "relationship_date": {
+        "type": "date",
+        "description": "YYYY-MM or YYYY if documented; otherwise empty."
+      }
+    },
+    "schema_order": [
+      "connector_name",
+      "connector_profile_url",
+      "target_profile_url",
+      "route_type",
+      "requester_to_connector_evidence",
+      "connector_to_target_evidence",
+      "relationship_date"
+    ],
+    "target_count": 3,
+    "created_at": "2026-12-05T18:46:25.285162+00:00",
+    "updated_at": "2026-12-05T18:46:25.285162+00:00"
+  },
+  "offset": 0
+}

@@ -17,16 +17,17 @@
 
 ## Research and ranking
 
-- Use Autumn to find candidates and research specific links, such as shared projects, collaborations, and overlapping team roles. Save the people or companies involved, relationship type, date if known, and source for each link. Keep the user's own relationship confirmations alongside the research. Match identities by profile URL where possible.
+- Give Autumn the requester's public identity and their target or goal. Autumn discovers connectors and researches both sides of each introduction. Save the people or companies involved, relationship type, date if known, and source for each link. Match identities by profile URL where possible.
 - Search the saved graph first. If there is no supported route, ask Autumn to research a few promising connectors for one additional hop. A shared employer or uncertain identity can surface a lead to verify. Require evidence for every link before recommending a path.
-- Score the user's relationship with the first connector, the strength and recency of each onward link, and the shared context for the ask. Rank the default recommendation by its weakest link, then use relevance and fewer intermediaries to break ties. Rank alternate perspectives by access to the target or shared context. Keep a candidate's fit for the goal and their availability separate from route strength.
-- Let the user correct a relationship or identity and rerank from the saved graph. Use the language model to explain the scoring evidence and draft the ask. Compare rankings by hand on a few examples, including a close friend with weak access and a weaker contact with a direct tie.
+- Compute the first ranking automatically from the evidence for each hop. A documented collaboration ranks above an overlapping team role, and a shared employer or contributor list alone is a lead. Count independent collaborations rather than repeated citations to the same project. Treat unresolved citations or identities as leads until the evidence is usable. Show the observed evidence for each hop and leave personal closeness and willingness to introduce unknown.
+- Rank the default route by its weakest hop. Break ties with independent collaborations, recency when dates are known, and fewer intermediaries. Rank alternate perspectives by access to the target or shared context. Keep a candidate's fit for the goal and their availability separate from route strength.
+- The initial ranking requires no contact ratings or confirmations. A user can optionally correct a relationship or identity and rerank from the saved evidence. Use the language model to explain the scoring evidence and draft the ask. Compare against fixture cases with zero user feedback first, then check that an optional correction changes the result.
 
 ## Next actions and owners
 
 1. **Julian** owns the UI and the Eve agent. Build the interface for recommendations, alternatives, sources, and relationship corrections. Wire Eve to call the graph search tool and show its results.
 2. **Shams** owns Autumn setup and research. Gather sourced information about people, projects, employers, and collaborations. Check whether Autumn can build relationships natively and return each relationship with evidence and dates where available. Share sample output and the findings with Vincent.
-3. **Vincent** owns relationship building and the knowledge graph. Turn research and user confirmations into sourced links, implement path search and ranking, and expose the results through the tool Eve calls. Seed example routes through one and two intermediaries, with distinct connectors for ranking alternatives.
+3. **Vincent** owns relationship building and the knowledge graph. Turn Autumn's research into sourced links, implement automatic path search and ranking, and expose the results through the tool Eve calls. Seed example routes through one and two intermediaries and use optional user feedback to adjust results after the first pass.
 
 Agree on two handoffs early. Autumn should provide identities, relationship claims, and their sources to the graph. The graph tool should give Eve a recommended connector, alternate paths, the reason for each ranking, and evidence for each hop. If Autumn can build relationships natively, assess which outputs Vincent can use as graph inputs.
 
