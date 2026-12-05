@@ -25,3 +25,9 @@ export class NotConnectedError extends AppError {
     super(`${service} is not connected.`, 503);
   }
 }
+
+export class DBError extends AppError {
+  constructor(cause: unknown, message = "The database could not finish the request.") {
+    super(message, 500, { cause });
+  }
+}
