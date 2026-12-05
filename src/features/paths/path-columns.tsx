@@ -60,11 +60,12 @@ export function PathColumns({
   for (const entry of everyRoute) {
     routeFor[entry.people[1]] ??= entry;
   }
+  // Only middle-hoppers from the currently picked route, so the column
+  // disappears when the best route is direct (no visual clash with the
+  // straight connector-to-target line).
   const middles: string[] = [];
-  for (const entry of everyRoute) {
-    if (entry.people.length === 4 && !middles.includes(entry.people[2])) {
-      middles.push(entry.people[2]);
-    }
+  if (route && route.people.length === 4 && !middles.includes(route.people[2])) {
+    middles.push(route.people[2]);
   }
 
   const targets = result.candidates.length
@@ -73,11 +74,17 @@ export function PathColumns({
       ? [result.target]
       : [];
 
-  // With a target selected, only show contacts who actually sit on a route
-  // to it. Browsing (no target) still shows everyone.
+  // With a target selected, only show the first-hop connector of the
+  // currently picked route — no stale alternatives that the line would
+  // visually clip through, and never the target themselves.
+  const targetIds = new Set(targets.map((t) => t.id));
+  const pickedConnectorId =
+    route && route.people.length >= 3 ? route.people[1] : null;
   const visibleContacts =
     targets.length > 0
-      ? result.contacts.filter((c) => routeFor[c.person.id])
+      ? result.contacts.filter(
+          (c) => c.person.id === pickedConnectorId && !targetIds.has(c.person.id),
+        )
       : result.contacts;
 
   // Browsing: each person you open gets a column of who they know.
@@ -124,27 +131,15 @@ export function PathColumns({
     return () => observer.disconnect();
   }, [layoutKey]);
 
+  // Keep the canvas quiet: owner→contact spokes always, network ties while
+  // browsing, but drop the extra route hops that duplicate the bold route
+  // line and visually crisscross the middle nodes.
   const faint: { key: string; d: string; dashed: boolean }[] = [];
-  const seen = new Set<string>();
-  for (const contact of result.contacts) {
+  for (const contact of visibleContacts) {
     const from = boxes[result.owner.id];
     const to = boxes[contact.person.id];
     if (from && to) {
       faint.push({ key: contact.person.id, d: curve(from, to), dashed: false });
-    }
-  }
-  for (const entry of everyRoute) {
-    for (const hop of entry.hops.slice(1)) {
-      const key = `${hop.from}>${hop.to}`;
-      if (seen.has(key) || !boxes[hop.from] || !boxes[hop.to]) {
-        continue;
-      }
-      seen.add(key);
-      faint.push({
-        key,
-        d: curve(boxes[hop.from], boxes[hop.to]),
-        dashed: entry.status === "lead",
-      });
     }
   }
 
@@ -210,7 +205,7 @@ export function PathColumns({
     <div className="h-full overflow-auto">
       <div
         ref={canvas}
-        className="relative flex min-h-full w-max min-w-full items-center gap-24 px-10 py-8"
+        className="relative flex min-h-full w-max min-w-full items-center gap-32 px-12 py-8"
       >
         <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
           {faint.map((edge) => (
@@ -260,7 +255,7 @@ export function PathColumns({
           </div>
         </div>
 
-        <div className="relative flex shrink-0 flex-col gap-3">
+        <div className="relative z-10 flex shrink-0 flex-col gap-3">
           <ColumnTitle>
             People {isPerson ? "you" : "they"} know · {visibleContacts.length}
           </ColumnTitle>
@@ -294,7 +289,7 @@ export function PathColumns({
 
         {middles.length > 0 ? (
           <motion.div
-            className="relative flex shrink-0 flex-col gap-3"
+            className="relative z-10 flex shrink-0 flex-col gap-3"
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
@@ -320,7 +315,7 @@ export function PathColumns({
         {networks.map((column, depth) => (
           <motion.div
             key={column.id}
-            className="relative flex shrink-0 flex-col gap-3"
+            className="relative z-10 flex shrink-0 flex-col gap-3"
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.45, delay: 0.15 }}
@@ -346,7 +341,7 @@ export function PathColumns({
         {targets.length > 0 ? (
           <motion.div
             key={result.search.goal ?? result.target?.id}
-            className="relative flex shrink-0 flex-col gap-3"
+            className="relative z-10 flex shrink-0 flex-col gap-3"
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
