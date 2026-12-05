@@ -45,7 +45,9 @@ function relationshipKey(row: Omit<RelationshipRow, "key">): string {
 }
 
 // Every person and every sourced claim in the graph. Claims with no
-// evidence and no source say nothing, so they are skipped.
+// evidence and no source say nothing, so they are skipped. So are claims
+// between a person and themselves: Autumn sometimes lists the requester as
+// their own connector, and the table rejects those rows.
 function graphToRows(graph: Graph) {
   const names = new Map<string, string | null>();
   for (const person of Object.values(graph.people)) {
@@ -59,6 +61,9 @@ function graphToRows(graph: Graph) {
         continue;
       }
       const [from, to] = observation.pair;
+      if (from === to) {
+        continue;
+      }
       if (!names.has(from)) {
         names.set(from, null);
       }
