@@ -69,14 +69,15 @@ export const syntheticFixtureSchema = z.looseObject({
 // Signal columns from the expanded brief. Each maps to a RelationshipKind.
 // Legacy single-summary columns (`requester_to_connector_evidence`,
 // `connector_to_target_evidence`) still accepted for older fixtures.
+// Kinds here must match the strength tiers in load-supabase.ts SIGNAL_BASE.
 const SIGNAL_KINDS: Record<string, RelationshipKind> = {
   project_collaboration: "documented_collaboration",
   work_overlap: "team_overlap",
-  education_overlap: "shared_affiliation",
-  social_signal: "shared_affiliation",
-  public_discourse: "shared_affiliation",
-  event_colocation: "shared_affiliation",
+  event_colocation: "team_overlap",
   public_recognition: "team_overlap",
+  social_signal: "team_overlap",
+  public_discourse: "team_overlap",
+  education_overlap: "shared_affiliation",
 };
 const SIGNAL_KEYS = Object.keys(SIGNAL_KINDS);
 

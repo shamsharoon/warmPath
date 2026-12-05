@@ -56,7 +56,11 @@ One row per (pair, signal, source). A pair can have multiple rows across differe
 
 ### Derived edges
 
-`work_overlap` rows may be auto-derived from `person_roles` when two people share a company (one derived row per pair per company). Deriver lives at `scripts/derive-work-overlap.sql`; it's idempotent. Evidence text names both people, their roles, and team when known.
+`work_overlap` rows are auto-derived from `person_roles` when two people share a company (one derived row per pair per company). Deriver lives at `scripts/derive-work-overlap.sql`; it's idempotent. Evidence text names both people, their roles, and team when known. Run after any bulk role ingest.
+
+### Loader
+
+`src/features/graph/load-supabase.ts` reads `people` + `relationships` and applies the strength rules above to produce the in-memory `Graph` the ranker consumes. The eve tool calls this via `src/features/paths/graph-live.ts`.
 
 ## `person_interests`
 

@@ -1,0 +1,270 @@
+import { findConnection } from "@/features/graph/find-connection";
+import { loadGraphFromSupabase } from "@/features/graph/load-supabase";
+import type {
+  Edge,
+  Graph,
+  Observation,
+  PersonId,
+  RankedPath,
+} from "@/features/graph/types";
+import type {
+  Hop,
+  PathResult,
+  Person,
+  Route,
+  Search,
+} from "./graph";
+
+// Supabase-backed sibling of `graph.ts`. Matches the same PathResult contract
+// so the eve tool and future UI calls can switch by import path only.
+// Async because every call loads the graph from Supabase.
+
+const REQUESTER_BY_NETWORK: Record<string, string> = {
+  personal: "https://github.com/vinceklw",
+};
+
+const SIGNAL_LABEL: Record<string, string> = {
+  project_collaboration: "Shared project",
+  work_overlap: "Shared employer",
+  event_colocation: "Same event",
+  public_recognition: "Public shout-out",
+  social_signal: "Social interaction",
+  public_discourse: "Public discussion",
+  education_overlap: "Same school",
+};
+
+const SIGNAL_RANK: Record<string, number> = {
+  project_collaboration: 3,
+  work_overlap: 2,
+  event_colocation: 2,
+  public_recognition: 2,
+  social_signal: 2,
+  public_discourse: 2,
+  education_overlap: 1,
+};
+
+function idOf(url: string): string {
+  const slash = url.lastIndexOf("/");
+  const tail = slash >= 0 ? url.slice(slash + 1) : url;
+  return (tail || url).toLowerCase();
+}
+
+function titleFromId(id: string): string {
+  return id
+    .split(/[-_]/)
+    .filter(Boolean)
+    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+    .join(" ");
+}
+
+function personFor(profileUrl: string, graphPeople: Graph["people"]): Person {
+  const id = idOf(profileUrl);
+  const entry = graphPeople[profileUrl];
+  const name = entry?.name ?? titleFromId(id);
+  return { id, name, profileUrl };
+}
+
+function peopleIndex(graph: Graph): Record<string, Person> {
+  const out: Record<string, Person> = {};
+  for (const url of Object.keys(graph.people)) {
+    const p = personFor(url, graph.people);
+    out[p.id] = p;
+  }
+  return out;
+}
+
+function pickRepresentative(obs: Observation[]): Observation | null {
+  const withEvidence = obs.filter((o) => o.summary);
+  const pool = withEvidence.length ? withEvidence : obs;
+  if (pool.length === 0) return null;
+  return [...pool].sort((x, y) => {
+    const rx = x.relationshipType ? (SIGNAL_RANK[x.relationshipType] ?? 0) : 0;
+    const ry = y.relationshipType ? (SIGNAL_RANK[y.relationshipType] ?? 0) : 0;
+    if (rx !== ry) return ry - rx;
+    return (y.sourceUrl ? 1 : 0) - (x.sourceUrl ? 1 : 0);
+  })[0];
+}
+
+function toUiHop(edge: Edge, from: PersonId, to: PersonId): Hop {
+  const rep = pickRepresentative(edge.observations);
+  const label = rep?.relationshipType
+    ? (SIGNAL_LABEL[rep.relationshipType] ?? rep.relationshipType)
+    : "Relationship";
+  // Owner-confirmed ground truth presents as "known"; everything else is
+  // Autumn research.
+  const confirmed = edge.strength === 3 && edge.observations.some((o) => o.summary);
+  const kind: Hop["kind"] = confirmed ? "known" : "researched";
+  return {
+    from: idOf(from),
+    to: idOf(to),
+    kind,
+    label,
+    strength: edge.strength,
+    evidence: rep?.summary ?? null,
+    context: null,
+    date: edge.mostRecentDate,
+    sourceUrl: rep?.sourceUrl ?? null,
+  };
+}
+
+function toRoute(path: RankedPath): Route {
+  const people = path.people.map((p) => idOf(p));
+  const hops: Hop[] = path.hops.map((h) => toUiHop(h.edge, h.from, h.to));
+  return {
+    id: people.join(">"),
+    people,
+    hops,
+    status: "route",
+    weakest: path.weakestStrength,
+  };
+}
+
+function edgesTouching(graph: Graph, url: PersonId): Edge[] {
+  const out: Edge[] = [];
+  for (const edge of graph.edges) {
+    if (edge.a === url || edge.b === url) out.push(edge);
+  }
+  return out;
+}
+
+function resolveUrlByQuery(graph: Graph, query: string): PersonId | null {
+  const wanted = query.trim().toLowerCase();
+  if (!wanted) return null;
+  let partial: PersonId | null = null;
+  for (const url of Object.keys(graph.people)) {
+    if (url === wanted || idOf(url) === wanted) return url;
+    const name = (graph.people[url].name ?? "").toLowerCase();
+    if (name === wanted) return url;
+    if (!partial && (name.includes(wanted) || idOf(url).includes(wanted))) {
+      partial = url;
+    }
+  }
+  return partial;
+}
+
+function contactsOf(graph: Graph, requester: PersonId): PathResult["contacts"] {
+  const out: PathResult["contacts"] = [];
+  for (const edge of edgesTouching(graph, requester)) {
+    if (edge.strength <= 0 || edge.isLead) continue;
+    const otherUrl = edge.a === requester ? edge.b : edge.a;
+    const other = personFor(otherUrl, graph.people);
+    const rep = pickRepresentative(edge.observations);
+    const label = rep?.relationshipType
+      ? (SIGNAL_LABEL[rep.relationshipType] ?? rep.relationshipType)
+      : "Known";
+    out.push({ person: other, label, strength: edge.strength });
+  }
+  out.sort(
+    (a, b) =>
+      b.strength - a.strength || a.person.name.localeCompare(b.person.name),
+  );
+  return out;
+}
+
+function leadsAround(graph: Graph, requester: PersonId, target: PersonId): Route[] {
+  const results: Route[] = [];
+  for (const edge of edgesTouching(graph, requester)) {
+    if (!edge.isLead) continue;
+    const otherUrl = edge.a === requester ? edge.b : edge.a;
+    if (otherUrl !== target) continue;
+    const hop = toUiHop(edge, requester, otherUrl);
+    const people = [idOf(requester), idOf(otherUrl)];
+    results.push({ id: people.join(">"), people, hops: [hop], status: "lead", weakest: 0 });
+  }
+  return results;
+}
+
+export async function findPerson(query: string): Promise<Person | null> {
+  const requesterUrl = REQUESTER_BY_NETWORK.personal;
+  const graph = await loadGraphFromSupabase(requesterUrl);
+  const url = resolveUrlByQuery(graph, query);
+  return url ? personFor(url, graph.people) : null;
+}
+
+export async function tiesOf(personIdOrUrl: string): Promise<Hop[]> {
+  const requesterUrl = REQUESTER_BY_NETWORK.personal;
+  const graph = await loadGraphFromSupabase(requesterUrl);
+  const url = resolveUrlByQuery(graph, personIdOrUrl);
+  if (!url) return [];
+  const hops: Hop[] = [];
+  for (const edge of edgesTouching(graph, url)) {
+    if (edge.strength <= 0 && !edge.isLead) continue;
+    const otherUrl = edge.a === url ? edge.b : edge.a;
+    hops.push(toUiHop(edge, url, otherUrl));
+  }
+  return hops;
+}
+
+export async function findPaths(search: Search): Promise<PathResult> {
+  const requesterUrl =
+    REQUESTER_BY_NETWORK[search.networkId] ?? REQUESTER_BY_NETWORK.personal;
+  const graph = await loadGraphFromSupabase(requesterUrl);
+  const owner = personFor(requesterUrl, graph.people);
+  const people = peopleIndex(graph);
+  const notes: string[] = [];
+
+  const targetUrl = search.targetId ? resolveUrlByQuery(graph, search.targetId) : null;
+  if (search.targetId && !targetUrl) {
+    notes.push(`No one matching "${search.targetId}" in the graph.`);
+  }
+
+  const excludedUrls = new Set<string>();
+  for (const ex of search.excluded) {
+    const resolved = resolveUrlByQuery(graph, ex);
+    if (resolved) excludedUrls.add(resolved);
+  }
+
+  const filteredGraph: Graph = excludedUrls.size
+    ? {
+        ...graph,
+        edges: graph.edges.filter(
+          (e) => !excludedUrls.has(e.a) && !excludedUrls.has(e.b),
+        ),
+      }
+    : graph;
+
+  const result = await findConnection({
+    graph: filteredGraph,
+    targetId: targetUrl,
+    query: search.topic ?? null,
+  });
+
+  const routes: Route[] = [];
+  if (result.default) routes.push(toRoute(result.default));
+  for (const alt of result.alternatives) routes.push(toRoute(alt));
+
+  const leads = targetUrl ? leadsAround(filteredGraph, requesterUrl, targetUrl) : [];
+
+  const closest =
+    result.alternatives.find((p) => p.perspective === "closest_to_target") ?? null;
+  const context =
+    result.alternatives.find((p) => p.perspective === "best_shared_context") ?? null;
+
+  if (targetUrl && !result.default) {
+    notes.push("No route where every hop has strong enough evidence.");
+  }
+  if (result.researchGap) {
+    const fromName =
+      people[idOf(result.researchGap.from)]?.name ?? result.researchGap.from;
+    const toName =
+      people[idOf(result.researchGap.to)]?.name ?? result.researchGap.to;
+    notes.push(`${result.researchGap.reason} (${fromName} → ${toName})`);
+  }
+
+  return {
+    search: { ...search, networkId: search.networkId || "personal" },
+    owner,
+    contacts: contactsOf(filteredGraph, requesterUrl),
+    target: targetUrl ? (people[idOf(targetUrl)] ?? null) : null,
+    candidates: [],
+    routes,
+    leads,
+    picks: {
+      best: result.default ? toRoute(result.default).id : null,
+      closest: closest ? toRoute(closest).id : null,
+      context: context ? toRoute(context).id : null,
+    },
+    notes,
+    people,
+  };
+}

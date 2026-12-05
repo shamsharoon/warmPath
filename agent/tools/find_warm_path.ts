@@ -26,11 +26,11 @@ export default defineTool({
       .describe("First names of connectors the user does not want to ask."),
   }),
   async execute({ target, goal, topic, network, exclude }) {
-    const { findPaths, findPerson } = await import("@/features/paths/graph");
+    const { findPaths, findPerson } = await import("@/features/paths/graph-live");
 
     let targetId: string | undefined;
     if (target) {
-      const found = findPerson(target);
+      const found = await findPerson(target);
       if (!found) {
         throw new Error(`No one named "${target}" in the saved graph.`);
       }
@@ -42,13 +42,13 @@ export default defineTool({
 
     const excluded: string[] = [];
     for (const name of exclude) {
-      const found = findPerson(name);
+      const found = await findPerson(name);
       if (found) {
         excluded.push(found.id);
       }
     }
 
-    const result = findPaths({
+    const result = await findPaths({
       networkId: network,
       targetId,
       goal,

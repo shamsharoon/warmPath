@@ -40,7 +40,9 @@ flowchart TD
 ```
 
 Notes:
-- The loader reads **all four** tables. `relationships` is the primary edge store; `person_roles` gets pre-materialised into additional `work_overlap` rows by `scripts/derive-work-overlap.sql` (idempotent). `person_interests` is used at ranking time only, by Jev.
+- The loader (`src/features/graph/load-supabase.ts`) reads `people` + `relationships`. `person_roles` is pre-materialised into additional `work_overlap` rows via `scripts/derive-work-overlap.sql` (idempotent) before the loader runs. `person_interests` is **not yet folded in** — see "What this does NOT do (yet)" below.
+- The eve tool (`agent/tools/find_warm_path.ts`) calls `src/features/paths/graph-live.ts`, which adapts the ranker's output into Julian's `PathResult` seam.
+- Julian's prototype UI still reads `src/features/paths/graph.ts` (fixture-based). Both modules export the same `PathResult` shape so switching is a one-line import change when the UI is ready.
 - Jev is optional. If the Vercel AI Gateway is unavailable or the query is empty, the default and backup still ship.
 - Research gap fires only when no path is eligible as default *and* the top near-misses all fail on a comparable hop.
 
@@ -121,6 +123,7 @@ When no path is default-eligible but a few near-misses all fail on the same hop,
 
 ## What this does NOT do (yet)
 
-- `person_interests` is not folded into edge strength. Current plan: use it at Jev time as an optional topical boost, not as a new signal type.
+- `person_interests` is not folded into edge strength or Jev. Jev currently scores against hop evidence only; interests live in their own table but don't participate in ranking.
 - `role.team` matches above `role.company` matches don't get a strength bump yet. A `team_overlap` concept exists in the kind enum but isn't surfaced as a strength modifier.
 - `public_recognition` direction isn't respected — one-way recognition still produces an undirected edge. Not a demo blocker.
+- The "personal" network hard-codes Vincent's profile URL as the requester (`REQUESTER_BY_NETWORK` in `graph-live.ts`). Supabase sign-in → requester hookup is future work.
