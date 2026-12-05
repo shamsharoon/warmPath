@@ -1,8 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { env } from "@/lib/env";
 
 export async function createClient() {
+  // Supabase reads the clock to check session expiry. Cache Components
+  // needs this marker first; it resolves at once outside prerendering.
+  await io();
   const cookieStore = await cookies();
 
   return createServerClient(

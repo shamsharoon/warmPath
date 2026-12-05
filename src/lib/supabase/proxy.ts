@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
+import { getDevLogin } from "@/lib/server-env";
 
 const PUBLIC_PATHS = ["/login", "/auth"];
 
@@ -43,9 +44,18 @@ export async function updateSession(request: NextRequest) {
 
   // Refreshes the session. Keep this right after creating the client.
   const { data } = await supabase.auth.getClaims();
-  const isSignedIn = Boolean(data?.claims);
+  let isSignedIn = Boolean(data?.claims);
+  const isPublic = isPublicPath(request.nextUrl.pathname);
 
-  if (!isSignedIn && !isPublicPath(request.nextUrl.pathname)) {
+  // Dev and preview only: sign in as the shared team account. Skipped on
+  // /login so signing out still lets you try another account.
+  const devLogin = getDevLogin();
+  if (!isSignedIn && !isPublic && devLogin !== null) {
+    const { error } = await supabase.auth.signInWithPassword(devLogin);
+    isSignedIn = error === null;
+  }
+
+  if (!isSignedIn && !isPublic) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     const redirect = NextResponse.redirect(loginUrl);
