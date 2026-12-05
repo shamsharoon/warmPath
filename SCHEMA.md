@@ -10,6 +10,8 @@ Four tables: `people`, `relationships`, `person_interests`, `person_roles`.
 | --- | --- | --- |
 | `profile_url` | `text` PK | Lowercased. GitHub, LinkedIn `/in/`, or personal site URL. CHECK enforces `profile_url = lower(profile_url)`. |
 | `name` | `text` nullable | Full name when known. |
+| `info` | `jsonb` nullable | Saved research about the person, reused instead of a new Autumn call. Keys: `details` (from `get_information`: `current_role`, `current_employer`, `recent_projects`, ... each `{ value, source }`) and `goal_fit` (from `find_people_for_goal`: `goal`, `evidence`, `source`, `currentRole`, `location`). |
+| `info_updated_at` | `timestamptz` nullable | When `info` was last saved. |
 
 ## `relationships`
 
@@ -20,11 +22,14 @@ One row per (pair, signal, source). A pair can have multiple rows across differe
 | `id` | `bigserial` PK | |
 | `from_profile_url` | `text` FK → `people(profile_url)` | Lowercased. CHECK. ON DELETE CASCADE. |
 | `to_profile_url` | `text` FK → `people(profile_url)` | Lowercased. CHECK. CHECK `from ≠ to`. |
-| `type` | `text` | One of the signals below. |
+| `kind` | `text` | What the current ranker (`src/features/graph/`) scores: `documented_collaboration` (3), `team_overlap` (2), `shared_affiliation` (1), `none` (0). Set from `type` by `src/features/research/kinds.ts`, which mirrors `SIGNAL_KINDS` in `normalize.ts`. |
+| `type` | `text` | One of the signals below. `research_my_network` also writes `hackathon_teammates`, `coworkers`, `classmates`, `co_authors`, `event_co_speakers`, `public_interaction`. |
 | `date` | `text` nullable | `YYYY-MM` or `YYYY-MM-DD` when the source had one. |
 | `evidence` | `text` nullable | Human-readable claim. **If null, treat the row as a lead** — we found a page but didn't extract a specific claim. |
 | `source_url` | `text` nullable | Direct citation. Safe to link. |
 | `confirmed` | `boolean` NOT NULL default `false` | `true` = owner-verified ground truth. `false` = Autumn research. |
+| `key` | `text` UNIQUE nullable | sha256 of from, to, type, source, evidence, set by agent tools. Same fields as the uniqueness rule below. |
+| `created_at` | `timestamptz` default `now()` | |
 
 **Indexes:** btree on `(from_profile_url)` and `(to_profile_url)`.
 
@@ -97,6 +102,8 @@ Public employment history per person. One row per role.
 **Gotchas:**
 - Some role rows have garbled dates (`"2026-08-0"`) or duplicates — Autumn sometimes misreads LinkedIn experience sections. Treat `person_roles` data as noisy. If a role looks implausible, check `source_url`.
 - `team` is often `NULL` for interns and student-club roles. For Shopify specifically, Vincent's row has team `"Pricing & Agentic Payments"` (confirmed).
+
+**From code:** `DB_UTILS` in `src/features/research/db/dbUtils.ts` reads and writes `people` and `relationships` (`loadGraph`, `getContacts`, `getSavedPerson`, `saveGraph`, ...). Agent tools save every Autumn result through it.
 
 ## Reading this for the UI
 
