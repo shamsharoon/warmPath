@@ -2,10 +2,10 @@
 
 Hackathon build: move fast. No tests. Keep builds quick (no extra build steps).
 
-- Spec: `docs/SPEC.md`. Plan and where we stopped: `PLAN.md`.
+- Plan and where we stopped: `PLAN.md`.
 - Database: Supabase Postgres. Schema changes are plain SQL files in `supabase/migrations/` (`pnpm db:new <name>`). Query with supabase-js from `src/lib/supabase/server.ts`.
 - Validate outside input with Zod `safeParse`. Return expected failures as ts-results `Result` values; server actions turn them into plain `{ error }` objects.
-- UI: add components with `npx shadcn add @shamsharoon/<name>` before writing custom ones. Registry components sometimes import `cn` from `"cn"`; change it to `"@/lib/utils"`.
+- UI: stock shadcn. Add components with `npx shadcn add <name>` before writing custom ones.
 - Cache Components is on: anything reading cookies or the session must sit inside `<Suspense>`.
 
 <!-- BEGIN:nextjs-agent-rules -->

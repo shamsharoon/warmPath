@@ -19,12 +19,7 @@
     "lib": "@/lib",
     "hooks": "@/hooks"
   },
-  "registries": {
-    "@shamsharoon": {
-      "url": "https://design.shamsharoon.com/r/{name}.json",
-      "headers": {
-        "Authorization": "Bearer ${SHAMSHAROON_REGISTRY_TOKEN}"
-      }
-    }
-  }
+  "menuColor": "default",
+  "menuAccent": "subtle",
+  "registries": {}
 }

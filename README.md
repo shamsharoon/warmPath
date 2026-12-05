@@ -1,32 +1,32 @@
 # Warm Path
 
-Find the warm path to anyone through people you already know. Built for HackAI by Stan. The product spec is in [docs/SPEC.md](docs/SPEC.md).
+Find the warm path to anyone through people you already know. Built for HackAI by Stan.
 
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), TypeScript
 - Supabase: Postgres with plain SQL migrations, email + password auth
 - Zod for validating input at the edges, ts-results for expected failures
-- shadcn components from the `@shamsharoon` registry
+- shadcn components (stock registry)
 
-## Run it locally (about 5 minutes the first time)
+## Run it locally
 
 1. `pnpm install`
-2. `pnpm db:start` (needs Docker). It prints an API URL and a publishable key.
-3. `cp .env.example .env.local` and paste those two values in.
-4. `pnpm dev`, then open http://localhost:3000 and create an account.
+2. `vercel link --project warm-path`, then `vercel env pull .env.local`. This points at the hosted Supabase project.
+3. `pnpm dev`, then open http://localhost:3000.
 
-Local Supabase skips email confirmation. Emails it would send show up in Mailpit at http://127.0.0.1:54324.
+To use a local database instead: `pnpm db:start` (needs Docker), then put the URL and publishable key it prints in `.env.local`. Local Supabase skips email confirmation; its emails show up in Mailpit at http://127.0.0.1:54324.
 
 ## Database
 
 - New migration: `pnpm db:new <name>`, then write SQL in `supabase/migrations/`.
 - Apply locally from scratch: `pnpm db:reset`.
-- Push to the hosted project: `supabase link --project-ref <ref>` once, then `pnpm db:push`.
+- Push to the hosted project: `supabase link --project-ref rrptfxqrosrnddaoyjtv` once, then `pnpm db:push`.
+- Don't run `supabase config push`: it would overwrite the hosted sign-in URLs with local ones.
 
 ## Deploy (Vercel)
 
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the Vercel project. In the Supabase dashboard, add the Vercel URL to Auth > URL Configuration, or turn off "Confirm email" to skip the email step during the hackathon.
+Production: https://warm-path-tawny.vercel.app. Deploy with `vercel deploy --prod`. The Supabase integration sets the env vars on the Vercel project.
 
 ## Layout
 
