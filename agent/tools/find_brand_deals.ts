@@ -1,5 +1,10 @@
 import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
+import {
+  BRAND_DEAL_COLUMN_NAMES,
+  BRAND_DEAL_COLUMNS,
+  buildBrandDealPrompt,
+} from "@/features/autumn/brand-deals-brief";
 import type { AutumnRow } from "@/features/autumn/types";
 import { runAutumnTask } from "../lib/autumn-run";
 import { resolvePerson, cellText, type ResolvedPerson } from "../lib/resolve-person";
@@ -9,42 +14,6 @@ import { personInputSchema } from "../lib/schemas";
 // brand who runs creator partnerships. A brand deal starts with a warm
 // intro to that person, so the next step is get_warm_lead to them.
 
-const COLUMNS = {
-  brand_name: { type: "str", description: "Brand name." },
-  brand_url: { type: "url", description: "Brand website." },
-  sponsorship_evidence: {
-    type: "str",
-    description:
-      "One sentence naming a specific recent paid partnership or sponsored post between this brand and a creator in the same niche: who, what, when.",
-  },
-  sponsored_creator: {
-    type: "str",
-    description: "Name or handle of the creator in that partnership.",
-  },
-  creator_program_url: {
-    type: "url",
-    description:
-      "The brand's creator, ambassador, affiliate, or influencer program page, if one exists.",
-  },
-  contact_name: {
-    type: "str",
-    description:
-      "Full name of the person at the brand who runs creator, influencer, or partnership marketing. Must be a real named person with a public profile.",
-  },
-  contact_profile_url: {
-    type: "url",
-    description: "That person's public profile URL: LinkedIn, then X, then personal site.",
-  },
-  contact_role: { type: "str", description: "That person's job title at the brand." },
-  fit_reason: {
-    type: "str",
-    description:
-      "One sentence on why this creator fits this brand, using the creator's actual content and the brand's past campaigns.",
-  },
-} as const;
-
-const COLUMN_NAMES = Object.keys(COLUMNS);
-
 export default defineWorkflowTool({
   description:
     "Find brand deals for a creator: brands that recently paid creators in the same niche, proof of each sponsorship, the brand's creator program, and the person who runs creator partnerships there. Saves the contacts. Takes several minutes and costs Autumn credits. Afterwards, offer get_warm_lead from the creator to the contact of the brand they pick.",
@@ -52,7 +21,10 @@ export default defineWorkflowTool({
     creator: personInputSchema.describe("The creator looking for brand deals."),
     niche: z
       .string()
-      .describe("What the creator makes, in their words: 'running and marathon training'."),
+      .optional()
+      .describe(
+        "What the creator makes, in their words: 'running and marathon training'. Leave out if unknown: the research works it out.",
+      ),
     audience: z
       .string()
       .optional()
@@ -71,18 +43,25 @@ export default defineWorkflowTool({
 
     const run = await runAutumnTask(
       {
-        prompt: buildPrompt(resolved, niche, audience ?? null, maxBrands),
-        schema: COLUMNS,
-        schemaOrder: COLUMN_NAMES,
+        prompt: buildBrandDealPrompt({
+          creator: { ...resolved, hint: creator.hint ?? null },
+          niche: niche ?? null,
+          audience: audience ?? null,
+          maxBrands,
+        }),
+        schema: BRAND_DEAL_COLUMNS,
+        schemaOrder: BRAND_DEAL_COLUMN_NAMES,
         targetCount: maxBrands,
       },
       ctx.abortSignal,
     );
 
-    const saved = await saveBrands(resolved, niche, run.rows);
+    const foundNiche = run.rows.length > 0 ? cellText(run.rows[0], "creator_niche") : null;
+    const usedNiche = niche ?? foundNiche;
+    const saved = await saveBrands(resolved, usedNiche, run.rows);
     return {
       creator: resolved,
-      niche,
+      niche: usedNiche,
       autumnTaskId: run.taskId,
       creditsUsed: run.creditsUsed,
       ...saved,
@@ -90,30 +69,7 @@ export default defineWorkflowTool({
   },
 });
 
-function buildPrompt(
-  creator: ResolvedPerson,
-  niche: string,
-  audience: string | null,
-  maxBrands: number,
-) {
-  const who = creator.name ? `${creator.name} (${creator.profileUrl})` : creator.profileUrl;
-  const lines = [
-    `The creator is ${who}. They make ${niche} content.`,
-  ];
-  if (audience) {
-    lines.push(`Their audience: ${audience}.`);
-  }
-  lines.push(
-    `Find up to ${maxBrands} distinct brands that have paid creators in this niche in the last two years and would plausibly sponsor this creator.`,
-    "Prefer brands that work with small and mid-size creators, not only celebrities.",
-    "Only include a brand when you can cite a specific past creator partnership.",
-    "For each brand, find the named person who runs creator, influencer, or partnership marketing there, with their public profile.",
-    "Do not rank the brands.",
-  );
-  return lines.join("\n");
-}
-
-async function saveBrands(creator: ResolvedPerson, niche: string, rows: AutumnRow[]) {
+async function saveBrands(creator: ResolvedPerson, niche: string | null, rows: AutumnRow[]) {
   "use step";
   const { DB_UTILS } = await import("@/features/research/db/dbUtils");
 
@@ -125,7 +81,8 @@ async function saveBrands(creator: ResolvedPerson, niche: string, rows: AutumnRo
       brand: cellText(row, "brand_name"),
       brandUrl: cellText(row, "brand_url"),
       sponsorshipEvidence: cellText(row, "sponsorship_evidence"),
-      sponsorshipSource: row.sources.sponsorship_evidence ?? null,
+      sponsorshipSource:
+        cellText(row, "sponsorship_url") ?? row.sources.sponsorship_evidence ?? null,
       sponsoredCreator: cellText(row, "sponsored_creator"),
       creatorProgramUrl: cellText(row, "creator_program_url"),
       fitReason: cellText(row, "fit_reason"),

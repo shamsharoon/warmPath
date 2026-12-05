@@ -17,15 +17,21 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 - [x] 1. `find_brand_deals` tool: Autumn finds brands that recently sponsored similar creators, with sponsorship evidence, the partnerships contact, and a creator program link. Saves each contact to `people.info.brand_deal`. Proof: typecheck passes.
 - [x] 2. Agent instructions: when to call it, then offer `get_warm_lead` to the contact, and how to draft a pitch. Proof: typecheck passes.
-- [ ] 3. One live run (about 30 Autumn credits) with a real creator. Save the raw output in `fixtures/`. Proof: fixture file plus credits used.
+- [x] 3. One live run (about 30 Autumn credits) with a real creator. Save the raw output in `fixtures/`. Proof: fixture file plus credits used. Done: `fixtures/brand-deals-jayant-chopra.live.json`, task `bcda972111824027`, 91 credits, 5 brands (Supabase, Railway, TestMu AI, Replit, Neon), each with a named contact.
 - [ ] 4. Show brand deals on the stage, not only in chat. Proof: checked by hand in the browser.
 - [ ] 5. Brand side: replace the fixture with a real "find creators for a brief" tool, then route from brand staff to each creator. Proof: one live run.
 
 ## Decision Log
 
+- 2026-12-05: Niche is optional. Autumn works it out from public posts, so a creator can just give their name.
+
 - 2026-12-05: Build both directions, creator side first (Shams).
 - 2026-12-05: Reuse `get_warm_lead` for the route to the partnerships contact instead of a new route search.
 
 ## Surprises
+
+- The Jayant run cost 91 credits, three times the guess. Autumn spends most of it checking rows.
+- Proof cells came back with source IDs but no lookup table, so no links. Added a `sponsorship_url` column to ask for the link directly. Not yet tested live.
+- Only 1 of 5 rows had a creator program link.
 
 ## Outcome
