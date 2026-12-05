@@ -85,3 +85,70 @@ export function buildBrandDealPrompt(input: BrandDealBriefInput): string {
   );
   return lines.join("\n");
 }
+
+// One brand found for a creator, as the tool returns it and the stage
+// draws it.
+export type BrandDeal = {
+  brand: string | null;
+  brandUrl: string | null;
+  sponsorshipEvidence: string | null;
+  sponsorshipUrl: string | null;
+  sponsoredCreator: string | null;
+  creatorProgramUrl: string | null;
+  fitReason: string | null;
+  contact: {
+    name: string | null;
+    // Lower-cased, the same id the graph uses. Null when Autumn found no one.
+    profileUrl: string | null;
+    role: string | null;
+  };
+};
+
+// Saved on the creator's people row as info.brand_deals.
+export type SavedBrandDeals = {
+  niche: string | null;
+  autumnTaskId: string;
+  brands: BrandDeal[];
+};
+
+function rawText(row: Record<string, unknown>, column: string): string | null {
+  const cell = row[column];
+  let value: unknown = cell;
+  if (cell !== null && typeof cell === "object" && "value" in cell) {
+    value = (cell as { value: unknown }).value;
+  }
+  if (typeof value !== "string") {
+    return null;
+  }
+  const text = value.trim();
+  return text === "" ? null : text;
+}
+
+// Reads Autumn's raw output rows (cells shaped { value, source_id }).
+export function brandDealsFromRawRows(rows: Record<string, unknown>[]): {
+  niche: string | null;
+  brands: BrandDeal[];
+} {
+  let niche: string | null = null;
+  const brands: BrandDeal[] = [];
+  for (const row of rows) {
+    if (niche === null) {
+      niche = rawText(row, "creator_niche");
+    }
+    brands.push({
+      brand: rawText(row, "brand_name"),
+      brandUrl: rawText(row, "brand_url"),
+      sponsorshipEvidence: rawText(row, "sponsorship_evidence"),
+      sponsorshipUrl: rawText(row, "sponsorship_url"),
+      sponsoredCreator: rawText(row, "sponsored_creator"),
+      creatorProgramUrl: rawText(row, "creator_program_url"),
+      fitReason: rawText(row, "fit_reason"),
+      contact: {
+        name: rawText(row, "contact_name"),
+        profileUrl: rawText(row, "contact_profile_url")?.toLowerCase() ?? null,
+        role: rawText(row, "contact_role"),
+      },
+    });
+  }
+  return { niche, brands };
+}
