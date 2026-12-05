@@ -2,9 +2,10 @@
 
 import { useEveAgent } from "eve/react";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchPathResult } from "./actions";
 import { ChatPanel } from "./chat-panel";
-import { findPaths, GOALS, NETWORKS, type Search } from "./graph";
+import { findPaths, GOALS, NETWORKS, type PathResult, type Search } from "./graph";
 import { PathColumns } from "./path-columns";
 import { PathMark } from "./path-mark";
 import { PersonPanel } from "./person-panel";
@@ -47,7 +48,28 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   const search: Search = fromAgent
     ? latest!.search
     : (local?.search ?? { networkId, excluded: [] });
-  const result = findPaths(search);
+
+  // "personal" reads Supabase via a server action. "brand" still comes from
+  // the fixture because that network isn't in Supabase yet.
+  const useLive = search.networkId === "personal";
+  const fallback = findPaths(search);
+  const [liveResult, setLiveResult] = useState<PathResult | null>(null);
+  const searchKey = JSON.stringify(search);
+  useEffect(() => {
+    if (!useLive) {
+      setLiveResult(null);
+      return;
+    }
+    let cancelled = false;
+    fetchPathResult(search).then((r) => {
+      if (!cancelled) setLiveResult(r);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchKey, useLive]);
+  const result = useLive ? (liveResult ?? fallback) : fallback;
 
   const everyRoute = [...result.routes, ...result.leads];
   const route =

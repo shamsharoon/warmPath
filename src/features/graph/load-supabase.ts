@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type {
   Edge,
   EdgeStrength,
@@ -148,7 +148,9 @@ function buildEdges(rows: RelationshipRow[]): Edge[] {
 export async function loadGraphFromSupabase(
   requesterProfileUrl: string,
 ): Promise<Graph> {
-  const supabase = await createClient();
+  const clientResult = createAdminClient();
+  if (clientResult.err) throw clientResult.val;
+  const supabase = clientResult.val;
   const requesterId = requesterProfileUrl.toLowerCase();
 
   const [peopleRes, relRes] = await Promise.all([

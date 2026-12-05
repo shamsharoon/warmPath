@@ -275,7 +275,7 @@ export function PathColumns({
                 data-lit={on}
                 className={rowClass(on)}
               >
-                <Avatar id={id} name={contact.person.name} />
+                <Avatar id={id} name={contact.person.name} profileUrl={contact.person.profileUrl} />
                 <span className={`truncate text-[14px] font-medium ${excluded ? "line-through" : ""}`}>
                   {contact.person.name}
                 </span>
@@ -302,7 +302,7 @@ export function PathColumns({
                 data-lit={lit.has(id)}
                 className={rowClass(lit.has(id))}
               >
-                <Avatar id={id} name={result.people[id].name} />
+                <Avatar id={id} name={result.people[id].name} profileUrl={result.people[id].profileUrl} />
                 <span className="text-[14px] font-medium">{result.people[id].name}</span>
               </button>
             ))}
@@ -328,7 +328,7 @@ export function PathColumns({
                 data-lit={lit.has(hop.to)}
                 className={rowClass(lit.has(hop.to))}
               >
-                <Avatar id={hop.to} name={result.people[hop.to].name} />
+                <Avatar id={hop.to} name={result.people[hop.to].name} profileUrl={result.people[hop.to].profileUrl} />
                 <span className="truncate text-[14px] font-medium">{result.people[hop.to].name}</span>
               </button>
             ))}
@@ -357,7 +357,7 @@ export function PathColumns({
                   data-lit={on}
                   className={rowClass(on)}
                 >
-                  <Avatar id={target.id} name={target.name} />
+                  <Avatar id={target.id} name={target.name} profileUrl={target.profileUrl} />
                   <span className="truncate text-[14px] font-medium">{target.name}</span>
                 </button>
               );

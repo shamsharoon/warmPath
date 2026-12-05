@@ -12,6 +12,10 @@ import { PathAvatar } from "./path-avatar";
 const TOOL_STEPS: Record<string, { running: string; done: string }> = {
   find_warm_path: { running: "Searching your network", done: "Searched your network" },
   autumn_get_credits: { running: "Checking Autumn credits", done: "Checked Autumn credits" },
+  get_warm_lead: { running: "Researching a warm lead on Autumn", done: "Found a warm lead" },
+  get_information: { running: "Looking this person up on Autumn", done: "Pulled their public info" },
+  research_my_network: { running: "Mapping your network on Autumn", done: "Mapped your network" },
+  find_people_for_goal: { running: "Searching Autumn for people who fit", done: "Found candidates on Autumn" },
 };
 
 const FOLLOW_UPS = ["Draft the ask", "Why this route?", "Who else could help?"];

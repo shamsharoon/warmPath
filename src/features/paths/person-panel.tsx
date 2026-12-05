@@ -111,7 +111,7 @@ export function PersonPanel({
                 const other = result.people[hop.from === personId ? hop.to : hop.from];
                 return (
                   <li key={`${hop.from}>${hop.to}`} className="flex gap-3">
-                    <Avatar id={other.id} name={other.name} />
+                    <Avatar id={other.id} name={other.name} profileUrl={other.profileUrl} />
                     <div className="flex min-w-0 flex-col gap-1 pt-0.5">
                     <p className="text-[14px] font-medium">{other.name}</p>
                     <p className="text-[12px] text-muted-foreground">
