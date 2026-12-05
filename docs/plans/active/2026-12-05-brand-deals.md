@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: Don't save who the user is while testing (Shams). Brand deals are saved on the Supabase login (auth `app_metadata.brand_deals`); Path passes the user's name as `me` and it is looked up fresh. Replaces `set_my_profile` and `app_metadata.public_profile`, both removed.
+
 - 2026-12-05: Warm way in is a creator the brand already paid, not a cold message to the brand (Shams). Research returns one row per sponsored post (Meta Branded Content Library, Paid partnership labels, YouTube paid promotion), grouped by brand. Cards list the paid creators with Ask for an intro; the brand contact moves to a small Pitch directly line.
 
 - 2026-12-05: The signed-in user is the creator (Shams). `find_brand_deals` takes no creator; it reads the user's name and profile from Supabase auth `app_metadata.public_profile`, set once by the new `set_my_profile` tool. No new table.
@@ -36,6 +38,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 - 2026-12-05: Reuse `get_warm_lead` for the route to the partnerships contact instead of a new route search.
 
 ## Surprises
+
+- Run for Shams Haroon (task `f959d7dec33a4bb1`, 119 credits): 4 brands (Replit, Notion, Xano, CodeRabbit), 12 sponsored posts, all YouTube or Instagram, but only 1 named brand contact. Autumn's checker blanks a creator name when the page doesn't state it, even with the channel link, so the mapper now fills names from @handles, platform from the post link, and brand from its website.
 
 - The dev account's saved identity resolved to `github.com/vincentwong`, not the demo's `github.com/vinceklw`, so the first brand deals were for the wrong Vincent Wong.
 

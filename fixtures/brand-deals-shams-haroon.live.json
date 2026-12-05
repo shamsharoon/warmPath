@@ -1,0 +1,1452 @@
+{
+  "task_id": "f959d7dec33a4bb1",
+  "prompt": "The user is a creator: Shams Haroon.\nFirst work out what content they make from their public profiles and posts (YouTube, TikTok, Instagram, X, LinkedIn, newsletter, Stan store).\nFind up to 4 distinct brands that have paid creators in this niche in the last two years and would plausibly sponsor this user.\nFor each brand, find up to 3 real sponsored posts by different creators. One row per post.\nLook for disclosed paid posts: Meta's Branded Content Library (facebook.com/ads/library/branded_content), Instagram and TikTok 'Paid partnership' labels, YouTube 'Includes paid promotion' and 'sponsored by' mentions, and #ad.\nPrefer small and mid-size creators (under about 500K followers): they are easier for the user to reach than celebrities.\nOnly include a post when the disclosure shows it was paid.\nDo not rank anything.",
+  "output": {
+    "total": 12,
+    "rows": [
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee",
+          "source_ids": [
+            "74859",
+            "a3ae2"
+          ]
+        },
+        "brand_name": {
+          "value": "Replit",
+          "source_id": "a3ae2"
+        },
+        "brand_url": {
+          "value": "https://replit.com"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=HqR7ojnwHYM"
+        },
+        "post_title": {
+          "value": "Replit Tutorial - 2026 | How to Build a Mobile App From Idea to App Store (Step-by-Step)",
+          "reasoning": "The page shows the video title by Dan - Smart Tutorials as the heading, though the exact quote includes an escaped pipe character.",
+          "source_id": "a3ae2",
+          "evidence": [
+            [
+              "a3ae2",
+              "Replit Tutorial - 2026 \\| How to Build a Mobile App From Idea to App Store (Step-by-Step)"
+            ]
+          ]
+        },
+        "platform": {
+          "value": "YouTube",
+          "reasoning": "The page is a YouTube watch page for the video by Dan - Smart Tutorials, showing it is published on YouTube.",
+          "source_id": "a3ae2",
+          "evidence": [
+            [
+              "a3ae2",
+              "Dan - Smart Tutorials 35,905 views 9mo ago"
+            ]
+          ]
+        },
+        "post_date": {
+          "value": "2026-02-25",
+          "reasoning": "The page lists the video's date as Feb 25, 2026, which is the post date.",
+          "source_id": "a3ae2",
+          "evidence": [
+            [
+              "a3ae2",
+              "35,905 views • Feb 25, 2026 • #replit #ad #replitai"
+            ]
+          ]
+        },
+        "disclosure": {
+          "value": "#ad",
+          "reasoning": "The page shows the hashtag #ad in the video's metadata, indicating a paid promotion.",
+          "source_id": "a3ae2",
+          "evidence": [
+            [
+              "a3ae2",
+              "35,905 views • Feb 25, 2026 • #replit #ad #replitai"
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": "Dan - Smart Tutorials",
+          "reasoning": "The page shows the video's channel/creator as \"Dan - Smart Tutorials\" (handle @dansmarttutorials), indicating the post's creator.",
+          "source_id": "a3ae2",
+          "evidence": [
+            [
+              "a3ae2",
+              "Dan - Smart Tutorials 35,905 views 9mo ago"
+            ]
+          ]
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.youtube.com/channel/UCB0CZVWByHLSCJN2IZUoFsw",
+          "reasoning": "The page lists the YouTube channel URL for Dan - Smart Tutorials.",
+          "source_id": "e2f3d",
+          "evidence": [
+            [
+              "e2f3d",
+              "{\"title\": \"Dan - Smart Tutorials\", \"url\": \"https://www.youtube.com/channel/UCB0CZVWByHLSCJN2IZUoFsw\", \"snippet\": \"Dan - Smart Tutorials. @dansmarttutorials. 371K subscribers\\u2022359 videos. For ... 1.1K views. 23 hours ago \\u00b7 13:27 \\u00b7 Create AI UGC Ads from a Single Product URL ...\", \"date\": \"\", \"_query\": \"youtube \\\"Dan - Smart Tutorials\\\" channel subscribers replit\"}"
+            ]
+          ]
+        },
+        "paid_creator_audience": {
+          "value": "371K subscribers",
+          "reasoning": "The page shows the YouTube channel \"Dan - Smart Tutorials\" with 371K subscribers, though the entity references Replit rather than YouTube.",
+          "source_id": "e2f3d",
+          "evidence": [
+            [
+              "e2f3d",
+              "Dan - Smart Tutorials. @dansmarttutorials. 371K subscribers•359 videos."
+            ]
+          ]
+        },
+        "fit_reason": {
+          "value": "Shams builds and demos AI app-building agents (CutOS, agent launch videos); this post shows exactly the kind of small-mid creator Replit pays to demo Replit Agent.",
+          "source_id": "a89ee",
+          "source_ids": [
+            "a3ae2"
+          ]
+        },
+        "creator_program_url": {
+          "value": "https://replit.com/creators",
+          "reasoning": "The page identifies Replit's official creator program at https://replit.com/creators, though it is Replit's program rather than a page specific to the entity 'Dan - Smart Tutorials'.",
+          "source_id": "a1b7b",
+          "evidence": [
+            [
+              "a1b7b",
+              "Replit & Co. is our official creator program for people turning practical expertise into useful tools, content, and businesses."
+            ]
+          ]
+        },
+        "contact_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "cde49",
+          "reasoning": "The page describes responsibilities but does not name any person or contact."
+        },
+        "contact_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "cde49",
+          "reasoning": "The only page is a generic bio snippet with no profile URL or identifying link for Dan."
+        },
+        "contact_role": {
+          "value": null,
+          "absent": true,
+          "source_id": "cde49",
+          "reasoning": "The page describes responsibilities but does not state a job title for Dan."
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee",
+          "source_ids": [
+            "74859",
+            "a3ae2"
+          ]
+        },
+        "brand_name": {
+          "value": "Notion",
+          "reasoning": "The page refers to the product as \"Notion\" throughout, including the sponsor thank-you.",
+          "source_id": "1008f",
+          "evidence": [
+            [
+              "1008f",
+              "So, thank you to Notion for sponsoring this video."
+            ]
+          ]
+        },
+        "brand_url": {
+          "value": "https://www.notion.com"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=VSKIS5D-gQg"
+        },
+        "post_title": {
+          "value": "How to Use Notion AI to Save HOURS Every Week",
+          "reasoning": "The page's title field gives the post title as \"How to Use Notion AI to Save HOURS Every Week\".",
+          "source_id": "e2119",
+          "evidence": [
+            [
+              "e2119",
+              "How to Use Notion AI to Save HOURS Every Week"
+            ]
+          ]
+        },
+        "platform": {
+          "value": "YouTube",
+          "reasoning": "The page is a YouTube video about Notion AI, indicating the platform is YouTube.",
+          "source_id": "e2119",
+          "evidence": [
+            [
+              "e2119",
+              "How to Use Notion AI to Save HOURS Every Week"
+            ]
+          ]
+        },
+        "post_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "b9562",
+          "reasoning": "The page only gives a relative age (11 months ago) with no absolute post date, so the date is not stated."
+        },
+        "disclosure": {
+          "value": "thank you to Notion for sponsoring this video",
+          "reasoning": "The page states the video is sponsored by Notion, showing a sponsorship disclosure.",
+          "source_id": "1008f",
+          "evidence": [
+            [
+              "1008f",
+              "So, thank you to Notion for sponsoring this video."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": "Igor Pogany (The AI Advantage)",
+          "source_id": "cd604"
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.youtube.com/@aiadvantage",
+          "reasoning": "The page lists the YouTube channel URL for The AI Advantage, though it does not explicitly name Igor Pogany.",
+          "source_id": "cd604",
+          "evidence": [
+            [
+              "cd604",
+              "The AI Advantage @aiadvantage 500K subscribers…863 videos Practical AI Tutorials & Weekly Updates."
+            ]
+          ]
+        },
+        "paid_creator_audience": {
+          "value": "500K subscribers",
+          "reasoning": "The YouTube page snippet states the channel has 500K subscribers, though it does not name Igor Pogany.",
+          "source_id": "cd604",
+          "evidence": [
+            [
+              "cd604",
+              "The AI Advantage @aiadvantage 500K subscribers…863 videos Practical AI Tutorials & Weekly Updates."
+            ]
+          ]
+        },
+        "fit_reason": {
+          "value": "Notion pays practical-AI-education creators to demo Notion AI, matching Shams' AI-productivity content angle.",
+          "source_id": "a89ee",
+          "source_ids": [
+            "1008f"
+          ]
+        },
+        "creator_program_url": {
+          "value": "https://app.notion.com/creators",
+          "reasoning": "The page is a Notion Creator Program application page, but it is about Notion, not Igor Pogany (The AI Advantage).",
+          "source_id": "9728c",
+          "evidence": [
+            [
+              "9728c",
+              "Creators get up to 1 year of free Notion Plus with Notion AI! Start and grow your creator business on Notion."
+            ]
+          ]
+        },
+        "contact_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "b64c1",
+          "reasoning": "The page does not name any person at the brand who runs creator, influencer, or partnership marketing."
+        },
+        "contact_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "b64c1",
+          "reasoning": "The only page describes a marketing role at Notion and contains no LinkedIn, X, or personal site URL for Igor Pogany."
+        },
+        "contact_role": {
+          "value": "Marketing Consultant and Influencer Contractor",
+          "reasoning": "The page lists the role 'Marketing Consultant and Influencer Contractor' at Notion, though it does not explicitly name Igor Pogany.",
+          "source_id": "b64c1",
+          "evidence": [
+            [
+              "b64c1",
+              "Marketing Consultant and Influencer Contractor. Notion. Dec 2020 - Present 6 years."
+            ]
+          ]
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee",
+          "source_ids": [
+            "74859",
+            "a3ae2"
+          ]
+        },
+        "brand_name": {
+          "value": "Xano",
+          "source_id": "2ada8"
+        },
+        "brand_url": {
+          "value": "https://www.xano.com"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=k07Xxw6NEOY"
+        },
+        "post_title": {
+          "value": "This NEW tool is changing the way I code with AI (seriously)",
+          "source_id": "2ada8"
+        },
+        "platform": {
+          "value": "YouTube",
+          "reasoning": "The page states No Code MBA is a YouTube channel, indicating YouTube as its platform.",
+          "source_id": "14f84",
+          "evidence": [
+            [
+              "14f84",
+              "No Code MBA is a YouTube channel that joined YouTube on Aug 17, 2020."
+            ]
+          ]
+        },
+        "disclosure": {
+          "value": "Thank you to Xano for sponsoring this video.",
+          "reasoning": "The page states a sponsorship disclosure thanking Xano for sponsoring the video.",
+          "source_id": "2ada8",
+          "evidence": [
+            [
+              "2ada8",
+              "Thank you to Xano for\nsponsoring this video."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "6539f",
+          "reasoning": "The page only shows a channel name (No Code MBA) in a snippet, not the name or handle of the creator who made the post."
+        },
+        "paid_creator_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "14f84",
+          "reasoning": "The page provides a YouTube channel stats URL for No Code MBA, but does not state a main profile or channel URL for the creator."
+        },
+        "paid_creator_audience": {
+          "value": "45,700 subscribers",
+          "reasoning": "The page states the No Code MBA YouTube channel has 45,700 subscribers.",
+          "source_id": "14f84",
+          "evidence": [
+            [
+              "14f84",
+              "It currently has 45,700 subscribers, 3,833,815 total views and 737 ..."
+            ]
+          ]
+        },
+        "fit_reason": {
+          "value": "Xano pays small no-code/AI-app creators to demo AI-built backends; Shams' AI app demos are the same format.",
+          "source_id": "a89ee",
+          "source_ids": [
+            "2ada8"
+          ]
+        },
+        "creator_program_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "32328",
+          "reasoning": "The only page describes a Partner Program for agencies and certified partners, not a creator, ambassador, affiliate, or influencer program."
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee"
+        },
+        "brand_name": {
+          "value": "CodeRabbit",
+          "reasoning": "The page refers to the brand as \"Code Rabbit\" in the text, though the entity label uses \"CodeRabbit\"; the page does not spell it as one word.",
+          "source_id": "bddaa",
+          "evidence": [
+            [
+              "bddaa",
+              "Hey everyone, Code Rabbit just released their CLI and in this video I'm going to show you all about it."
+            ]
+          ]
+        },
+        "brand_url": {
+          "value": "https://www.coderabbit.ai"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=oKyH-BGT5_o"
+        },
+        "post_title": {
+          "value": "CodeRabbit CLI Just Launched! HUGE Terminal Workflow Upgrade",
+          "source_id": "bddaa"
+        },
+        "platform": {
+          "value": "YouTube",
+          "reasoning": "The page is a YouTube channel listing for Sonny Sangha with a video mentioning CodeRabbit, showing YouTube as the platform.",
+          "source_id": "55db0",
+          "evidence": [
+            [
+              "55db0",
+              "Sonny Sangha. @SonnySangha. 536K subscribers…404 videos. I'm Sonny ... (Sanity, Clerk, CodeRabbit, Google Calendar & Meet). 104K views. Streamed 10 ..."
+            ]
+          ]
+        },
+        "disclosure": {
+          "value": "They are also today's sponsor",
+          "reasoning": "The page states CodeRabbit is \"today's sponsor,\" which is a sponsorship disclosure, though it is not one of the exact label forms listed in the question.",
+          "source_id": "bddaa",
+          "evidence": [
+            [
+              "bddaa",
+              "They are also today's sponsor, but I think it can be a real game changer for your workflow because you're probably generating a lot of code with these AI coding agents, maybe with cloud code or codeex."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": "Sonny Sangha",
+          "reasoning": "The page identifies Sonny Sangha as the YouTube creator whose content mentions CodeRabbit, though the page is a search snippet rather than the post itself.",
+          "source_id": "55db0",
+          "evidence": [
+            [
+              "55db0",
+              "Sonny Sangha. @SonnySangha. 536K subscribers…404 videos. I'm Sonny ... (Sanity, Clerk, CodeRabbit, Google Calendar & Meet). 104K views. Streamed 10 ..."
+            ]
+          ]
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.youtube.com/@SonnySangha"
+        },
+        "paid_creator_audience": {
+          "value": "536K subscribers",
+          "reasoning": "The YouTube page snippet lists Sonny Sangha's channel with 536K subscribers.",
+          "source_id": "55db0",
+          "evidence": [
+            [
+              "55db0",
+              "Sonny Sangha. @SonnySangha. 536K subscribers…404 videos."
+            ]
+          ]
+        },
+        "fit_reason": {
+          "value": "Second independent CodeRabbit-paid post by an AI-coding creator, matching Shams' devtools and agent demos.",
+          "source_id": "bddaa",
+          "source_ids": [
+            "a89ee"
+          ]
+        },
+        "creator_program_url": {
+          "value": "https://dub.co/marketplace/coderabbit",
+          "reasoning": "The page lists a CodeRabbit affiliate program hosted on Dub, giving its marketplace URL as the program page.",
+          "source_id": "190c7",
+          "evidence": [
+            [
+              "190c7",
+              "Join the CodeRabbit affiliate program on Dub and earn $30 per lead by referring CodeRabbit to your friends and followers."
+            ]
+          ]
+        },
+        "contact_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "faf99",
+          "reasoning": "The page lists generic marketing roles but does not name any person or identify a contact for creator, influencer, or partnership marketing."
+        },
+        "contact_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "faf99",
+          "reasoning": "The only page lists job titles but contains no profile URL for Sonny Sangha."
+        },
+        "contact_role": {
+          "value": null,
+          "absent": true,
+          "source_id": "faf99",
+          "reasoning": "The page lists generic marketing roles but does not name Sonny Sangha or CodeRabbit, so no job title for this entity is stated."
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee"
+        },
+        "brand_name": {
+          "value": "Notion",
+          "source_id": "8b09c"
+        },
+        "brand_url": {
+          "value": "https://www.notion.com"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=iNKVZ9OIeCw"
+        },
+        "post_title": {
+          "value": "HOW TO USE NOTION - ultimate and easiest 2025 guide! notion for beginners",
+          "source_id": "ca253"
+        },
+        "platform": {
+          "value": null,
+          "absent": true,
+          "source_id": "ca253",
+          "reasoning": "The only page is a YouTube search result about a Notion tutorial and does not mention the entity Chantal, so the platform is not stated for this entity."
+        },
+        "disclosure": {
+          "value": "brought to you by Notion themselves",
+          "reasoning": "The page states the video is brought to you by Notion, indicating a sponsorship, though it is not phrased as 'Paid partnership with', '#ad', or 'sponsored by'.",
+          "source_id": "8b09c",
+          "evidence": [
+            [
+              "8b09c",
+              "And this video amazingly is brought to you by Notion themselves."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": "Chantal",
+          "reasoning": "The page identifies the creator as Chantal, though it is a YouTube channel snippet rather than a Notion page.",
+          "source_id": "f31b4",
+          "evidence": [
+            [
+              "f31b4",
+              "Hi I'm Chantal! I'm a digital planner creator - on my channel I'll show you how to use your iPad and we do ..."
+            ]
+          ]
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.youtube.com/@papernroses"
+        },
+        "paid_creator_audience": {
+          "value": "45.1K subscribers",
+          "reasoning": "The YouTube page for papernroses (Chantal) shows 45.1K subscribers.",
+          "source_id": "f31b4",
+          "evidence": [
+            [
+              "f31b4",
+              "45.1K subscribers•337 videos Hi I'm Chantal! I'm a digital planner creator - on my channel I'll show you how to use your iPad and we do ..."
+            ]
+          ]
+        },
+        "fit_reason": {
+          "value": "Notion pays small creators (45K subs) for Notion tutorials, showing it sponsors creators at Shams' scale too.",
+          "source_id": "8b09c",
+          "source_ids": [
+            "a89ee"
+          ]
+        },
+        "creator_program_url": {
+          "value": "https://app.notion.com/creators",
+          "reasoning": "The page is a Notion Creator Program application page with URL https://app.notion.com/creators, though the entity is listed as \"Chantal | Notion\" and the page does not mention Chantal.",
+          "source_id": "9728c",
+          "evidence": [
+            [
+              "9728c",
+              "Creators get up to 1 year of free Notion Plus with Notion AI! Start and grow your creator business on Notion. Eligibility Criteria: 10000+ total followers ..."
+            ]
+          ]
+        },
+        "contact_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "b64c1",
+          "reasoning": "The page shows a role at Notion but does not state the person's full name."
+        },
+        "contact_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "b64c1",
+          "reasoning": "The page describes a role at Notion but contains no LinkedIn, X, or personal site URL for Chantal."
+        },
+        "contact_role": {
+          "value": "Marketing Consultant and Influencer Contractor",
+          "reasoning": "The page lists the role 'Marketing Consultant and Influencer Contractor' alongside Notion, indicating that is the person's job title at the brand.",
+          "source_id": "b64c1",
+          "evidence": [
+            [
+              "b64c1",
+              "Marketing Consultant and Influencer Contractor. Notion. Dec 2020 - Present 6 years."
+            ]
+          ]
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee"
+        },
+        "brand_name": {
+          "value": "CodeRabbit",
+          "reasoning": "The page shows the brand name spelled \"CodeRabbit\" in the sponsorship line and hashtag.",
+          "source_id": "298bc",
+          "evidence": [
+            [
+              "298bc",
+              "... video was sponsored by CodeRabbit. #ad #coderabbit # ... Go to channel commonLuke · I Tested 15 Horrible Code Editors. commonLuke ..."
+            ]
+          ]
+        },
+        "brand_url": {
+          "value": "https://www.coderabbit.ai"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=y2ifYBDcHEg"
+        },
+        "post_title": {
+          "value": "CodeRabbit Review - (2026) I Tried AI For Automated Code Reviews - Overhyped or Dev Game-Changer?",
+          "reasoning": "The page shows a YouTube search result titled \"CodeRabbit Review - (2026) I Tried AI For Automated Code Reviews - Overhyped or Dev Game-Changer?\" attributed to @Daniel-Dann, though the page does not explicitly label it as a post title.",
+          "source_id": "298bc",
+          "evidence": [
+            [
+              "298bc",
+              "CodeRabbit Review - (2026) I Tried AI For Automated Code Reviews - Overhyped or Dev Game-Changer? @Daniel-Dann 1.4K likes 54K views 9mo ago."
+            ]
+          ]
+        },
+        "platform": {
+          "value": "YouTube",
+          "reasoning": "The page shows a YouTube search result with a video by @Daniel-Dann, indicating the platform is YouTube.",
+          "source_id": "298bc",
+          "evidence": [
+            [
+              "298bc",
+              "CodeRabbit Review - (2026) I Tried AI For Automated Code Reviews - Overhyped or Dev Game-Changer? @Daniel-Dann 1.4K likes 54K views 9mo ago."
+            ]
+          ]
+        },
+        "post_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "298bc",
+          "reasoning": "The page shows a relative age ('9mo ago') and a search timestamp, but no explicit post date for the entity."
+        },
+        "disclosure": {
+          "value": "#ad",
+          "reasoning": "The page shows the video was sponsored by CodeRabbit and includes the '#ad' disclosure label.",
+          "source_id": "298bc",
+          "evidence": [
+            [
+              "298bc",
+              "... video was sponsored by CodeRabbit. #ad #coderabbit # ..."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": "@Daniel-Dann",
+          "reasoning": "The page attributes the CodeRabbit review video to the handle @Daniel-Dann.",
+          "source_id": "298bc",
+          "evidence": [
+            [
+              "298bc",
+              "CodeRabbit Review - (2026) I Tried AI For Automated Code Reviews - Overhyped or Dev Game-Changer? @Daniel-Dann 1.4K likes 54K views 9mo ago."
+            ]
+          ]
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.youtube.com/@Daniel-Dann"
+        },
+        "paid_creator_audience": {
+          "value": null,
+          "absent": true,
+          "source_id": "298bc",
+          "reasoning": "The page shows view and like counts for a video, not the creator's follower or subscriber count."
+        },
+        "fit_reason": {
+          "value": "CodeRabbit pays mid-size dev channels to review AI code review, the exact devtools niche Shams demos.",
+          "source_id": "298bc",
+          "source_ids": [
+            "a89ee"
+          ]
+        },
+        "creator_program_url": {
+          "value": "https://dub.co/marketplace/coderabbit",
+          "reasoning": "The page is a Dub marketplace listing for the CodeRabbit affiliate program, not a CodeRabbit-owned creator program page.",
+          "source_id": "190c7",
+          "evidence": [
+            [
+              "190c7",
+              "Join the CodeRabbit affiliate program on Dub and earn $30 per lead by referring CodeRabbit to your friends and followers."
+            ]
+          ]
+        },
+        "contact_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "faf99",
+          "reasoning": "The page lists job titles but does not name any person or identify who runs creator, influencer, or partnership marketing."
+        },
+        "contact_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "faf99",
+          "reasoning": "The page lists experience roles but contains no profile URL for the entity."
+        },
+        "contact_role": {
+          "value": null,
+          "absent": true,
+          "source_id": "faf99",
+          "reasoning": "The page lists generic experience titles but does not state a job title for @Daniel-Dann at CodeRabbit."
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee"
+        },
+        "brand_name": {
+          "value": "Replit",
+          "reasoning": "The page names the sponsor as Replit, giving the brand name.",
+          "source_id": "e85eb",
+          "evidence": [
+            [
+              "e85eb",
+              "This video was sponsored by Replit."
+            ]
+          ]
+        },
+        "brand_url": {
+          "value": "https://replit.com"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=GiozsKo7Lzs"
+        },
+        "post_title": {
+          "value": "Replit Agent 4 Review - 2026 | Here's How This AI Tool Replaces Your Dev",
+          "reasoning": "The page shows the post's title line beginning with 'Replit Agent 4 Review - 2026', though it is truncated with an ellipsis.",
+          "source_id": "e85eb",
+          "evidence": [
+            [
+              "e85eb",
+              "Replit Agent 4 Review - 2026 | Here's How This AI Tool Replaces Your Dev ..."
+            ]
+          ]
+        },
+        "platform": {
+          "value": null,
+          "absent": true,
+          "source_id": "e85eb",
+          "reasoning": "The page does not state which platform the entity is on."
+        },
+        "disclosure": {
+          "value": "#ad",
+          "reasoning": "The page states the video was sponsored by Replit and includes the #ad hashtag, showing it was paid.",
+          "source_id": "e85eb",
+          "evidence": [
+            [
+              "e85eb",
+              "This video was sponsored by Replit. #ad #replitagent #replitagent4."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "33c52",
+          "reasoning": "The page mentions @Daniel-Dann but does not state that this handle is the creator who made the post."
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.youtube.com/@Daniel-Dann"
+        },
+        "fit_reason": {
+          "value": "Replit pays mid-size dev-review channels for Replit Agent 4 demos, matching Shams' AI app-building agent content.",
+          "source_id": "e85eb",
+          "source_ids": [
+            "a89ee"
+          ]
+        },
+        "paid_creator_audience": {
+          "value": null,
+          "absent": true,
+          "source_id": "33c52",
+          "reasoning": "The page shows a video by @Daniel-Dann with 1K likes and 22K views, but does not state a follower or subscriber count for that creator."
+        },
+        "creator_program_url": {
+          "value": "https://replit.com/creators",
+          "reasoning": "The page identifies Replit & Co. as Replit's official creator program at https://replit.com/creators.",
+          "source_id": "a1b7b",
+          "evidence": [
+            [
+              "a1b7b",
+              "Replit & Co. is our official creator program for people turning practical expertise into useful tools, content, and businesses."
+            ]
+          ]
+        },
+        "post_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "33c52",
+          "reasoning": "The page only gives a relative age (\"6mo ago\") and no explicit post date, so the date cannot be determined."
+        },
+        "contact_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "cde49",
+          "reasoning": "The page describes a role involving creator programs but does not name any person, so no contact name is stated."
+        },
+        "contact_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "cde49",
+          "reasoning": "The page describes a role but names no person and gives no profile URL."
+        },
+        "contact_role": {
+          "value": null,
+          "absent": true,
+          "source_id": "cde49",
+          "reasoning": "The page describes responsibilities but does not name a person or state a job title at Replit."
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee"
+        },
+        "brand_name": {
+          "value": "Xano",
+          "reasoning": "The page names the brand as Xano, though it appears as a sponsor mention rather than a brand-name statement about the entity.",
+          "source_id": "a249b",
+          "evidence": [
+            [
+              "a249b",
+              "This video is sponsored by Xano."
+            ]
+          ]
+        },
+        "brand_url": {
+          "value": "https://xano.com"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=Eks43V2Ogu0"
+        },
+        "post_title": {
+          "value": null,
+          "absent": true,
+          "source_id": "a249b",
+          "reasoning": "The page does not state a post title or first line for the entity No Code MBA | Xano."
+        },
+        "platform": {
+          "value": null,
+          "absent": true,
+          "source_id": "a249b",
+          "reasoning": "The page mentions a YouTube search result and a video sponsored by Xano, but does not state a platform for the entity No Code MBA | Xano."
+        },
+        "disclosure": {
+          "value": "sponsored by Xano",
+          "reasoning": "The page states the video is sponsored by Xano, showing it was a paid promotion.",
+          "source_id": "a249b",
+          "evidence": [
+            [
+              "a249b",
+              "This video is sponsored by Xano."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "a249b",
+          "reasoning": "The page mentions the channel No Code MBA but does not name or handle the creator who made the post."
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.youtube.com/@nocodemba"
+        },
+        "paid_creator_audience": {
+          "value": "45.7K subscribers",
+          "reasoning": "The YouTube channel page snippet shows the No Code MBA channel has 45.7K subscribers.",
+          "source_id": "7ae98",
+          "evidence": [
+            [
+              "7ae98",
+              "No Code MBA. @nocodemba. 45.7K subscribers‮737 videos."
+            ]
+          ]
+        },
+        "fit_reason": {
+          "value": "Xano pays small no-code/AI-app channels for full-stack AI app guides, the same app-building audience Shams reaches.",
+          "source_id": "a249b",
+          "source_ids": [
+            "a89ee"
+          ]
+        },
+        "creator_program_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "32328",
+          "reasoning": "The page describes a partner program for agencies, not a creator, ambassador, affiliate, or influencer program, so no such URL is stated."
+        },
+        "post_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "a249b",
+          "reasoning": "The page mentions Xano only as a sponsor and provides no posting date for Xano."
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee"
+        },
+        "brand_name": {
+          "value": "CodeRabbit",
+          "reasoning": "The page names CodeRabbit as the sponsor, but it does not explicitly state it as the brand name of the entity commonLuke.",
+          "source_id": "89499",
+          "evidence": [
+            [
+              "89499",
+              "This video was sponsored by CodeRabbit."
+            ]
+          ]
+        },
+        "brand_url": {
+          "value": "https://www.coderabbit.ai"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=GGWHjAyKJCA"
+        },
+        "post_title": {
+          "value": "Self-Driving Car with ...",
+          "reasoning": "The page shows the post's title/first line as 'Self-Driving Car with ...' before the CodeRabbit sponsorship note.",
+          "source_id": "89499",
+          "evidence": [
+            [
+              "89499",
+              "Self-Driving Car with ... This video was sponsored by CodeRabbit."
+            ]
+          ]
+        },
+        "platform": {
+          "value": null,
+          "absent": true,
+          "source_id": "89499",
+          "reasoning": "The page mentions a video sponsored by CodeRabbit and a channel handle @commonLuke, but does not state which platform it is on."
+        },
+        "post_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "50454",
+          "reasoning": "The only page is about an unrelated YouTube video and does not mention commonLuke or CodeRabbit, so no post date is stated."
+        },
+        "disclosure": {
+          "value": "sponsored by CodeRabbit",
+          "reasoning": "The page states the video was sponsored by CodeRabbit, showing a paid sponsorship disclosure.",
+          "source_id": "89499",
+          "evidence": [
+            [
+              "89499",
+              "This video was sponsored by CodeRabbit."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": "commonLuke",
+          "reasoning": "The page shows the handle @commonLuke associated with the video, indicating the creator.",
+          "source_id": "89499",
+          "evidence": [
+            [
+              "89499",
+              "Can I Make a Better AI Than AI? @commonLuke 26K likes 1.7M views 3mo ago."
+            ]
+          ]
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.youtube.com/@commonLuke"
+        },
+        "paid_creator_audience": {
+          "value": "105,000 subscribers",
+          "reasoning": "The page states the YouTube channel commonLuke has 105,000 subscribers.",
+          "source_id": "904e7",
+          "evidence": [
+            [
+              "904e7",
+              "commonLuke is a YouTube channel based in the world with 105,000 subscribers."
+            ]
+          ]
+        },
+        "fit_reason": {
+          "value": "CodeRabbit pays mid-size AI/dev channels for AI experiments, overlapping Shams' agent-building demos.",
+          "source_id": "89499",
+          "source_ids": [
+            "a89ee"
+          ]
+        },
+        "creator_program_url": {
+          "value": "https://dub.co/marketplace/coderabbit",
+          "reasoning": "The page is a Dub marketplace listing for the CodeRabbit affiliate program, so its URL is the program page.",
+          "source_id": "190c7",
+          "evidence": [
+            [
+              "190c7",
+              "Join the CodeRabbit affiliate program on Dub and earn $30 per lead by referring CodeRabbit to your friends and followers."
+            ]
+          ]
+        },
+        "contact_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "faf99",
+          "reasoning": "The only page lists job titles with no person's name or connection to CodeRabbit, so the contact name is not stated."
+        },
+        "contact_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "faf99",
+          "reasoning": "The page lists job titles only and contains no profile URL for this entity."
+        },
+        "contact_role": {
+          "value": null,
+          "absent": true,
+          "source_id": "faf99",
+          "reasoning": "The page lists generic marketing roles but does not identify commonLuke or state a job title for that person at the brand."
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee"
+        },
+        "brand_name": {
+          "value": "Replit",
+          "reasoning": "The page states the content is sponsored by Replit, giving the brand name as Replit.",
+          "source_id": "d4391",
+          "evidence": [
+            [
+              "d4391",
+              "Sponsored by Replit."
+            ]
+          ]
+        },
+        "brand_url": {
+          "value": "https://replit.com"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=1RGc6gOAb5E"
+        },
+        "post_title": {
+          "value": "I Built an AI Startup With Replit",
+          "reasoning": "The page shows the post title as 'I Built an AI Startup With Replit' associated with @intheworldofai.",
+          "source_id": "d4391",
+          "evidence": [
+            [
+              "d4391",
+              "I Built an AI Startup With Replit... @intheworldofai 189 likes 37K views 4mo ago."
+            ]
+          ]
+        },
+        "platform": {
+          "value": "YouTube",
+          "reasoning": "The page shows a Google search restricted to youtube.com returning the World of AI (@intheworldofai) video, indicating a YouTube presence.",
+          "source_id": "d4391",
+          "evidence": [
+            [
+              "d4391",
+              "google(youtube \"I Built an AI Startup With Repl, num=8)"
+            ]
+          ]
+        },
+        "post_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "68b55",
+          "reasoning": "The pages do not state a post date for the entity WorldofAI (@intheworldofai); the dates shown refer to other videos."
+        },
+        "disclosure": {
+          "value": "Sponsored by Replit",
+          "reasoning": "The page text includes the phrase 'Sponsored by Replit.' indicating paid sponsorship.",
+          "source_id": "d4391",
+          "evidence": [
+            [
+              "d4391",
+              "Sponsored by Replit."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": "@intheworldofai",
+          "reasoning": "The page shows the handle @intheworldofai associated with the Replit post, though it appears in a YouTube search snippet rather than an explicit creator attribution.",
+          "source_id": "d4391",
+          "evidence": [
+            [
+              "d4391",
+              "I Built an AI Startup With Replit... @intheworldofai 189 likes 37K views 4mo ago."
+            ]
+          ]
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.youtube.com/@intheworldofai"
+        },
+        "paid_creator_audience": {
+          "value": "259K subscribers",
+          "reasoning": "The YouTube page snippet states the @intheworldofai channel has 259K subscribers, though the entity references Replit rather than YouTube.",
+          "source_id": "8556b",
+          "evidence": [
+            [
+              "8556b",
+              "WorldofAI. @intheworldofai. 259K subscribers•1.2K videos."
+            ]
+          ]
+        },
+        "creator_program_url": {
+          "value": "https://replit.com/creators",
+          "reasoning": "The page identifies Replit's official creator program at https://replit.com/creators, though the entity name includes a social handle not mentioned on the page.",
+          "source_id": "a1b7b",
+          "evidence": [
+            [
+              "a1b7b",
+              "Replit & Co. is our official creator program for people turning practical expertise into useful tools, content, and businesses."
+            ]
+          ]
+        },
+        "fit_reason": {
+          "value": "Replit pays mid-size AI channels for build-in-public AI startup stories, the same demo-driven format Shams makes.",
+          "source_id": "d4391",
+          "source_ids": [
+            "a89ee"
+          ]
+        },
+        "contact_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "cde49",
+          "reasoning": "The page describes creator program responsibilities but does not name any person or contact."
+        },
+        "contact_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "cde49",
+          "reasoning": "The page describes job responsibilities but does not state any public profile URL for the entity."
+        },
+        "contact_role": {
+          "value": null,
+          "absent": true,
+          "source_id": "cde49",
+          "reasoning": "The page describes responsibilities but does not state a job title for the entity."
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee"
+        },
+        "brand_name": {
+          "value": "Notion",
+          "reasoning": "The page states the video is sponsored by Notion, giving the brand name as Notion.",
+          "source_id": "d5b90",
+          "evidence": [
+            [
+              "d5b90",
+              "This video is sponsored by Notion."
+            ]
+          ]
+        },
+        "brand_url": {
+          "value": "https://www.notion.com"
+        },
+        "post_url": {
+          "value": "https://www.instagram.com/reel/DgQBz6iRs9p/"
+        },
+        "post_title": {
+          "value": null,
+          "absent": true,
+          "source_id": "d5b90",
+          "reasoning": "The page mentions Stephanie Kase and Notion but does not state a post title or first line."
+        },
+        "platform": {
+          "value": "YouTube",
+          "reasoning": "The page identifies Stephanie Kase as a YouTube Marketing Coach and refers to a video, indicating YouTube as the platform.",
+          "source_id": "d5b90",
+          "evidence": [
+            [
+              "d5b90",
+              "Video by Stephanie Kase | YouTube Marketing Coach on November 23, 2026."
+            ]
+          ]
+        },
+        "post_date": {
+          "value": "2026-11-23",
+          "reasoning": "The page states the video by Stephanie Kase was posted on November 23, 2026.",
+          "source_id": "d5b90",
+          "evidence": [
+            [
+              "d5b90",
+              "Video by Stephanie Kase | YouTube Marketing Coach on November 23, 2026."
+            ]
+          ]
+        },
+        "disclosure": {
+          "value": "sponsored by Notion",
+          "reasoning": "The page states the video is sponsored by Notion, showing a paid relationship.",
+          "source_id": "d5b90",
+          "evidence": [
+            [
+              "d5b90",
+              "This video is sponsored by Notion."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": "Stephanie Kase",
+          "reasoning": "The page attributes the video to Stephanie Kase, identifying her as the creator.",
+          "source_id": "d5b90",
+          "evidence": [
+            [
+              "d5b90",
+              "Video by Stephanie Kase | YouTube Marketing Coach on November 23, 2026."
+            ]
+          ]
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.instagram.com/stephanielynnkase/"
+        },
+        "paid_creator_audience": {
+          "value": null,
+          "absent": true,
+          "source_id": "4692f",
+          "reasoning": "The only page is about Stephanie Kase on YouTube, not Notion, so it does not state a follower count for this entity on Notion."
+        },
+        "fit_reason": {
+          "value": "Notion pays small creator-economy channels for Notion workflow reels, showing it sponsors sub-50K creators like Shams.",
+          "source_id": "d5b90",
+          "source_ids": [
+            "a89ee"
+          ]
+        },
+        "creator_program_url": {
+          "value": "https://app.notion.com/creators",
+          "reasoning": "The page is a Notion Creator Program application page with a creator program URL, though it is about Notion rather than Stephanie Kase.",
+          "source_id": "9728c",
+          "evidence": [
+            [
+              "9728c",
+              "Creators get up to 1 year of free Notion Plus with Notion AI! Start and grow your creator business on Notion."
+            ]
+          ]
+        },
+        "contact_name": {
+          "value": "Stephanie Kase",
+          "reasoning": "The page shows Stephanie Kase as a Marketing Consultant and Influencer Contractor for Notion, indicating she runs influencer/partnership marketing, though the page does not explicitly state a title like 'head of partnerships'.",
+          "source_id": "b64c1",
+          "evidence": [
+            [
+              "b64c1",
+              "Marketing Consultant and Influencer Contractor. Notion. Dec 2020 - Present 6 years."
+            ]
+          ]
+        },
+        "contact_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "b64c1",
+          "reasoning": "The page mentions Notion and a role but provides no LinkedIn, X, or personal site URL for Stephanie Kase."
+        },
+        "contact_role": {
+          "value": "Marketing Consultant and Influencer Contractor",
+          "reasoning": "The page lists the title 'Marketing Consultant and Influencer Contractor' alongside Notion, indicating that role at the brand.",
+          "source_id": "b64c1",
+          "evidence": [
+            [
+              "b64c1",
+              "Marketing Consultant and Influencer Contractor. Notion. Dec 2020 - Present 6 years."
+            ]
+          ]
+        }
+      },
+      {
+        "creator_niche": {
+          "value": "AI tools and agents: AI coding, AI app building, developer-productivity tutorials and demos",
+          "source_id": "a89ee"
+        },
+        "brand_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "914da",
+          "reasoning": "The page identifies Emmie as an architect and creator but does not state a brand name."
+        },
+        "brand_url": {
+          "value": "https://www.notion.com"
+        },
+        "post_url": {
+          "value": "https://www.youtube.com/watch?v=kaspSoqXCKU"
+        },
+        "post_title": {
+          "value": "I Spent 5 Years Using Notion - Here's How 3.0 Changed Everything",
+          "reasoning": "The page shows this title for Emmie's video about Notion 3.0.",
+          "source_id": "914da",
+          "evidence": [
+            [
+              "914da",
+              "I Spent 5 Years Using Notion - Here's How 3.0 Changed Everything."
+            ]
+          ]
+        },
+        "platform": {
+          "value": "YouTube",
+          "reasoning": "The page shows Emmie's content on a YouTube channel, indicating YouTube as the platform.",
+          "source_id": "914da",
+          "evidence": [
+            [
+              "914da",
+              "... channel: I'm Emmie, an architect and creator sharing workspace design ... I Spent 5 Years Using Notion - Here's How 3.0 Changed Everything."
+            ]
+          ]
+        },
+        "disclosure": {
+          "value": "sponsored by Notion",
+          "reasoning": "The page includes the phrase 'sponsored by Notion' in the video description, indicating paid sponsorship.",
+          "source_id": "914da",
+          "evidence": [
+            [
+              "914da",
+              "Let Notion Agent do your work for you at https://ntn.so/arkcurate Discover how I use Notion 3.0 as a creative in 2026 ... sponsored by Notion."
+            ]
+          ]
+        },
+        "paid_creator_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "94c3b",
+          "reasoning": "The only page is a YouTube channel listing snippet that does not name or handle the creator of the post."
+        },
+        "paid_creator_profile_url": {
+          "value": "https://www.youtube.com/watch?v=kaspSoqXCKU"
+        },
+        "fit_reason": {
+          "value": "Notion pays workspace/productivity creators for Notion 3.0 and Notion Agent demos, a productivity angle Shams also covers.",
+          "source_id": "914da",
+          "source_ids": [
+            "a89ee"
+          ]
+        },
+        "creator_program_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "9728c",
+          "reasoning": "The only page is about Notion's creator program, not Emmie's, so it does not state a creator program URL for Emmie."
+        },
+        "post_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "914da",
+          "reasoning": "The page only shows a relative age ('10mo ago') and an empty date field, so no absolute post date is stated."
+        },
+        "paid_creator_audience": {
+          "value": null,
+          "absent": true,
+          "source_id": "94c3b",
+          "reasoning": "The only page is about ark.curate and does not mention Emmie or any follower/subscriber count for that creator."
+        },
+        "contact_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "b64c1",
+          "reasoning": "The page describes a role but does not name any person or identify a brand contact."
+        },
+        "contact_profile_url": {
+          "value": null,
+          "absent": true,
+          "source_id": "b64c1",
+          "reasoning": "The page lists a role and dates but contains no LinkedIn, X, or personal site URL for the entity."
+        },
+        "contact_role": {
+          "value": "Marketing Consultant and Influencer Contractor",
+          "reasoning": "The page lists the person's title as Marketing Consultant and Influencer Contractor, though it does not explicitly tie it to a named brand.",
+          "source_id": "b64c1",
+          "evidence": [
+            [
+              "b64c1",
+              "Marketing Consultant and Influencer Contractor. Notion. Dec 2020 - Present 6 years."
+            ]
+          ]
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "creator_niche": {
+          "type": "str",
+          "description": "What the user (the creator looking for deals) makes, in a few words, from their public content. Same value on every row."
+        },
+        "brand_name": {
+          "type": "str",
+          "description": "Brand name. Spell it the same way on every row for that brand."
+        },
+        "brand_url": {
+          "type": "url",
+          "description": "The brand's official homepage, not a tracking or campaign link."
+        },
+        "post_url": {
+          "type": "url",
+          "description": "Direct URL of one sponsored video or post for this brand: YouTube, TikTok, Instagram, or a Meta Branded Content Library entry. Must be a real page, not a search result."
+        },
+        "post_title": {
+          "type": "str",
+          "description": "Title or first line of that post."
+        },
+        "platform": {
+          "type": "str",
+          "description": "YouTube, TikTok, Instagram, Facebook, X, LinkedIn, or newsletter."
+        },
+        "post_date": {
+          "type": "date",
+          "description": "When it was posted: YYYY-MM-DD or YYYY-MM."
+        },
+        "disclosure": {
+          "type": "str",
+          "description": "The words that show it was paid: a 'Paid partnership with' label, '#ad', 'sponsored by', or 'thanks to X for sponsoring'. Quote it."
+        },
+        "paid_creator_name": {
+          "type": "str",
+          "description": "Name or handle of the creator who made the post."
+        },
+        "paid_creator_profile_url": {
+          "type": "url",
+          "description": "That creator's main profile or channel URL."
+        },
+        "paid_creator_audience": {
+          "type": "str",
+          "description": "That creator's follower or subscriber count on that platform, e.g. '48K subscribers'."
+        },
+        "creator_program_url": {
+          "type": "url",
+          "description": "The brand's creator, ambassador, affiliate, or influencer program page, if one exists."
+        },
+        "contact_name": {
+          "type": "str",
+          "description": "Full name of the person at the brand who runs creator, influencer, or partnership marketing, if public."
+        },
+        "contact_profile_url": {
+          "type": "url",
+          "description": "That person's public profile URL: LinkedIn, then X, then personal site."
+        },
+        "contact_role": {
+          "type": "str",
+          "description": "That person's job title at the brand."
+        },
+        "fit_reason": {
+          "type": "str",
+          "description": "One sentence on why the user fits this brand, using the user's actual content and this brand's sponsored posts."
+        }
+      },
+      "schema_order": [
+        "creator_niche",
+        "brand_name",
+        "brand_url",
+        "post_url",
+        "post_title",
+        "platform",
+        "post_date",
+        "disclosure",
+        "paid_creator_name",
+        "paid_creator_profile_url",
+        "paid_creator_audience",
+        "creator_program_url",
+        "contact_name",
+        "contact_profile_url",
+        "contact_role",
+        "fit_reason"
+      ],
+      "target_count": 12,
+      "created_at": "2026-12-05T23:24:35.637000+00:00",
+      "updated_at": "2026-12-05T23:26:39.649678+00:00"
+    },
+    "offset": 0
+  }
+}

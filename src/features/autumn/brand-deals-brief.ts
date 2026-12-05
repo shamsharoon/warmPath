@@ -109,7 +109,6 @@ export type SponsoredPost = {
   disclosure: string | null;
   creator: {
     name: string | null;
-    // Lower-cased, the same id the graph uses.
     profileUrl: string | null;
     audience: string | null;
   };
@@ -154,6 +153,46 @@ function lowerUrl(text: string | null): string | null {
   return text === null ? null : text.toLowerCase();
 }
 
+function hostOf(url: string | null): string | null {
+  if (url === null) return null;
+  try {
+    return new URL(url).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+// Autumn's checker leaves a cell empty when the page doesn't state it in
+// so many words, even when the link it found says it plainly. These read
+// the obvious answer back out of the link.
+function handleFromUrl(url: string | null): string | null {
+  if (url === null) return null;
+  const match = url.match(/\/(@[\w.-]+)/);
+  return match ? match[1] : null;
+}
+
+const PLATFORM_BY_HOST: Record<string, string> = {
+  "youtube.com": "YouTube",
+  "youtu.be": "YouTube",
+  "tiktok.com": "TikTok",
+  "instagram.com": "Instagram",
+  "facebook.com": "Facebook",
+  "x.com": "X",
+  "twitter.com": "X",
+  "linkedin.com": "LinkedIn",
+};
+
+function platformFromUrl(url: string | null): string | null {
+  const host = hostOf(url);
+  if (host === null) return null;
+  for (const [suffix, platform] of Object.entries(PLATFORM_BY_HOST)) {
+    if (host === suffix || host.endsWith(`.${suffix}`)) {
+      return platform;
+    }
+  }
+  return null;
+}
+
 // Keep the first non-empty value seen for a brand-level field.
 function firstOf(current: string | null, next: string | null): string | null {
   return current ?? next;
@@ -172,7 +211,9 @@ export function brandDealsFromRawRows(rows: Record<string, unknown>[]): {
       niche = rawText(row, "creator_niche");
     }
     const name = rawText(row, "brand_name");
-    const key = (name ?? "unnamed").toLowerCase();
+    const brandUrl = rawText(row, "brand_url");
+    // The website groups rows whose brand name came back empty.
+    const key = hostOf(brandUrl) ?? (name ?? "unnamed").toLowerCase();
     let deal = byBrand.get(key);
     if (!deal) {
       deal = {
@@ -185,7 +226,8 @@ export function brandDealsFromRawRows(rows: Record<string, unknown>[]): {
       };
       byBrand.set(key, deal);
     }
-    deal.brandUrl = firstOf(deal.brandUrl, rawText(row, "brand_url"));
+    deal.brand = firstOf(deal.brand, name);
+    deal.brandUrl = firstOf(deal.brandUrl, brandUrl);
     deal.creatorProgramUrl = firstOf(deal.creatorProgramUrl, rawText(row, "creator_program_url"));
     deal.fitReason = firstOf(deal.fitReason, rawText(row, "fit_reason"));
     if (deal.contact.name === null) {
@@ -196,15 +238,23 @@ export function brandDealsFromRawRows(rows: Record<string, unknown>[]): {
       };
     }
 
+    const postUrl = rawText(row, "post_url");
+    let creatorUrl = rawText(row, "paid_creator_profile_url");
+    // A video link is not a profile.
+    if (creatorUrl !== null && creatorUrl === postUrl) {
+      creatorUrl = null;
+    }
     const post: SponsoredPost = {
-      url: rawText(row, "post_url"),
+      url: postUrl,
       title: rawText(row, "post_title"),
-      platform: rawText(row, "platform"),
+      platform: rawText(row, "platform") ?? platformFromUrl(postUrl),
       date: rawText(row, "post_date"),
       disclosure: rawText(row, "disclosure"),
       creator: {
-        name: rawText(row, "paid_creator_name"),
-        profileUrl: lowerUrl(rawText(row, "paid_creator_profile_url")),
+        name: rawText(row, "paid_creator_name") ?? handleFromUrl(creatorUrl),
+        // Original case: YouTube channel ids are case-sensitive. The people
+        // table lower-cases on save.
+        profileUrl: creatorUrl,
         audience: rawText(row, "paid_creator_audience"),
       },
     };
@@ -213,7 +263,13 @@ export function brandDealsFromRawRows(rows: Record<string, unknown>[]): {
       deal.posts.push(post);
     }
   }
-  return { niche, brands: [...byBrand.values()] };
+  const brands = [...byBrand.values()];
+  for (const deal of brands) {
+    if (deal.brand === null) {
+      deal.brand = hostOf(deal.brandUrl);
+    }
+  }
+  return { niche, brands };
 }
 
 // Deals saved before posts existed had one sponsorship per brand. Turn
