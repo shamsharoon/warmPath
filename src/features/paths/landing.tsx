@@ -3,6 +3,7 @@
 import { ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Avatar } from "./avatar";
+import { PathAvatar } from "./path-avatar";
 import type { Person } from "./graph";
 
 // Pre-interaction state: just the Path composer and a few people you can
@@ -42,6 +43,7 @@ export function Landing({
   return (
     <div className="flex h-full flex-col items-center justify-start px-6 pt-[18vh] pb-16">
       <div className="flex w-full max-w-xl flex-col items-center gap-3">
+        <PathAvatar className="mb-2 size-20" />
         <p className="text-[13px] font-medium text-muted-foreground">
           Ask Path who to introduce you to
         </p>
