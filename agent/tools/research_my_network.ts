@@ -5,6 +5,7 @@ import type { Claim } from "@/features/research/db/dbUtils";
 import { runAutumnTask } from "../lib/autumn-run";
 import { cellText, resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
+import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
 
 // Fills in who the user already knows: people with public evidence of
 // working with them. Saved contacts come back free; Autumn runs only when
@@ -60,6 +61,7 @@ export default defineWorkflowTool({
   }),
   async task({ me, maxPeople, refresh }, ctx) {
     "use workflow";
+    if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
     const user = await resolvePerson(me, ctx.abortSignal);
 
     if (!refresh) {

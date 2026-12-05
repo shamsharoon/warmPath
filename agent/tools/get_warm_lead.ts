@@ -3,6 +3,7 @@ import { z } from "zod";
 import { runAutumnTask } from "../lib/autumn-run";
 import { resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
+import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
 
 // Finds who can introduce the requester to the target. Ranks the saved
 // relationships first (free, seconds). Only when that finds no route does it
@@ -32,6 +33,7 @@ export default defineWorkflowTool({
   }),
   async task(input, ctx) {
     "use workflow";
+    if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
     const requester = await resolvePerson(input.requester, ctx.abortSignal);
     const target = await resolvePerson(input.target, ctx.abortSignal);
     const topic = input.topic ?? null;

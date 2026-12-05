@@ -31,11 +31,16 @@ const supabaseSession: AuthFn<Request> = async (request) => {
   if (!userId) {
     return null;
   }
+  // The header's "Mock data" toggle (src/features/paths/data-mode.ts):
+  // tools read it from ctx.session.auth (agent/lib/data-mode.ts).
+  const mock = parseCookieHeader(cookieHeader).some(
+    (cookie) => cookie.name === "warmpath-data" && cookie.value === "mock",
+  );
   return {
     authenticator: "supabase",
     principalId: userId,
     principalType: "user",
-    attributes: {},
+    attributes: mock ? { dataMode: "mock" } : ({} as Record<string, string>),
   };
 };
 

@@ -1,4 +1,4 @@
-import { GOALS, type Hop, type PathResult, type Route, tiesOf } from "@/features/paths/graph";
+import { goals, type Hop, type PathResult, type Route, tiesOf } from "@/features/paths/graph";
 import { PUBLIC_BACKGROUND } from "./profiles";
 import type { PracticeContext } from "./types";
 
@@ -64,7 +64,7 @@ export function practiceContextFor(
     scenario,
     target,
     topic: result.search.topic ?? null,
-    goal: result.search.goal ? (GOALS[result.search.goal] ?? result.search.goal) : null,
+    goal: result.search.goal ? (goals()[result.search.goal] ?? result.search.goal) : null,
     background: backgroundFor(result, personId),
     tieToYou: contact ? { label: contact.label, strength: contact.strength } : null,
     evidence: hops.slice(0, 12).map((hop) => {

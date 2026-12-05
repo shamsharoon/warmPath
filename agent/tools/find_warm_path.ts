@@ -1,5 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
+import { usesMockData } from "../lib/data-mode";
 
 // PROTOTYPE: searches the mock fixture graph. Vincent's graph tool replaces
 // the body; the web UI reads `search` from the output to draw the routes.
@@ -25,8 +26,11 @@ export default defineTool({
       .default([])
       .describe("First names of connectors the user does not want to ask."),
   }),
-  async execute({ target, goal, topic, network, exclude }) {
-    const { findPaths, findPerson } = await import("@/features/paths/graph-live");
+  async execute({ target, goal, topic, network, exclude }, ctx) {
+    // The header's "Mock data" toggle: answer from the mock fixture only.
+    const { findPaths, findPerson } = usesMockData(ctx)
+      ? await import("@/features/paths/graph-mock")
+      : await import("@/features/paths/graph-live");
 
     let targetId: string | undefined;
     if (target) {

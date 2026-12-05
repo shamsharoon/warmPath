@@ -1,6 +1,11 @@
-// Types only. The real data lives in Supabase and is read via graph-live.ts
-// (server action: fetchPathResult, eve tool: find_warm_path).
-// This module no longer loads the mock fixture; nothing here invents people.
+// Types, plus stubs. The real data lives in Supabase and is read via
+// graph-live.ts (server action: fetchPathResult, eve tool: find_warm_path).
+// With the header's "Mock data" toggle on, the functions below answer from
+// the mock fixture instead (graph-mock.ts); with it off, nothing here invents
+// people.
+
+import { isMockData } from "./data-mode";
+import * as mock from "./graph-mock";
 
 export type Person = { id: string; name: string; profileUrl: string };
 
@@ -67,26 +72,29 @@ export type PathResult = {
   about?: Record<string, PersonAbout>;
 };
 
-export const GOALS: Record<string, string> = {};
+export function goals(): Record<string, string> {
+  return isMockData() ? mock.GOALS : {};
+}
 
 // Only the personal network is live. Brand is a planned second lane that
 // has no Supabase data yet, so it's omitted from the switcher until it does.
-export const NETWORKS: { id: string; name: string }[] = [
-  { id: "personal", name: "Your network" },
-];
+export function networks(): { id: string; name: string }[] {
+  return isMockData() ? mock.NETWORKS : [{ id: "personal", name: "Your network" }];
+}
 
 // Legacy stubs kept so existing components can still import them. They always
 // return empty so no fixture people ever surface in the UI; use `result.ties`
 // (populated by graph-live) for live data instead.
-export function tiesOf(_personIdOrUrl: string): Hop[] {
-  return [];
+export function tiesOf(personIdOrUrl: string): Hop[] {
+  return isMockData() ? mock.tiesOf(personIdOrUrl) : [];
 }
 
-export function findPerson(_query: string): Person | null {
-  return null;
+export function findPerson(query: string): Person | null {
+  return isMockData() ? mock.findPerson(query) : null;
 }
 
 export function findPaths(search: Search): PathResult {
+  if (isMockData()) return mock.findPaths(search);
   const owner: Person = { id: "you", name: "You", profileUrl: "" };
   return {
     search,

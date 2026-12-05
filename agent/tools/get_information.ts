@@ -4,6 +4,7 @@ import type { AutumnRow } from "@/features/autumn/types";
 import { runAutumnTask } from "../lib/autumn-run";
 import { cellText, findSavedByName, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
+import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
 
 // Researches one person: role, employer, projects, links. Saved details
 // are reused, so asking about the same person again costs nothing.
@@ -38,6 +39,7 @@ export default defineWorkflowTool({
   }),
   async task({ person, refresh }, ctx) {
     "use workflow";
+    if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
     // Known profile, or a saved person with this name: both free.
     let known: ResolvedPerson | null = null;
     if (person.profileUrl) {

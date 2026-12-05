@@ -5,7 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { ChatPanel } from "./chat-panel";
-import { findPaths, GOALS, NETWORKS, type PathResult, type Search } from "./graph";
+import { setActiveMockData, setMockData, useMockData } from "./data-mode";
+import { findPaths, goals, networks, type PathResult, type Search } from "./graph";
 import { Landing } from "./landing";
 import { PathColumns } from "./path-columns";
 import { PathMark } from "./path-mark";
@@ -16,7 +17,16 @@ import { Plaza } from "@/features/plaza/plaza";
 import { PLAZA } from "@/lib/flags";
 import type { PracticeContext } from "@/features/practice/types";
 
-const EXAMPLES: Record<string, string[]> = {
+const MOCK_EXAMPLES: Record<string, string[]> = {
+  personal: [
+    "Who can introduce me to Sam Rivera about an accessible search project?",
+    "Who can introduce me to Avery Lin?",
+    "Find a hackathon teammate with vector database experience",
+  ],
+  brand: ["Find a running creator for our campaign"],
+};
+
+const LIVE_EXAMPLES: Record<string, string[]> = {
   personal: [
     "Who can introduce me to Julian Cruzet?",
     "Who else works on pricing at Shopify?",
@@ -48,6 +58,10 @@ function emptyResultFor(search: Search): PathResult {
 
 export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   const agent = useEveAgent();
+  // The header's "Mock data" toggle: mock fixture only, or live data.
+  const mockData = useMockData();
+  setActiveMockData(mockData);
+  const EXAMPLES = mockData ? MOCK_EXAMPLES : LIVE_EXAMPLES;
   const [networkId, setNetworkId] = useState("personal");
   // What the stage shows. The agent's latest graph search sets it; clicks
   // on the stage (corrections, candidates) adjust it without a round trip.
@@ -83,7 +97,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
 
   // "personal" reads Supabase via a server action. "brand" stays on the
   // fixture (no brand data in Supabase yet).
-  const useLive = search.networkId === "personal";
+  const useLive = !mockData && search.networkId === "personal";
   const [liveResult, setLiveResult] = useState<PathResult | null>(null);
   const searchKey = JSON.stringify(search);
   useEffect(() => {
@@ -152,7 +166,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
         </div>
 
         <div className="flex rounded-full bg-foreground/[0.06] p-0.5 text-[13px] font-medium">
-          {NETWORKS.map((network) => (
+          {networks().map((network) => (
             <button
               key={network.id}
               type="button"
@@ -184,9 +198,33 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
           ) : null}
         </div>
 
-        <span className="ml-auto rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground">
+        <button
+          type="button"
+          aria-pressed={mockData}
+          title={mockData ? "Using mock data only. Click for live data." : "Using live data. Click for mock data only."}
+          onClick={() => {
+            // Switching sources starts over: a fresh chat and an empty stage,
+            // since people and routes from one source mean nothing in the other.
+            if (agent.status === "busy") agent.cancel().catch(() => {});
+            agent.newSession();
+            setMockData(!mockData);
+            setNetworkId("personal");
+            setLocal(null);
+            setPicked(null);
+            setInspected(null);
+            setTrail([]);
+            setPractice(null);
+            setFocus(null);
+            setView("map");
+          }}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground aria-pressed:bg-brand aria-pressed:text-brand-foreground"
+        >
+          <span
+            aria-hidden
+            className={`size-1.5 rounded-full ${mockData ? "bg-brand-foreground" : "bg-muted-foreground/50"}`}
+          />
           Mock data
-        </span>
+        </button>
         {signOut}
       </header>
 
@@ -215,7 +253,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               className="text-[20px] font-semibold tracking-tight"
             >
               {search.goal
-                ? (GOALS[search.goal] ?? search.goal)
+                ? (goals()[search.goal] ?? search.goal)
                 : result.target
                   ? `Routes to ${result.target.name}`
                   : "Who do you want to reach?"}

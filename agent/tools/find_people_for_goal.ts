@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { AutumnRow } from "@/features/autumn/types";
 import { runAutumnTask } from "../lib/autumn-run";
 import { cellText } from "../lib/resolve-person";
+import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
 
 // Turns a goal ("a hackathon teammate who knows vector databases") into
 // candidate people, each with public evidence of fit. Saves them so a
@@ -44,6 +45,7 @@ export default defineWorkflowTool({
   }),
   async task({ goal, near, maxPeople }, ctx) {
     "use workflow";
+    if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
     const lines = [`Find up to ${maxPeople} distinct people who fit this goal: ${goal}.`];
     if (near) {
       lines.push(`Prefer people in or connected to: ${near}.`);
