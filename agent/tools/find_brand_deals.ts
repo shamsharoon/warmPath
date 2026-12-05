@@ -9,8 +9,8 @@ import {
   type SavedBrandDeals,
 } from "@/features/autumn/brand-deals-brief";
 import { runAutumnTask } from "../lib/autumn-run";
-import { resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
-import { personInputSchema } from "../lib/schemas";
+import { loadMe, signedInUserId } from "../lib/me";
+import type { ResolvedPerson } from "../lib/resolve-person";
 
 // Finds brands that pay creators like this one, and the person at each
 // brand who runs creator partnerships. A brand deal starts with a warm
@@ -19,14 +19,13 @@ import { personInputSchema } from "../lib/schemas";
 
 export default defineWorkflowTool({
   description:
-    "Find brand deals for a creator: brands that recently paid creators in the same niche, proof of each sponsorship, the brand's creator program, and the person who runs creator partnerships there. Uses saved deals when we have them (free). Otherwise researches with Autumn (several minutes, about 90 credits) and saves them. Afterwards, offer get_warm_lead from the creator to the contact of the brand they pick.",
+    "Find brand deals for the signed-in user, who is the creator: brands that recently paid creators in the same niche, proof of each sponsorship, the brand's creator program, and the person who runs creator partnerships there. Uses saved deals when we have them (free). Otherwise researches with Autumn (several minutes, about 90 credits) and saves them. Afterwards, offer get_warm_lead from the user to the contact of the brand they pick. If it says it doesn't know who the user is, ask their full name, call set_my_profile, then call this again.",
   inputSchema: z.object({
-    creator: personInputSchema.describe("The creator looking for brand deals."),
     niche: z
       .string()
       .optional()
       .describe(
-        "What the creator makes, in their words: 'running and marathon training'. Leave out if unknown: the research works it out.",
+        "What the user makes, in their words: 'running and marathon training'. Leave out if unknown: the research works it out.",
       ),
     audience: z
       .string()
@@ -44,9 +43,18 @@ export default defineWorkflowTool({
       .default(false)
       .describe("Research again even if saved deals exist. Costs credits."),
   }),
-  async task({ creator, niche, audience, maxBrands, refresh }, ctx) {
+  async task({ niche, audience, maxBrands, refresh }, ctx) {
     "use workflow";
-    const resolved = await resolvePerson(creator, ctx.abortSignal);
+    const userId = signedInUserId(ctx.session);
+    if (userId === null) {
+      throw new Error("Brand deals are for the signed-in user. Sign in to Warm Path first.");
+    }
+    const resolved = await loadMe(userId);
+    if (resolved === null) {
+      throw new Error(
+        "I don't know who the user is yet. Ask for their full name, call set_my_profile, then try again.",
+      );
+    }
 
     if (!refresh) {
       const saved = await loadSaved(resolved.profileUrl);
@@ -58,7 +66,7 @@ export default defineWorkflowTool({
     const run = await runAutumnTask(
       {
         prompt: buildBrandDealPrompt({
-          creator: { ...resolved, hint: creator.hint ?? null },
+          creator: { ...resolved, hint: null },
           niche: niche ?? null,
           audience: audience ?? null,
           maxBrands,

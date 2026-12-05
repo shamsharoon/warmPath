@@ -17,7 +17,7 @@ const EXAMPLES: Record<string, string[]> = {
     "Who else works on pricing at Shopify?",
     "Tell me about Jonathan McKesey",
     "Find a teammate who's shipped something with vector databases",
-    "Find brand deals for Jayant Chopra",
+    "Find brand deals for me",
   ],
   brand: ["Find a running creator for our campaign"],
 };
@@ -172,7 +172,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               className="text-[20px] font-semibold tracking-tight"
             >
               {showDeals
-                ? `Brand deals for ${deals!.output.creator.name ?? "you"}`
+                ? "Your brand deals"
                 : search.goal
                 ? (GOALS[search.goal] ?? search.goal)
                 : result.target

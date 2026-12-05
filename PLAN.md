@@ -8,7 +8,7 @@
 
 ## Where I stopped
 
-2026-12-05, branch `brand-deals`: working on brand deals, creator side first. Plan: [docs/plans/active/2026-12-05-brand-deals.md](docs/plans/active/2026-12-05-brand-deals.md). `find_brand_deals` tool done and tested live on Jayant Chopra (5 brands with named contacts, 91 credits). Brand cards on the stage built, waiting on a hand check (ask Path "Find brand deals for Jayant Chopra"). Next: brand side with real research.
+2026-12-05, branch `brand-deals`: working on brand deals, creator side first. Plan: [docs/plans/active/2026-12-05-brand-deals.md](docs/plans/active/2026-12-05-brand-deals.md). `find_brand_deals` tool done and tested live on Jayant Chopra (5 brands with named contacts, 91 credits). Brand deals are now for the signed-in user (they are the creator). Brand cards built, waiting on a hand check (ask Path "Find brand deals for me"). Next: brand side with real research.
 
 2026-12-05: scaffold deployed to https://warm-path-tawny.vercel.app (Vercel project `warm-path`, Supabase project `warm-path` via the Vercel integration, CLI linked). Stock shadcn. No tables yet. Email confirmation is off on hosted Supabase (hackathon). Sign-up proven on the live site. AI SDK (AI Gateway) and an Autumn client added; one real call to each worked. Model is Claude Haiku 5.5 for cheap testing (2026-12-05); switch `src/features/ai/model.ts` and `agent/agent.ts` back to Sonnet 5.5 or Gemini 4 Hydrogen for the demo. `pnpm dev` signs in automatically as `dev@warmpath.test`, no password.
 

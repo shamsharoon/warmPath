@@ -189,12 +189,11 @@ export function BrandDeals({
   busy: boolean;
   onSend: (message: string) => void;
 }) {
-  const creator = output.creator.name ?? "you";
   return (
     <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-1 pb-6">
       {output.niche ? (
         <p className="max-w-[70ch] text-[14px] text-muted-foreground">
-          What {creator} makes: <span className="text-foreground">{output.niche}</span>
+          What you make: <span className="text-foreground">{output.niche}</span>
         </p>
       ) : null}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
@@ -206,12 +205,12 @@ export function BrandDeals({
             busy={busy}
             onRoute={(chosen) =>
               onSend(
-                `Find a warm route from ${creator} to ${chosen.contact.name} at ${chosen.brand}.`,
+                `Find me a warm route to ${chosen.contact.name} at ${chosen.brand}.`,
               )
             }
             onPitch={(chosen) =>
               onSend(
-                `Draft a pitch from ${creator} to ${chosen.contact.name ?? chosen.brand} at ${chosen.brand}.`,
+                `Draft my pitch to ${chosen.contact.name ?? chosen.brand} at ${chosen.brand}.`,
               )
             }
           />
