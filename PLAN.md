@@ -2,6 +2,8 @@
 
 **Goal:** show the HackAI judges how someone can use the people they already know to reach someone new. Recommend one person to ask, explain why with sources, and offer alternatives when they give the user a different route.
 
+**Autumn agent tools:** [docs/plans/active/2026-12-05-autumn-agent-tools.md](docs/plans/active/2026-12-05-autumn-agent-tools.md)
+
 **Active plan:** focus on person-to-person introductions and discovery. Reuse the same graph and ranking for brand-to-person matching.
 
 ## Where I stopped
