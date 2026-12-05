@@ -9,6 +9,7 @@ Find the warm path to anyone through people you already know. Built for HackAI b
 - Zod for validating input at the edges, ts-results for expected failures
 - Vercel AI SDK through AI Gateway (Claude Sonnet 5.5). Local dev uses `AI_GATEWAY_API_KEY`; deployed builds need no key.
 - Autumn API client for people research (`src/features/autumn/`)
+- eve agent in `agent/` for tool calling (served at `/eve/v1/*`)
 - shadcn components (stock registry)
 
 ## Run it locally
@@ -33,6 +34,7 @@ Production: https://warm-path-tawny.vercel.app. Deploy with `vercel deploy --pro
 ## Layout
 
 - `src/app/`: routes (`/` home, `/login`, `/auth/callback`)
+- `agent/`: the eve agent (`pnpm agent` chats with it in the terminal)
 - `src/features/<name>/`: one folder per feature (`auth` for now)
 - `src/lib/supabase/`: server, browser, and proxy clients
 - `src/proxy.ts`: refreshes the session and sends signed-out visitors to `/login`

@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "ts-results": ["./node_modules/ts-results/esm/index.js"]
     }
   },
   "include": [
