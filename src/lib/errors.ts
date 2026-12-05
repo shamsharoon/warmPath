@@ -19,3 +19,9 @@ export class AuthError extends AppError {
     super(message, 401, { cause });
   }
 }
+
+export class NotConnectedError extends AppError {
+  constructor(readonly service: string) {
+    super(`${service} is not connected.`, 503);
+  }
+}

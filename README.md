@@ -7,12 +7,14 @@ Find the warm path to anyone through people you already know. Built for HackAI b
 - Next.js 16 (App Router, Turbopack), TypeScript
 - Supabase: Postgres with plain SQL migrations, email + password auth
 - Zod for validating input at the edges, ts-results for expected failures
+- Vercel AI SDK through AI Gateway (Claude Sonnet 5.5), no API key needed
+- Autumn API client for people research (`src/features/autumn/`)
 - shadcn components (stock registry)
 
 ## Run it locally
 
 1. `pnpm install`
-2. `vercel link --project warm-path`, then `vercel env pull .env.local`. This points at the hosted Supabase project.
+2. `vercel link --project warm-path`, then `vercel env pull .env.local`. This pulls the Supabase keys, the Autumn key, and the AI Gateway token.
 3. `pnpm dev`, then open http://localhost:3000.
 
 To use a local database instead: `pnpm db:start` (needs Docker), then put the URL and publishable key it prints in `.env.local`. Local Supabase skips email confirmation; its emails show up in Mailpit at http://127.0.0.1:54324.

@@ -6,6 +6,9 @@ Hackathon build: move fast. No tests. Keep builds quick (no extra build steps).
 - Database: Supabase Postgres. Schema changes are plain SQL files in `supabase/migrations/` (`pnpm db:new <name>`). Query with supabase-js from `src/lib/supabase/server.ts`.
 - Validate outside input with Zod `safeParse`. Return expected failures as ts-results `Result` values; server actions turn them into plain `{ error }` objects.
 - UI: stock shadcn. Add components with `npx shadcn add <name>` before writing custom ones.
+- AI: Vercel AI SDK (`ai`) through Vercel AI Gateway. Use `MODEL` from `src/features/ai/model.ts` as the `model` in `generateText` / `streamText`; structured output via `Output.object({ schema })` with Zod. No API key: the gateway uses the Vercel OIDC token (`vercel env pull .env.local` locally).
+- Autumn (people research, `https://api.autumn.ai`): call `getAutumnClient()` from `src/features/autumn/client.ts`. A task runs for minutes: `startTask` → poll `getState` until `done` → `getRows`. `continueTask` adds columns to a finished task. Every row cell carries a source URL. Autumn costs credits and has no cap; `getCredits` is free.
+- Server-only keys live in `src/lib/server-env.ts`; public ones in `src/lib/env.ts`.
 - Cache Components is on: anything reading cookies or the session must sit inside `<Suspense>`.
 
 <!-- BEGIN:nextjs-agent-rules -->
