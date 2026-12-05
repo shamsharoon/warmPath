@@ -1,0 +1,199 @@
+{
+  "description": "MOCK DATA. Synthetic Warm Path research. Every identity, company, claim, and URL is fictional. URLs are illustrative and are not meant to be fetched.",
+  "as_of": "2026-12-05",
+  "networks": [
+    {
+      "id": "personal",
+      "owner": {
+        "name": "Dev",
+        "profile_url": "https://warmpath.example/people/dev"
+      },
+      "known_contacts": [
+        {
+          "name": "Priya Shah",
+          "profile_url": "https://warmpath.example/people/priya",
+          "relationship": "former_teammate",
+          "strength": "strong",
+          "confirmed_by_owner": true
+        },
+        {
+          "name": "Marcus Bell",
+          "profile_url": "https://warmpath.example/people/marcus",
+          "relationship": "met_at_workshop",
+          "strength": "weak",
+          "confirmed_by_owner": true
+        },
+        {
+          "name": "Nia Okafor",
+          "profile_url": "https://warmpath.example/people/nia",
+          "relationship": "project_collaborator",
+          "strength": "medium",
+          "confirmed_by_owner": true
+        },
+        {
+          "name": "Leo Chen",
+          "profile_url": "https://warmpath.example/people/leo",
+          "relationship": "club_friend",
+          "strength": "strong",
+          "confirmed_by_owner": true
+        },
+        {
+          "name": "Eli Park",
+          "profile_url": "https://warmpath.example/people/eli",
+          "relationship": "club_friend",
+          "strength": "strong",
+          "confirmed_by_owner": true
+        }
+      ]
+    },
+    {
+      "id": "brand",
+      "owner": {
+        "name": "Stridewear",
+        "profile_url": "https://warmpath.example/brands/stridewear"
+      },
+      "known_contacts": [
+        {
+          "name": "Inez Cole",
+          "profile_url": "https://warmpath.example/people/inez",
+          "relationship": "agency_partner",
+          "strength": "strong",
+          "confirmed_by_owner": true
+        }
+      ]
+    }
+  ],
+  "autumn_relationships": {
+    "output": {
+      "offset": 0,
+      "_next_cursor": null,
+      "rows": [
+        {"_row_id":"relationship-1","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/projects/campus-search"}},"connector_profile_url":{"value":"https://warmpath.example/people/priya","source_id":"profile"},"candidate_profile_url":{"value":"https://warmpath.example/people/sam","source_id":"profile"},"relationship_type":{"value":"shared_project","source_id":"evidence"},"relationship_date":{"value":"2026-09","source_id":"evidence"},"relationship_evidence":{"value":"Priya and Sam are credited for building Campus Search together.","source_id":"evidence"},"shared_context":{"value":"Hackathon search project","source_id":"evidence"}},
+        {"_row_id":"relationship-2","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/teams/open-index"}},"connector_profile_url":{"value":"https://warmpath.example/people/marcus","source_id":"profile"},"candidate_profile_url":{"value":"https://warmpath.example/people/sam","source_id":"profile"},"relationship_type":{"value":"current_teammates","source_id":"evidence"},"relationship_date":{"value":"2026-11","source_id":"evidence"},"relationship_evidence":{"value":"The Open Index team page names Marcus and Sam on the same team.","source_id":"evidence"},"shared_context":{"value":"Search infrastructure","source_id":"evidence"}},
+        {"_row_id":"relationship-3","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/projects/accessible-search"}},"connector_profile_url":{"value":"https://warmpath.example/people/nia","source_id":"profile"},"candidate_profile_url":{"value":"https://warmpath.example/people/sam","source_id":"profile"},"relationship_type":{"value":"shared_project","source_id":"evidence"},"relationship_date":{"value":"2026-10","source_id":"evidence"},"relationship_evidence":{"value":"Nia and Sam co-authored an accessibility search prototype.","source_id":"evidence"},"shared_context":{"value":"Accessible search for campus resources","source_id":"evidence"}},
+        {"_row_id":"relationship-4","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/projects/archive-tools"}},"connector_profile_url":{"value":"https://warmpath.example/people/leo","source_id":"profile"},"candidate_profile_url":{"value":"https://warmpath.example/people/jordan","source_id":"profile"},"relationship_type":{"value":"former_teammates","source_id":"evidence"},"relationship_date":{"value":"2026-08","source_id":"evidence"},"relationship_evidence":{"value":"Leo and Jordan are listed as teammates on the Archive Tools project.","source_id":"evidence"},"shared_context":{"value":"Student developer club","source_id":"evidence"}},
+        {"_row_id":"relationship-5","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/projects/vector-bench"}},"connector_profile_url":{"value":"https://warmpath.example/people/jordan","source_id":"profile"},"candidate_profile_url":{"value":"https://warmpath.example/people/avery","source_id":"profile"},"relationship_type":{"value":"shared_project","source_id":"evidence"},"relationship_date":{"value":"2026-10","source_id":"evidence"},"relationship_evidence":{"value":"Jordan and Avery jointly maintain Vector Bench.","source_id":"evidence"},"shared_context":{"value":"Vector retrieval benchmarks","source_id":"evidence"}},
+        {"_row_id":"relationship-6","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/companies/keystone/alumni"}},"connector_profile_url":{"value":"https://warmpath.example/people/eli","source_id":"profile"},"candidate_profile_url":{"value":"https://warmpath.example/people/avery","source_id":"profile"},"relationship_type":{"value":"shared_employer","source_id":"evidence"},"relationship_date":{"value":null,"source_id":null},"relationship_evidence":{"value":"Eli and Avery list the same employer. No team overlap is documented.","source_id":"evidence"},"shared_context":{"value":null,"source_id":null}},
+        {"_row_id":"relationship-7","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/directory"}},"connector_profile_url":{"value":"https://warmpath.example/people/priya","source_id":"profile"},"candidate_profile_url":{"value":"https://warmpath.example/people/avery","source_id":"profile"},"relationship_type":{"value":null,"source_id":null},"relationship_date":{"value":null,"source_id":null},"relationship_evidence":{"value":null,"source_id":null},"shared_context":{"value":null,"source_id":null}},
+        {"_row_id":"relationship-8","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/projects/community-poster"}},"connector_profile_url":{"value":"https://warmpath.example/people/marcus","source_id":"profile"},"candidate_profile_url":{"value":"https://warmpath.example/people/sam-designer","source_id":"profile"},"relationship_type":{"value":"shared_project","source_id":"evidence"},"relationship_date":{"value":"2026-07","source_id":"evidence"},"relationship_evidence":{"value":"Marcus and a different Sam Rivera co-produced a poster.","source_id":"evidence"},"shared_context":{"value":"Illustration","source_id":"evidence"}},
+        {"_row_id":"relationship-9","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/campaigns/trail-kit"}},"connector_profile_url":{"value":"https://warmpath.example/people/inez","source_id":"profile"},"candidate_profile_url":{"value":"https://warmpath.example/people/talia","source_id":"profile"},"relationship_type":{"value":"campaign_collaboration","source_id":"evidence"},"relationship_date":{"value":"2026-09","source_id":"evidence"},"relationship_evidence":{"value":"Inez and Talia are credited on a running gear campaign.","source_id":"evidence"},"shared_context":{"value":"Running gear review","source_id":"evidence"}}
+      ]
+    }
+  },
+  "autumn_candidates": {
+    "output": {
+      "offset": 0,
+      "_next_cursor": null,
+      "rows": [
+        {"_row_id":"candidate-1","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/projects/campus-search/retrieval"}},"person_profile_url":{"value":"https://warmpath.example/people/sam","source_id":"profile"},"name":{"value":"Sam Rivera","source_id":"profile"},"goal":{"value":"vector_database_teammate","source_id":"evidence"},"fit_evidence":{"value":"Sam implemented Qdrant retrieval in Campus Search.","source_id":"evidence"},"availability":{"value":null,"source_id":null}},
+        {"_row_id":"candidate-2","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/projects/vector-bench/benchmarks"}},"person_profile_url":{"value":"https://warmpath.example/people/avery","source_id":"profile"},"name":{"value":"Avery Lin","source_id":"profile"},"goal":{"value":"vector_database_teammate","source_id":"evidence"},"fit_evidence":{"value":"Avery implemented pgvector and Qdrant benchmarks in Vector Bench.","source_id":"evidence"},"availability":{"value":null,"source_id":null}},
+        {"_row_id":"candidate-3","_sources":{"profile":{"url":"https://warmpath.example/directory"},"evidence":{"url":"https://warmpath.example/creators/talia/portfolio"}},"person_profile_url":{"value":"https://warmpath.example/people/talia","source_id":"profile"},"name":{"value":"Talia Moss","source_id":"profile"},"goal":{"value":"running_creator","source_id":"evidence"},"fit_evidence":{"value":"Talia publishes running gear reviews and has a documented running campaign.","source_id":"evidence"},"availability":{"value":null,"source_id":null}}
+      ]
+    }
+  },
+  "ranking_cases": [
+    {
+      "query": "Who can introduce me to Sam Rivera about an accessible search project?",
+      "network_id": "personal",
+      "target_profile_url": "https://warmpath.example/people/sam",
+      "expectations": {
+        "default_path": [
+          "dev",
+          "priya",
+          "sam"
+        ],
+        "closest_to_target": [
+          "dev",
+          "marcus",
+          "sam"
+        ],
+        "best_shared_context": [
+          "dev",
+          "nia",
+          "sam"
+        ],
+        "excluded_identity": "https://warmpath.example/people/sam-designer"
+      }
+    },
+    {
+      "query": "Who can introduce me to Avery Lin?",
+      "network_id": "personal",
+      "target_profile_url": "https://warmpath.example/people/avery",
+      "expectations": {
+        "default_path": [
+          "dev",
+          "leo",
+          "jordan",
+          "avery"
+        ],
+        "leads_only": [
+          [
+            "dev",
+            "eli",
+            "avery"
+          ]
+        ],
+        "no_path_without_relationship": [
+          [
+            "dev",
+            "priya",
+            "avery"
+          ]
+        ]
+      }
+    },
+    {
+      "query": "Find a hackathon teammate with vector database experience",
+      "network_id": "personal",
+      "goal": "vector_database_teammate",
+      "expectations": {
+        "candidate_ids": [
+          "sam",
+          "avery"
+        ],
+        "default_path": [
+          "dev",
+          "priya",
+          "sam"
+        ],
+        "alternative_path": [
+          "dev",
+          "leo",
+          "jordan",
+          "avery"
+        ],
+        "availability": "unknown for both"
+      }
+    },
+    {
+      "query": "Find a running creator for our campaign",
+      "network_id": "brand",
+      "goal": "running_creator",
+      "expectations": {
+        "default_path": [
+          "stridewear",
+          "inez",
+          "talia"
+        ],
+        "requires_brand_network": true
+      }
+    },
+    {
+      "query": "Who can introduce me to Sam Rivera?",
+      "network_id": "personal",
+      "target_profile_url": "https://warmpath.example/people/sam",
+      "owner_override": {
+        "profile_url": "https://warmpath.example/people/priya",
+        "relationship": "do_not_ask"
+      },
+      "expectations": {
+        "default_path": [
+          "dev",
+          "nia",
+          "sam"
+        ],
+        "excluded_connector": "priya"
+      }
+    }
+  ]
+}

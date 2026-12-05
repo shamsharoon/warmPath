@@ -1,0 +1,61 @@
+{
+  "description": "MOCK DATA. Hand-authored Autumn-shaped response for Vincent Wong to Julian Cruzet. Based on public CutOS team credits. This is not a live Autumn response and does not establish willingness to introduce.",
+  "requester_profile_url": "https://github.com/VinceKLW",
+  "output": {
+    "offset": 0,
+    "_next_cursor": null,
+    "rows": [
+      {
+        "_row_id": "mock-direct",
+        "_sources": {
+          "team": { "url": "https://devpost.com/software/cutos" },
+          "requester": { "url": "https://github.com/VinceKLW" },
+          "target": { "url": "https://github.com/JulianCruzet" }
+        },
+        "connector_name": { "value": "Vincent Wong", "source_id": "team" },
+        "connector_profile_url": { "value": "https://github.com/VinceKLW", "source_id": "requester" },
+        "target_profile_url": { "value": "https://github.com/JulianCruzet", "source_id": "target" },
+        "route_type": { "value": "direct", "source_id": null },
+        "requester_to_connector_evidence": { "value": null, "source_id": null },
+        "connector_to_target_evidence": { "value": "Vincent Wong and Julian Cruzet are credited on the CutOS team at HackHive 2026.", "source_id": "team" },
+        "relationship_date": { "value": "2026-01", "source_id": "team" }
+      },
+      {
+        "_row_id": "mock-via-shams",
+        "_sources": {
+          "team": { "url": "https://devpost.com/software/cutos" },
+          "connector": { "url": "https://github.com/shamsharoon" },
+          "target": { "url": "https://github.com/JulianCruzet" }
+        },
+        "connector_name": { "value": "Shams Haroon", "source_id": "team" },
+        "connector_profile_url": { "value": "https://github.com/shamsharoon", "source_id": "connector" },
+        "target_profile_url": { "value": "https://github.com/JulianCruzet", "source_id": "target" },
+        "route_type": { "value": "via_connector", "source_id": null },
+        "requester_to_connector_evidence": { "value": "Vincent Wong and Shams Haroon are credited on the CutOS team.", "source_id": "team" },
+        "connector_to_target_evidence": { "value": "Shams Haroon and Julian Cruzet are credited on the CutOS team.", "source_id": "team" },
+        "relationship_date": { "value": "2026-01", "source_id": "team" }
+      },
+      {
+        "_row_id": "mock-via-jonathan",
+        "_sources": {
+          "team": { "url": "https://devpost.com/software/cutos" },
+          "target": { "url": "https://github.com/JulianCruzet" }
+        },
+        "connector_name": { "value": "Jonathan David McKesey", "source_id": "team" },
+        "connector_profile_url": { "value": null, "source_id": null },
+        "target_profile_url": { "value": "https://github.com/JulianCruzet", "source_id": "target" },
+        "route_type": { "value": "via_connector", "source_id": null },
+        "requester_to_connector_evidence": { "value": "Vincent Wong and Jonathan David McKesey are credited on the CutOS team.", "source_id": "team" },
+        "connector_to_target_evidence": { "value": "Jonathan David McKesey and Julian Cruzet are credited on the CutOS team.", "source_id": "team" },
+        "relationship_date": { "value": "2026-01", "source_id": "team" }
+      }
+    ]
+  },
+  "ranking_example": {
+    "recommended_route": ["Vincent Wong", "Julian Cruzet"],
+    "reason": "Direct prior collaboration is documented. An introduction through a third person is optional.",
+    "alternate_connector": "Shams Haroon",
+    "lead_to_resolve": "Jonathan David McKesey has sourced collaboration evidence and an empty profile URL in this mock.",
+    "user_confirmation_required_for": ["current relationship strength", "who Vincent would actually ask"]
+  }
+}
