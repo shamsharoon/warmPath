@@ -6,12 +6,12 @@
 
 ## Where I stopped
 
-2026-12-05: scaffold deployed to https://warm-path-tawny.vercel.app (Vercel project `warm-path`, Supabase project `warm-path` via the Vercel integration, CLI linked). Stock shadcn. No tables yet. Email confirmation is off on hosted Supabase (hackathon).
+2026-12-05: scaffold deployed to https://warm-path-tawny.vercel.app (Vercel project `warm-path`, Supabase project `warm-path` via the Vercel integration, CLI linked). Stock shadcn. No tables yet. Email confirmation is off on hosted Supabase (hackathon). Sign-up proven on the live site.
 
 ## Next action
 
-Sign up once on the live site to prove auth works end to end.
+Write the first migration (maps, people, searches) in `supabase/migrations/`.
 
 ## Backlog
 
-First migration (maps, people, searches) · network map UI
+Network map UI
