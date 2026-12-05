@@ -1,16 +1,10 @@
 import { createHash } from "node:crypto";
 import { Err, Ok, type Result } from "ts-results";
 import { z } from "zod";
-import { buildEdges, personIdFromUrl } from "@/features/graph/normalize";
-import type {
-  Graph,
-  Observation,
-  Person,
-  RelationshipKind,
-} from "@/features/graph/types";
+import { personIdFromUrl } from "@/features/graph/normalize";
+import type { Graph } from "@/features/graph/types";
 import { DBError, type NotConnectedError } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { kindForType } from "../kinds";
 
 // Saved research lives in two tables:
 // - people: one row per profile URL (lower-cased, same id the graph uses),
@@ -25,7 +19,6 @@ export type PersonRef = { profileUrl: string; name: string | null };
 export type Claim = {
   from: string;
   to: string;
-  kind: RelationshipKind;
   type: string | null;
   date: string | null;
   evidence: string | null;
@@ -36,29 +29,11 @@ type RelationshipRow = {
   key: string;
   from_profile_url: string;
   to_profile_url: string;
-  kind: RelationshipKind;
   type: string | null;
   date: string | null;
   evidence: string | null;
   source_url: string | null;
 };
-
-const savedRelationshipSchema = z.object({
-  from_profile_url: z.string(),
-  to_profile_url: z.string(),
-  // Null on rows written outside these tools; read it from `type` then.
-  kind: z
-    .enum(["documented_collaboration", "team_overlap", "shared_affiliation", "none"])
-    .nullable()
-    .catch(null),
-  type: z.string().nullable(),
-  date: z.string().nullable(),
-  evidence: z.string().nullable(),
-  source_url: z.string().nullable(),
-});
-
-const RELATIONSHIP_COLUMNS =
-  "from_profile_url, to_profile_url, kind, type, date, evidence, source_url";
 
 const savedPersonSchema = z.object({
   profile_url: z.string(),
@@ -71,7 +46,7 @@ export type SavedPerson = z.infer<typeof savedPersonSchema>;
 
 const PERSON_COLUMNS = "profile_url, name, info, info_updated_at";
 
-function relationshipKey(row: Omit<RelationshipRow, "key" | "kind">): string {
+function relationshipKey(row: Omit<RelationshipRow, "key">): string {
   const parts = [
     row.from_profile_url,
     row.to_profile_url,
@@ -134,7 +109,7 @@ async function savePeopleAndClaims(
       evidence: claim.evidence,
       source_url: claim.sourceUrl,
     };
-    relationships.push({ ...row, kind: claim.kind, key: relationshipKey(row) });
+    relationships.push({ ...row, key: relationshipKey(row) });
   }
 
   const named: { profile_url: string; name: string }[] = [];
@@ -206,7 +181,6 @@ async function saveGraph(graph: Graph) {
       claims.push({
         from: observation.pair[0],
         to: observation.pair[1],
-        kind: observation.kind,
         type: observation.relationshipType ?? observation.kind,
         date: observation.date,
         evidence: observation.summary,
@@ -324,136 +298,9 @@ async function findPeopleByName(
   return Ok(people);
 }
 
-// Every saved relationship as Vincent's graph, centered on the requester,
-// so the ranker can search routes without a new Autumn call.
-async function loadGraph(
-  requesterProfileUrl: string,
-): Promise<Result<Graph, SaveFailure>> {
-  const requesterId = personIdFromUrl(requesterProfileUrl);
-  if (requesterId === null) {
-    return Err(new DBError(requesterProfileUrl, "The requester needs a profile URL."));
-  }
-  const client = createAdminClient();
-  if (client.err) {
-    return Err(client.val);
-  }
-  const db = client.val;
-
-  const peopleRead = await db.from("people").select("profile_url, name");
-  if (peopleRead.error) {
-    return Err(new DBError(peopleRead.error, "Could not read people."));
-  }
-  const relationshipsRead = await db.from("relationships").select(RELATIONSHIP_COLUMNS);
-  if (relationshipsRead.error) {
-    return Err(new DBError(relationshipsRead.error, "Could not read relationships."));
-  }
-
-  const people: Record<string, Person> = {};
-  for (const row of peopleRead.data) {
-    people[row.profile_url] = { id: row.profile_url, name: row.name, profileUrl: row.profile_url };
-  }
-  people[requesterId] ??= { id: requesterId, name: null, profileUrl: requesterId };
-
-  const observations: Observation[] = [];
-  for (const raw of relationshipsRead.data) {
-    const parsed = savedRelationshipSchema.safeParse(raw);
-    if (!parsed.success) {
-      continue;
-    }
-    const row = parsed.data;
-    const pair: [string, string] =
-      row.from_profile_url < row.to_profile_url
-        ? [row.from_profile_url, row.to_profile_url]
-        : [row.to_profile_url, row.from_profile_url];
-    observations.push({
-      pair,
-      projectId: row.source_url ?? row.evidence,
-      kind: row.kind ?? kindForType(row.type),
-      relationshipType: row.type,
-      summary: row.evidence,
-      sourceUrl: row.source_url,
-      unresolvedSourceIds: [],
-      date: row.date,
-    });
-  }
-
-  return Ok({ requesterId, people, edges: buildEdges(observations, []), overrides: [] });
-}
-
-export type SavedContact = {
-  name: string | null;
-  profileUrl: string;
-  kind: RelationshipKind;
-  type: string | null;
-  evidence: string | null;
-  sourceUrl: string | null;
-};
-
-// Everyone with a saved relationship to this person, one entry per
-// relationship claim.
-async function getContacts(
-  profileUrl: string,
-): Promise<Result<SavedContact[], SaveFailure>> {
-  const id = personIdFromUrl(profileUrl);
-  if (id === null) {
-    return Ok([]);
-  }
-  const client = createAdminClient();
-  if (client.err) {
-    return Err(client.val);
-  }
-  const db = client.val;
-
-  const found = await db
-    .from("relationships")
-    .select(RELATIONSHIP_COLUMNS)
-    .or(`from_profile_url.eq.${id},to_profile_url.eq.${id}`);
-  if (found.error) {
-    return Err(new DBError(found.error, "Could not read contacts."));
-  }
-
-  const rows = [];
-  const otherIds: string[] = [];
-  for (const raw of found.data) {
-    const parsed = savedRelationshipSchema.safeParse(raw);
-    if (!parsed.success) {
-      continue;
-    }
-    const row = parsed.data;
-    const other = row.from_profile_url === id ? row.to_profile_url : row.from_profile_url;
-    rows.push({ other, row });
-    otherIds.push(other);
-  }
-  if (rows.length === 0) {
-    return Ok([]);
-  }
-
-  const namesRead = await db.from("people").select("profile_url, name").in("profile_url", otherIds);
-  if (namesRead.error) {
-    return Err(new DBError(namesRead.error, "Could not read contact names."));
-  }
-  const names = new Map<string, string | null>();
-  for (const person of namesRead.data) {
-    names.set(person.profile_url, person.name);
-  }
-
-  const contacts: SavedContact[] = [];
-  for (const { other, row } of rows) {
-    contacts.push({
-      name: names.get(other) ?? null,
-      profileUrl: other,
-      kind: row.kind ?? kindForType(row.type),
-      type: row.type,
-      evidence: row.evidence,
-      sourceUrl: row.source_url,
-    });
-  }
-  return Ok(contacts);
-}
-
+// Reading the graph back is Vincent's loadGraphFromSupabase
+// (src/features/graph/load-supabase.ts), so there is one set of scoring rules.
 export const DB_UTILS = {
-  loadGraph,
-  getContacts,
   saveGraph,
   savePeopleAndClaims,
   savePersonInfo,

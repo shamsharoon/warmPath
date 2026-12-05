@@ -94,32 +94,46 @@ export default defineWorkflowTool({
   },
 });
 
-// One entry per person: the strongest saved claim about them.
+// One entry per person the user has a usable saved link with, strongest
+// first, scored by Vincent's rules (load-supabase.ts). Leads are left out.
 async function readSavedContacts(profileUrl: string): Promise<Contact[]> {
   "use step";
-  const { DB_UTILS } = await import("@/features/research/db/dbUtils");
-  const found = await DB_UTILS.getContacts(profileUrl);
-  if (found.err) {
+  const { loadGraphFromSupabase } = await import("@/features/graph/load-supabase");
+
+  let graph;
+  try {
+    graph = await loadGraphFromSupabase(profileUrl);
+  } catch {
     return [];
   }
 
-  const rank = { documented_collaboration: 3, team_overlap: 2, shared_affiliation: 1, none: 0 };
-  const best = new Map<string, (typeof found.val)[number]>();
-  for (const contact of found.val) {
-    const current = best.get(contact.profileUrl);
-    if (current === undefined || rank[contact.kind] > rank[current.kind]) {
-      best.set(contact.profileUrl, contact);
+  const mine = [];
+  for (const edge of graph.edges) {
+    if (edge.isLead) {
+      continue;
     }
+    if (edge.a !== graph.requesterId && edge.b !== graph.requesterId) {
+      continue;
+    }
+    mine.push(edge);
   }
+  mine.sort((x, y) => y.strength - x.strength);
 
   const contacts: Contact[] = [];
-  for (const contact of best.values()) {
+  for (const edge of mine) {
+    const other = edge.a === graph.requesterId ? edge.b : edge.a;
+    let best = edge.observations[0];
+    for (const observation of edge.observations) {
+      if (observation.summary !== null && (best === undefined || best.summary === null)) {
+        best = observation;
+      }
+    }
     contacts.push({
-      name: contact.name,
-      profileUrl: contact.profileUrl,
-      type: contact.type,
-      evidence: contact.evidence,
-      sourceUrl: contact.sourceUrl,
+      name: graph.people[other]?.name ?? null,
+      profileUrl: other,
+      type: best?.relationshipType ?? null,
+      evidence: best?.summary ?? null,
+      sourceUrl: best?.sourceUrl ?? null,
     });
   }
   return contacts;
@@ -128,7 +142,6 @@ async function readSavedContacts(profileUrl: string): Promise<Contact[]> {
 async function saveContacts(user: ResolvedPerson, rows: AutumnRow[]) {
   "use step";
   const { DB_UTILS } = await import("@/features/research/db/dbUtils");
-  const { kindForType } = await import("@/features/research/kinds");
 
   const people = [{ profileUrl: user.profileUrl, name: user.name }];
   const claims: Claim[] = [];
@@ -147,7 +160,6 @@ async function saveContacts(user: ResolvedPerson, rows: AutumnRow[]) {
     claims.push({
       from: user.profileUrl,
       to: profileUrl,
-      kind: kindForType(type),
       type,
       date: cellText(row, "relationship_date"),
       evidence,

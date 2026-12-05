@@ -22,7 +22,6 @@ One row per (pair, signal, source). A pair can have multiple rows across differe
 | `id` | `bigserial` PK | |
 | `from_profile_url` | `text` FK → `people(profile_url)` | Lowercased. CHECK. ON DELETE CASCADE. |
 | `to_profile_url` | `text` FK → `people(profile_url)` | Lowercased. CHECK. CHECK `from ≠ to`. |
-| `kind` | `text` | What the current ranker (`src/features/graph/`) scores: `documented_collaboration` (3), `team_overlap` (2), `shared_affiliation` (1), `none` (0). Set from `type` by `src/features/research/kinds.ts`, which mirrors `SIGNAL_KINDS` in `normalize.ts`. |
 | `type` | `text` | One of the signals below. `research_my_network` also writes `hackathon_teammates`, `coworkers`, `classmates`, `co_authors`, `event_co_speakers`, `public_interaction`. |
 | `date` | `text` nullable | `YYYY-MM` or `YYYY-MM-DD` when the source had one. |
 | `evidence` | `text` nullable | Human-readable claim. **If null, treat the row as a lead** — we found a page but didn't extract a specific claim. |

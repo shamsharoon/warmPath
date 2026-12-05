@@ -85,14 +85,16 @@ async function rankSaved(
 ) {
   "use step";
   const { findConnection, personIdFromUrl } = await import("@/features/graph");
-  const { DB_UTILS } = await import("@/features/research/db/dbUtils");
+  const { loadGraphFromSupabase } = await import("@/features/graph/load-supabase");
 
-  const graph = await DB_UTILS.loadGraph(requester.profileUrl);
-  if (graph.err) {
+  let graph;
+  try {
+    graph = await loadGraphFromSupabase(requester.profileUrl);
+  } catch {
     return null;
   }
   return findConnection({
-    graph: graph.val,
+    graph,
     targetId: personIdFromUrl(target.profileUrl),
     query: topic,
   });
@@ -108,6 +110,7 @@ async function saveAndRank(
   const { findConnection, normalizeAutumnConnectorRows, personIdFromUrl } =
     await import("@/features/graph");
   const { DB_UTILS } = await import("@/features/research/db/dbUtils");
+  const { loadGraphFromSupabase } = await import("@/features/graph/load-supabase");
 
   const graph = normalizeAutumnConnectorRows(rawRows, {
     requester: toBriefPerson(requester),
@@ -129,9 +132,10 @@ async function saveAndRank(
   // or the read failed.
   let rankGraph = graph;
   if (saved.ok) {
-    const all = await DB_UTILS.loadGraph(requester.profileUrl);
-    if (all.ok) {
-      rankGraph = all.val;
+    try {
+      rankGraph = await loadGraphFromSupabase(requester.profileUrl);
+    } catch {
+      // Keep this run's graph.
     }
   }
 
