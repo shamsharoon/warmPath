@@ -17,6 +17,7 @@ import type {
 //   4. all rows have evidence IS NULL  ⇒  isLead = true, no strength.
 
 const SIGNAL_BASE: Record<string, { kind: RelationshipKind; level: EdgeStrength }> = {
+  // Core signals from the signals probe.
   project_collaboration: { kind: "documented_collaboration", level: 3 },
   work_overlap: { kind: "team_overlap", level: 2 },
   event_colocation: { kind: "team_overlap", level: 2 },
@@ -24,6 +25,13 @@ const SIGNAL_BASE: Record<string, { kind: RelationshipKind; level: EdgeStrength 
   social_signal: { kind: "shared_affiliation", level: 2 },
   public_discourse: { kind: "shared_affiliation", level: 2 },
   education_overlap: { kind: "shared_affiliation", level: 1 },
+  // Types the research_my_network tool writes. Aliases of the core signals.
+  hackathon_teammates: { kind: "documented_collaboration", level: 3 },
+  co_authors: { kind: "documented_collaboration", level: 3 },
+  coworkers: { kind: "team_overlap", level: 2 },
+  event_co_speakers: { kind: "team_overlap", level: 2 },
+  public_interaction: { kind: "shared_affiliation", level: 2 },
+  classmates: { kind: "shared_affiliation", level: 1 },
 };
 
 const COMPOUND_BONUS_THRESHOLD = 3;
