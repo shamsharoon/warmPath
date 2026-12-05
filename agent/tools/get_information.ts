@@ -2,7 +2,7 @@ import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
 import type { AutumnRow } from "@/features/autumn/types";
 import { runAutumnTask } from "../lib/autumn-run";
-import { cellText, resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
+import { cellText, findSavedByName, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 
 // Researches one person: role, employer, projects, links. Saved details
@@ -28,7 +28,7 @@ const COLUMN_NAMES = Object.keys(COLUMNS);
 
 export default defineWorkflowTool({
   description:
-    "Look up one person: current role, employer, recent projects, past roles, education, and links, each with a source. Uses saved details when we have them (free). Otherwise researches with Autumn (a minute or two, a few credits). People can be given by name only.",
+    "Look up one person: current role, employer, recent projects, past roles, education, and links, each with a source. Uses saved details when we have them (free). Otherwise researches with Autumn (under a minute, a few credits). People can be given by name only.",
   inputSchema: z.object({
     person: personInputSchema,
     refresh: z
@@ -38,17 +38,32 @@ export default defineWorkflowTool({
   }),
   async task({ person, refresh }, ctx) {
     "use workflow";
-    const resolved = await resolvePerson(person, ctx.abortSignal);
+    // Known profile, or a saved person with this name: both free.
+    let known: ResolvedPerson | null = null;
+    if (person.profileUrl) {
+      known = { name: person.name ?? null, profileUrl: person.profileUrl.trim().toLowerCase() };
+    } else if (person.name) {
+      known = await findSavedByName(person.name);
+    } else {
+      throw new Error("Give a name or a profile URL.");
+    }
 
-    if (!refresh) {
-      const saved = await readSaved(resolved.profileUrl);
+    if (known !== null && !refresh) {
+      const saved = await readSaved(known.profileUrl);
       if (saved !== null) {
         return { fromSaved: true, person: saved };
       }
     }
 
-    const lines = [`Research this person: ${resolved.name ?? resolved.profileUrl}.`];
-    lines.push(`Profile: ${resolved.profileUrl}`);
+    // One Autumn task: for a name-only person it finds the profile and
+    // researches it together, instead of a lookup and then research.
+    const label = known?.name ?? person.name ?? known?.profileUrl ?? "";
+    const lines = [`Research this person: ${label}.`];
+    if (known !== null) {
+      lines.push(`Profile: ${known.profileUrl}`);
+    } else {
+      lines.push("Find their main public profile (GitHub, then LinkedIn, then personal site) and put it in profile_url.");
+    }
     if (person.hint) {
       lines.push(`What we know about them: ${person.hint}.`);
     }
@@ -65,8 +80,13 @@ export default defineWorkflowTool({
 
     const row = run.rows[0];
     if (!row) {
-      throw new Error(`Autumn found nothing public about ${resolved.name ?? resolved.profileUrl}.`);
+      throw new Error(`Autumn found nothing public about ${label}.`);
     }
+    const profileUrl = known?.profileUrl ?? cellText(row, "profile_url")?.trim().toLowerCase() ?? null;
+    if (profileUrl === null) {
+      throw new Error(`Could not find a public profile for ${label}. Ask the user for a link.`);
+    }
+    const resolved = { name: known?.name ?? person.name ?? null, profileUrl };
     const saved = await saveDetails(resolved, row);
     return { fromSaved: false, creditsUsed: run.creditsUsed, person: saved };
   },

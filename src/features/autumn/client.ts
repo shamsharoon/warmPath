@@ -20,7 +20,8 @@ import type {
 
 // Autumn is a people-research API. A task takes a prompt and a column
 // schema, runs for minutes, and streams rows with a source URL per cell.
-// Flow: startTask -> poll getState until done -> getRows.
+// Flow: startTask -> getState until done -> getRows. getState can wait
+// (long-poll) for the next change instead of answering at once.
 // continueTask adds columns to a finished task cheaply.
 
 const BASE_URL = "https://api.autumn.ai";
@@ -38,7 +39,12 @@ export type AutumnClient = {
     taskId: string,
     message: string,
   ): Promise<Result<{ taskId: string }, AutumnFailure>>;
-  getState(taskId: string): Promise<Result<AutumnTaskStatus, AutumnFailure>>;
+  // waitSeconds > 0: Autumn holds the request until the task changes or
+  // the time runs out (max 50; keep it under REQUEST_TIMEOUT_MS).
+  getState(
+    taskId: string,
+    waitSeconds?: number,
+  ): Promise<Result<AutumnTaskStatus, AutumnFailure>>;
   getRows(
     taskId: string,
     cursor: string | null,
@@ -253,10 +259,14 @@ function createAutumnClient(apiKey: string): AutumnClient {
       return Ok({ taskId: continued.val.task_id });
     },
 
-    async getState(taskId) {
+    async getState(taskId, waitSeconds = 0) {
+      let path = taskPath(taskId, "state");
+      if (waitSeconds > 0) {
+        path = `${path}?wait=${waitSeconds}`;
+      }
       const result = await request(
         "GET",
-        taskPath(taskId, "state"),
+        path,
         undefined,
         taskStateSchema,
       );

@@ -67,7 +67,7 @@ export async function resolvePerson(
 // A saved person whose name has every word the user said, as whole words:
 // "Vincent" finds "Vincent Wong", "Shams" doesn't find "Ali Shamsi".
 // Several matches throw so the agent asks which one the user means.
-async function findSavedByName(name: string) {
+export async function findSavedByName(name: string) {
   "use step";
   const { DB_UTILS } = await import("@/features/research/db/dbUtils");
   const found = await DB_UTILS.findPeopleByName(name);

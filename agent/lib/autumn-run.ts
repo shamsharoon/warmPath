@@ -1,4 +1,4 @@
-import { FatalError, RetryableError, sleep } from "eve/workflow";
+import { FatalError, RetryableError } from "eve/workflow";
 import {
   AutumnError,
   AutumnRateLimitedError,
@@ -8,11 +8,13 @@ import type { AutumnRow, AutumnStartInput } from "@/features/autumn/types";
 import { autumn } from "./autumn";
 
 // Runs one Autumn task from start to rows, inside a workflow tool body.
-// Autumn takes minutes, so the body sleeps between checks. A sleep holds
-// no compute, and each check is a step so replays reuse its result.
+// Autumn has no webhooks, so each check long-polls: Autumn holds the request
+// until the task changes (up to WAIT_SECONDS), so "done" is seen the moment
+// it happens with no sleep between checks. Each check is a step, so replays
+// reuse its result.
 
-const POLL_EVERY = "10s";
-const MAX_CHECKS = 180; // 180 checks x 10s = 30 minutes
+const WAIT_SECONDS = 25; // the client times out at 30s
+const MAX_RUN_MS = 30 * 60 * 1000;
 
 export type AutumnRunResult = {
   taskId: string;
@@ -24,9 +26,9 @@ export async function runAutumnTask(
   input: AutumnStartInput,
   signal: AbortSignal,
 ): Promise<AutumnRunResult> {
-  const taskId = await startStep(input);
+  const { taskId, startedAt } = await startStep(input);
 
-  for (let check = 0; check < MAX_CHECKS; check += 1) {
+  for (;;) {
     if (signal.aborted) {
       await stopStep(taskId);
       throw new Error("Autumn research was cancelled.");
@@ -43,11 +45,11 @@ export async function runAutumnTask(
       return { taskId, rows, creditsUsed: status.creditsUsed };
     }
 
-    await sleep(POLL_EVERY);
+    if (status.checkedAt - startedAt > MAX_RUN_MS) {
+      await stopStep(taskId);
+      throw new Error("Autumn research took longer than 30 minutes and was stopped.");
+    }
   }
-
-  await stopStep(taskId);
-  throw new Error("Autumn research took longer than 30 minutes and was stopped.");
 }
 
 // Rate limits and network blips retry the step. Anything else fails the run.
@@ -70,17 +72,18 @@ async function startStep(input: AutumnStartInput) {
   if (started.err) {
     throw toStepError(started.val);
   }
-  return started.val.taskId;
+  // Clocks belong in steps: the workflow body must replay the same way.
+  return { taskId: started.val.taskId, startedAt: Date.now() };
 }
 
 async function stateStep(taskId: string) {
   "use step";
   const client = await autumn();
-  const state = await client.getState(taskId);
+  const state = await client.getState(taskId, WAIT_SECONDS);
   if (state.err) {
     throw toStepError(state.val);
   }
-  return state.val;
+  return { ...state.val, checkedAt: Date.now() };
 }
 
 async function rowsStep(taskId: string) {
