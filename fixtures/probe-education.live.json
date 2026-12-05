@@ -1,0 +1,563 @@
+{
+  "task_id": "3a5ac88633504328",
+  "requester": {
+    "profileUrl": "https://github.com/vinceklw",
+    "name": "Vincent Wong"
+  },
+  "target": {
+    "profileUrl": "https://github.com/juliancruzet",
+    "name": "Julian Cruzet"
+  },
+  "candidates": [
+    "https://github.com/shamsharoon",
+    "https://github.com/jmckesey",
+    "https://github.com/shambo2",
+    "https://github.com/mohsin123-04",
+    "https://github.com/kirstensotelo",
+    "https://ca.linkedin.com/in/wasayaamir",
+    "https://ca.linkedin.com/in/jb-cheng",
+    "https://ca.linkedin.com/in/taha-rana-haha"
+  ],
+  "output": {
+    "total": 8,
+    "rows": [
+      {
+        "person_profile_url": {
+          "value": "https://ca.linkedin.com/in/wasayaamir"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "reasoning": "The page heading gives the person's full name as Wasay Aamir.",
+          "source_id": "fdd90",
+          "evidence": [
+            [
+              "fdd90",
+              "# Wasay Aamir"
+            ]
+          ]
+        },
+        "school": {
+          "value": "Ontario Tech University",
+          "reasoning": "The About section states he is a Computer Science student at Ontario Tech University, identifying it as his school.",
+          "source_id": "fdd90",
+          "evidence": [
+            [
+              "fdd90",
+              "I am a 3rd-year Computer Science student at Ontario Tech University with a passion for artificial intelligence and machine learning."
+            ]
+          ]
+        },
+        "program": {
+          "value": "Computer Science",
+          "reasoning": "The page states he is a Computer Science student at Ontario Tech University, giving the program name.",
+          "source_id": "fdd90",
+          "evidence": [
+            [
+              "fdd90",
+              "I am a 3rd-year Computer Science student at Ontario Tech University with a passion for artificial intelligence and machine learning."
+            ]
+          ]
+        },
+        "years": {
+          "value": "3rd year",
+          "source_id": "fdd90"
+        },
+        "shared_with_vincent": {
+          "value": "yes",
+          "source_id": "fdd90",
+          "source_ids": [
+            "c3a2d"
+          ]
+        },
+        "shared_with_julian": {
+          "value": "yes",
+          "source_id": "fdd90",
+          "source_ids": [
+            "51a18"
+          ]
+        },
+        "school_source_url": {
+          "value": "https://ca.linkedin.com/in/wasayaamir"
+        }
+      },
+      {
+        "person_profile_url": {
+          "value": "https://github.com/mohsin123-04"
+        },
+        "name": {
+          "value": "Mohsin Qureshi",
+          "reasoning": "The page heading states the person's full name as Mohsin Qureshi.",
+          "source_id": "1c964",
+          "evidence": [
+            [
+              "1c964",
+              "# Mohsin Qureshi"
+            ]
+          ]
+        },
+        "school": {
+          "value": "Ontario Tech University",
+          "reasoning": "The page states Mohsin Qureshi is a Computer Science student at Ontario Tech University.",
+          "source_id": "1c964",
+          "evidence": [
+            [
+              "1c964",
+              "Currently a 4th year Computer Science Student @ Ontario Tech University."
+            ]
+          ]
+        },
+        "program": {
+          "value": "Computer Science",
+          "reasoning": "The page states Mohsin Qureshi is a 4th year Computer Science student at Ontario Tech University, identifying the program as Computer Science.",
+          "source_id": "1c964",
+          "evidence": [
+            [
+              "1c964",
+              "Currently a 4th year Computer Science Student @ Ontario Tech University."
+            ]
+          ]
+        },
+        "years": {
+          "value": "4th year",
+          "source_id": "1c964"
+        },
+        "shared_with_vincent": {
+          "value": "yes",
+          "source_id": "1c964",
+          "source_ids": [
+            "c3a2d"
+          ]
+        },
+        "shared_with_julian": {
+          "value": "yes",
+          "source_id": "1c964",
+          "source_ids": [
+            "51a18"
+          ]
+        },
+        "school_source_url": {
+          "value": "https://github.com/mohsin123-04"
+        }
+      },
+      {
+        "person_profile_url": {
+          "value": "https://ca.linkedin.com/in/taha-rana-haha"
+        },
+        "name": {
+          "value": "Taha Rana",
+          "reasoning": "The page heading states the person's full name as Taha Rana.",
+          "source_id": "ad836",
+          "evidence": [
+            [
+              "ad836",
+              "# Taha Rana"
+            ]
+          ]
+        },
+        "school": {
+          "value": "Ontario Tech University",
+          "reasoning": "The About section states he is a Computer Science student at Ontario Tech University, and the Education section lists a Bachelor's degree in Computer Science at Ontario Tech University.",
+          "source_id": "ad836",
+          "evidence": [
+            [
+              "ad836",
+              "Computer Science student with a specialization in Data Science from Ontario Tech University."
+            ]
+          ]
+        },
+        "program": {
+          "value": "Computer Science with a specialization in Data Science",
+          "reasoning": "The About section states the program as Computer Science with a specialization in Data Science; the Education section lists the degree as Bachelor's degree, Computer Science.",
+          "source_id": "ad836",
+          "evidence": [
+            [
+              "ad836",
+              "Computer Science student with a specialization in Data Science from Ontario Tech University."
+            ]
+          ]
+        },
+        "years": {
+          "value": "student",
+          "source_id": "ad836"
+        },
+        "shared_with_vincent": {
+          "value": "yes",
+          "source_id": "ad836",
+          "source_ids": [
+            "c3a2d"
+          ]
+        },
+        "shared_with_julian": {
+          "value": "yes",
+          "source_id": "ad836",
+          "source_ids": [
+            "51a18"
+          ]
+        },
+        "school_source_url": {
+          "value": "https://ca.linkedin.com/in/taha-rana-haha"
+        }
+      },
+      {
+        "person_profile_url": {
+          "value": "https://ca.linkedin.com/in/jb-cheng"
+        },
+        "name": {
+          "value": "Jun Bin Cheng",
+          "reasoning": "The page heading states the person's full name as Jun Bin Cheng.",
+          "source_id": "cff0d",
+          "evidence": [
+            [
+              "cff0d",
+              "# Jun Bin Cheng"
+            ]
+          ]
+        },
+        "school": {
+          "value": "Ontario Tech University",
+          "reasoning": "The education section lists his most recent degree at Ontario Tech University (2022-2026).",
+          "source_id": "cff0d",
+          "evidence": [
+            [
+              "cff0d",
+              "Bachelor of Engineering, Software Engineering at [Ontario Tech University](https://www.linkedin.com/school/ontariotech)"
+            ]
+          ]
+        },
+        "years": {
+          "value": "2022 - 2026",
+          "reasoning": "The education entry for the Bachelor of Engineering at Ontario Tech University lists the years as 2022 - 2026.",
+          "source_id": "cff0d",
+          "evidence": [
+            [
+              "cff0d",
+              "2022 - 2026 (4 years) in Oshawa, Ontario, Canada"
+            ]
+          ]
+        },
+        "shared_with_vincent": {
+          "value": "yes",
+          "source_id": "cff0d",
+          "source_ids": [
+            "c3a2d"
+          ]
+        },
+        "shared_with_julian": {
+          "value": "yes",
+          "source_id": "cff0d",
+          "source_ids": [
+            "51a18"
+          ]
+        },
+        "school_source_url": {
+          "value": "https://ca.linkedin.com/in/jb-cheng"
+        },
+        "program": {
+          "value": "Bachelor of Engineering, Software Engineering",
+          "reasoning": "The education section lists his degree and program at Ontario Tech University.",
+          "source_id": "cff0d",
+          "evidence": [
+            [
+              "cff0d",
+              "Bachelor of Engineering, Software Engineering at Ontario Tech University"
+            ]
+          ]
+        }
+      },
+      {
+        "person_profile_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "name": {
+          "value": "Jonathan David McKesey",
+          "reasoning": "The page heading states the full name as Jonathan David McKesey.",
+          "source_id": "de44d",
+          "evidence": [
+            [
+              "de44d",
+              "# Jonathan David McKesey"
+            ]
+          ]
+        },
+        "school": {
+          "value": "Ontario Tech University",
+          "reasoning": "The page lists Ontario Tech University as the company, not explicitly as a school, so this is the closest available value.",
+          "source_id": "de44d",
+          "evidence": [
+            [
+              "de44d",
+              "- Company: Ontario Tech University"
+            ]
+          ]
+        },
+        "shared_with_vincent": {
+          "value": "yes",
+          "source_id": "de44d",
+          "source_ids": [
+            "c3a2d"
+          ]
+        },
+        "shared_with_julian": {
+          "value": "yes",
+          "source_id": "de44d",
+          "source_ids": [
+            "51a18"
+          ]
+        },
+        "school_source_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "program": {
+          "value": "Computer Science",
+          "source_id": "de44d",
+          "source_ids": [
+            "1314f"
+          ]
+        },
+        "years": {
+          "value": "student",
+          "source_id": "de44d"
+        }
+      },
+      {
+        "person_profile_url": {
+          "value": "https://github.com/kirstensotelo"
+        },
+        "name": {
+          "value": "KirstenSotelo",
+          "reasoning": "The page heading gives the name as the concatenated handle KirstenSotelo; no spaced full name is stated.",
+          "source_id": "25307",
+          "evidence": [
+            [
+              "25307",
+              "# KirstenSotelo"
+            ]
+          ]
+        },
+        "school": {
+          "value": "Toronto Metropolitan University",
+          "reasoning": "The page's blog URL uses the torontomu.ca domain, indicating Toronto Metropolitan University, though the school name is not stated explicitly.",
+          "source_id": "25307",
+          "evidence": [
+            [
+              "25307",
+              "Blog: https://cs.torontomu.ca/~ksotelo/"
+            ]
+          ]
+        },
+        "shared_with_vincent": {
+          "value": "no",
+          "source_id": "af376",
+          "source_ids": [
+            "c3a2d"
+          ]
+        },
+        "shared_with_julian": {
+          "value": "no",
+          "source_id": "25307",
+          "source_ids": [
+            "51a18"
+          ]
+        },
+        "school_source_url": {
+          "value": "https://github.com/kirstensotelo"
+        },
+        "program": {
+          "value": "Bachelor of Science: Computer Science Co-op",
+          "reasoning": "The page lists her degree program at Toronto Metropolitan University as Bachelor of Science: Computer Science Co-op.",
+          "source_id": "af376",
+          "evidence": [
+            [
+              "af376",
+              "### Bachelor of Science: Computer Science Co-op"
+            ]
+          ]
+        },
+        "years": {
+          "value": "September 2022 - Present",
+          "reasoning": "The page lists her Toronto Metropolitan University degree with the date range September 2022 - Present.",
+          "source_id": "af376",
+          "evidence": [
+            [
+              "af376",
+              "September 2022 - Present"
+            ]
+          ]
+        }
+      },
+      {
+        "person_profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "name": {
+          "value": "shams haroon",
+          "reasoning": "The page heading gives the person's name as 'shams haroon'.",
+          "source_id": "50627",
+          "evidence": [
+            [
+              "50627",
+              "# shams haroon"
+            ]
+          ]
+        },
+        "shared_with_vincent": {
+          "value": "no",
+          "source_id": "bffb5",
+          "source_ids": [
+            "c3a2d"
+          ]
+        },
+        "shared_with_julian": {
+          "value": "no",
+          "source_id": "bffb5",
+          "source_ids": [
+            "51a18",
+            "50627"
+          ]
+        },
+        "school_source_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "school": {
+          "value": "University of Toronto",
+          "reasoning": "The page lists University of Toronto as the only school/university affiliation for shams haroon.",
+          "source_id": "bffb5",
+          "evidence": [
+            [
+              "bffb5",
+              "University of Toronto AI/ML Research"
+            ]
+          ]
+        },
+        "program": {
+          "value": "AI/ML research (University of Toronto)",
+          "source_id": "bffb5"
+        },
+        "years": {
+          "value": "research stint (2026)",
+          "source_id": "bffb5"
+        }
+      },
+      {
+        "person_profile_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "name": {
+          "value": "Ali Shamsi",
+          "reasoning": "The page heading states the person's full name as Ali Shamsi.",
+          "source_id": "6b984",
+          "evidence": [
+            [
+              "6b984",
+              "# Ali Shamsi"
+            ]
+          ]
+        },
+        "shared_with_vincent": {
+          "value": "yes",
+          "source_id": "025ea",
+          "source_ids": [
+            "c3a2d"
+          ]
+        },
+        "shared_with_julian": {
+          "value": "yes",
+          "source_id": "025ea",
+          "source_ids": [
+            "51a18"
+          ]
+        },
+        "school_source_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "school": {
+          "value": "Ontario Tech University",
+          "reasoning": "The Education section lists his degree at Ontario Tech University, the only school named.",
+          "source_id": "025ea",
+          "evidence": [
+            [
+              "025ea",
+              "Bachelor of Science - BS Computer Science at [Ontario Tech University](https://www.linkedin.com/school/ontariotech)"
+            ]
+          ]
+        },
+        "program": {
+          "value": "Bachelor of Science - BS Computer Science",
+          "reasoning": "The education section lists his degree program as Bachelor of Science - BS Computer Science at Ontario Tech University.",
+          "source_id": "025ea",
+          "evidence": [
+            [
+              "025ea",
+              "### Bachelor of Science - BS Computer Science at [Ontario Tech University](https://www.linkedin.com/school/ontariotech)"
+            ]
+          ]
+        },
+        "years": {
+          "value": "2022 - 2027",
+          "reasoning": "The education entry for the BS Computer Science at Ontario Tech University lists the years 2022 - 2027.",
+          "source_id": "025ea",
+          "evidence": [
+            [
+              "025ea",
+              "2022 - 2027 (5 years) in Oshawa, Ontario, Canada"
+            ]
+          ]
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "person_profile_url": {
+          "type": "url",
+          "description": "Profile URL for the person this row is about."
+        },
+        "name": {
+          "type": "name",
+          "description": "Full name of the person."
+        },
+        "school": {
+          "type": "str",
+          "description": "Name of the school, university, college, bootcamp, or program. If multiple, pick the most recent/primary one."
+        },
+        "program": {
+          "type": "str",
+          "description": "Specific program, major, degree, or cohort name."
+        },
+        "years": {
+          "type": "str",
+          "description": "Years attended or cohort year (e.g. '2022-2026', '2026', 'Class of 2026')."
+        },
+        "shared_with_vincent": {
+          "type": "str",
+          "description": "'yes' if this person attended the same school/program as Vincent Wong, 'no' if different, 'unknown' if not determinable."
+        },
+        "shared_with_julian": {
+          "type": "str",
+          "description": "'yes' if this person attended the same school/program as Julian Cruzet, 'no' if different, 'unknown' if not determinable."
+        },
+        "school_source_url": {
+          "type": "url",
+          "description": "Direct public URL that evidences the school claim. Use the specific LinkedIn /in/ profile, GitHub bio, personal site, or alumni page where the school is stated."
+        }
+      },
+      "schema_order": [
+        "person_profile_url",
+        "name",
+        "school",
+        "program",
+        "years",
+        "shared_with_vincent",
+        "shared_with_julian",
+        "school_source_url"
+      ],
+      "target_count": 8,
+      "created_at": "2026-12-05T21:26:38.779455+00:00",
+      "updated_at": "2026-12-05T21:26:45.834941+00:00"
+    },
+    "offset": 0
+  }
+}

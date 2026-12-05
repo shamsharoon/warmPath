@@ -1,0 +1,624 @@
+{
+  "task_id": "81e12b3e1a7641ce",
+  "people": [
+    {
+      "profileUrl": "https://github.com/juliancruzet",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/shamsharoon",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/jmckesey",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/shambo2",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/mohsin123-04",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/kirstensotelo",
+      "name": null
+    },
+    {
+      "profileUrl": "https://ca.linkedin.com/in/wasayaamir",
+      "name": null
+    },
+    {
+      "profileUrl": "https://ca.linkedin.com/in/jb-cheng",
+      "name": null
+    },
+    {
+      "profileUrl": "https://ca.linkedin.com/in/taha-rana-haha",
+      "name": null
+    }
+  ],
+  "output": {
+    "total": 23,
+    "rows": [
+      {
+        "profile_url": {
+          "value": "https://github.com/juliancruzet"
+        },
+        "topic": {
+          "value": "client benefits escrow"
+        },
+        "summary": {
+          "value": "Built Recoup, a TypeScript app that helps clients recover the benefits they are owed through escrow."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JulianCruzet/recoup"
+        },
+        "date": {
+          "value": "2026-10"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/juliancruzet"
+        },
+        "topic": {
+          "value": "AI e-commerce tooling"
+        },
+        "summary": {
+          "value": "Built Orpheus, described as 'Cursor for E-Commerce,' an AI coding tool aimed at e-commerce work."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JulianCruzet/Orpheus"
+        },
+        "date": {
+          "value": "2026-07"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/juliancruzet"
+        },
+        "topic": {
+          "value": "Swift iOS development"
+        },
+        "summary": {
+          "value": "Built Whispr in Swift, indicating hands-on work on native iOS apps."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JulianCruzet/whispr"
+        },
+        "date": {
+          "value": "2026-11"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/juliancruzet"
+        },
+        "topic": {
+          "value": "sports analytics with ML"
+        },
+        "summary": {
+          "value": "Built a Scikit-Learn model analyzing how individual NBA players impact their team's success."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JulianCruzet/NBA-Player-Contribution-Model"
+        },
+        "date": {
+          "value": "2024-09"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/juliancruzet"
+        },
+        "topic": {
+          "value": "music recommendation"
+        },
+        "summary": {
+          "value": "Built a Spotify song recommender using the Spotify API to surface music listening patterns."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JulianCruzet/Spotify-Song-Recommender"
+        },
+        "date": {
+          "value": "2026-02"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "topic": {
+          "value": "AI video editing"
+        },
+        "summary": {
+          "value": "Built CutOS, a video editor with semantic search and AI transitions."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shamsharoon/CutOS"
+        },
+        "date": {
+          "value": "2026-01"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "topic": {
+          "value": "digital signal processing"
+        },
+        "summary": {
+          "value": "Built a C program that adjusts the volume of a WAV audio file by rewriting its samples."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shamsharoon/WAVFileVolumeAdjustment"
+        },
+        "date": {
+          "value": "2024-05"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "topic": {
+          "value": "image processing"
+        },
+        "summary": {
+          "value": "Built a C bitmap image filter project working directly on pixel data."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shamsharoon/BitMapFilter"
+        },
+        "date": {
+          "value": "2024-05"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "topic": {
+          "value": "e-waste recycling"
+        },
+        "summary": {
+          "value": "Built TrashTech, a project around e-waste recycling with a Python backend and Figma design."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shamsharoon/TrashTech"
+        },
+        "date": {
+          "value": "2024-06"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "topic": {
+          "value": "options pricing and Black-Scholes"
+        },
+        "summary": {
+          "value": "Built a Python visualizer to understand the relationships between the variables in the Black-Scholes options model."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JMcKesey/black-scholes-visualizer"
+        },
+        "date": {
+          "value": "2025-03"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "topic": {
+          "value": "C++ multithreading"
+        },
+        "summary": {
+          "value": "Built a high-performance multithreaded C++ file encryptor and decryptor."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JMcKesey/multithreaded-encryptor"
+        },
+        "date": {
+          "value": "2025-05"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "topic": {
+          "value": "parallel algorithms"
+        },
+        "summary": {
+          "value": "Built a C project exploring sorting algorithms and the speedup from parallelization."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JMcKesey/parallel-sorting"
+        },
+        "date": {
+          "value": "2025-04"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "topic": {
+          "value": "C++ and MLE learning path"
+        },
+        "summary": {
+          "value": "Maintains a C++ repo tracking everything he is studying to become a C++ developer or MLE."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JMcKesey/road-to-swe"
+        },
+        "date": {
+          "value": "2025-03"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "topic": {
+          "value": "hackathon AI builds"
+        },
+        "summary": {
+          "value": "Built Witness, a HackAI 3.0 Toronto AI project."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shambo2/hackai-3"
+        },
+        "date": {
+          "value": "2026-12"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "topic": {
+          "value": "stock sentiment analysis"
+        },
+        "summary": {
+          "value": "Built a Jupyter notebook analyzing stock sentiment with technical indicators."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shambo2/stock_sentiment_analysis_VANDAR_SMA"
+        },
+        "date": {
+          "value": "2024-10"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "topic": {
+          "value": "political bias AI"
+        },
+        "summary": {
+          "value": "Built Poli-Bias-AI, a project analyzing political bias with AI."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shambo2/Poli-Bias-AI"
+        },
+        "date": {
+          "value": "2025-02"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/mohsin123-04"
+        },
+        "topic": {
+          "value": "game development"
+        },
+        "summary": {
+          "value": "Built a semester game project in Python with raylib for his CSCI 4160U Game Development course."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/mohsin123-04/gamedev-final-assignment"
+        },
+        "date": {
+          "value": "2026-12"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/mohsin123-04"
+        },
+        "topic": {
+          "value": "AI wildlife rescue triage"
+        },
+        "summary": {
+          "value": "Built WildAssist, an AI-powered wildlife rescue assistant for Ontario that triages and routes reports of injured animals."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/mohsin123-04/wildassist"
+        },
+        "date": {
+          "value": "2026-10"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/mohsin123-04"
+        },
+        "topic": {
+          "value": "team memory platform"
+        },
+        "summary": {
+          "value": "Built Meridian, a team memory and meeting health platform with automated capture and decision tracking."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/mohsin123-04/meridian"
+        },
+        "date": {
+          "value": "2026-11"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/mohsin123-04"
+        },
+        "topic": {
+          "value": "AI music generation"
+        },
+        "summary": {
+          "value": "Built MuseAI, an AI music project in Python."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/mohsin123-04/MuseAI"
+        },
+        "date": {
+          "value": "2025-12"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo"
+        },
+        "topic": {
+          "value": "Spotify listening analysis"
+        },
+        "summary": {
+          "value": "Built Spotistics, which uses Spotify's Developer API to analyze personalized music listening habits."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/KirstenSotelo/Spotistics"
+        },
+        "date": {
+          "value": "2025-01"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo"
+        },
+        "topic": {
+          "value": "personal budgeting apps"
+        },
+        "summary": {
+          "value": "Built Budget Buddy, a personal budgeting app."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/KirstenSotelo/budget-buddy"
+        },
+        "date": {
+          "value": "2026-07"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo"
+        },
+        "topic": {
+          "value": "chatbot and GPT apps"
+        },
+        "summary": {
+          "value": "Built QuickGPT, a GPT-based quick-chat application."
+        },
+        "evidence_type": {
+          "value": "repository"
+        },
+        "surface": {
+          "value": "github"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/KirstenSotelo/QuickGPT"
+        },
+        "date": {
+          "value": "2025-04"
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "profile_url": {
+          "type": "url",
+          "description": "Profile URL of the person this topic row belongs to. Must match one of the people listed in the prompt."
+        },
+        "topic": {
+          "type": "str",
+          "description": "Short label for the interest or topic (3-6 words). Examples: 'vector databases', 'running training plans', 'swift ios development'."
+        },
+        "summary": {
+          "type": "str",
+          "description": "One-sentence summary of what the person says or has engaged with on this topic."
+        },
+        "evidence_type": {
+          "type": "str",
+          "description": "Shape of the evidence: 'post', 'comment', 'like', 'repost', 'repository', 'blog_article', 'talk', 'profile_bio', 'project_page'."
+        },
+        "surface": {
+          "type": "str",
+          "description": "Where the evidence lives: 'linkedin', 'x_twitter', 'bluesky', 'threads', 'github', 'personal_site', 'devpost', 'hackernews', 'reddit', 'medium', 'youtube', 'podcast'."
+        },
+        "topic_source_url": {
+          "type": "url",
+          "description": "Direct public URL of the specific post, comment, repo, article, or page that evidences this topic."
+        },
+        "date": {
+          "type": "date",
+          "description": "Date of the evidence item (YYYY-MM or YYYY-MM-DD) when visible."
+        }
+      },
+      "schema_order": [
+        "profile_url",
+        "topic",
+        "summary",
+        "evidence_type",
+        "surface",
+        "topic_source_url",
+        "date"
+      ],
+      "target_count": 45,
+      "created_at": "2026-12-05T21:47:20.525753+00:00",
+      "updated_at": "2026-12-05T21:47:37.662726+00:00"
+    },
+    "offset": 0
+  }
+}

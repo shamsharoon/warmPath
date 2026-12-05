@@ -2,9 +2,11 @@
 
 import { useEveAgent } from "eve/react";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchPathResult } from "./actions";
 import { ChatPanel } from "./chat-panel";
-import { findPaths, GOALS, NETWORKS, type Search } from "./graph";
+import { findPaths, GOALS, NETWORKS, type PathResult, type Search } from "./graph";
+import { Landing } from "./landing";
 import { PathColumns } from "./path-columns";
 import { PathMark } from "./path-mark";
 import { PersonPanel } from "./person-panel";
@@ -16,12 +18,33 @@ import type { PracticeContext } from "@/features/practice/types";
 
 const EXAMPLES: Record<string, string[]> = {
   personal: [
-    "Who can introduce me to Sam Rivera about an accessible search project?",
-    "Who can introduce me to Avery Lin?",
-    "Find a hackathon teammate with vector database experience",
+    "Who can introduce me to Julian Cruzet?",
+    "Who else works on pricing at Shopify?",
+    "Tell me about Jonathan McKesey",
+    "Find a teammate who's shipped something with vector databases",
   ],
   brand: ["Find a running creator for our campaign"],
 };
+
+function emptyResultFor(search: Search): PathResult {
+  const owner: PathResult["owner"] = {
+    id: "vinceklw",
+    name: "Vincent Wong",
+    profileUrl: "https://github.com/vinceklw",
+  };
+  return {
+    search,
+    owner,
+    contacts: [],
+    target: null,
+    candidates: [],
+    routes: [],
+    leads: [],
+    picks: { best: null, closest: null, context: null },
+    notes: [],
+    people: { [owner.id]: owner },
+  };
+}
 
 export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   const agent = useEveAgent();
@@ -57,7 +80,31 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   const search: Search = fromAgent
     ? latest!.search
     : (local?.search ?? { networkId, excluded: [] });
-  const result = findPaths(search);
+
+  // "personal" reads Supabase via a server action. "brand" stays on the
+  // fixture (no brand data in Supabase yet).
+  const useLive = search.networkId === "personal";
+  const [liveResult, setLiveResult] = useState<PathResult | null>(null);
+  const searchKey = JSON.stringify(search);
+  useEffect(() => {
+    if (!useLive) {
+      setLiveResult(null);
+      return;
+    }
+    let cancelled = false;
+    fetchPathResult(search).then((r) => {
+      if (!cancelled) setLiveResult(r);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchKey, useLive]);
+  // Keep the last live result visible while a new fetch is in flight so we
+  // never fall back to the fixture under the personal network.
+  const result = useLive
+    ? (liveResult ?? emptyResultFor(search))
+    : findPaths(search);
 
   const everyRoute = [...result.routes, ...result.leads];
   const route =
@@ -91,12 +138,17 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
     setTrail([]);
   }
 
+  // Pre-interaction state: nothing has entered the stage yet. Flips on the
+  // first chat message, the first agent tool result, or any local edit.
+  const hasInteracted = fromAgent || local !== null || agent.messages.length > 0;
+  const landingPeople = result.contacts.map((entry) => entry.person);
+
   return (
     <div className="grid h-dvh grid-rows-[auto_1fr]">
       <header className="flex items-center gap-4 px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <PathMark className="size-6" />
-          <span className="text-[16px] font-semibold tracking-tight">Warm Path</span>
+          <span className="text-[16px] font-semibold tracking-tight">Kwok&apos;s Path</span>
         </div>
 
         <div className="flex rounded-full bg-foreground/[0.06] p-0.5 text-[13px] font-medium">
@@ -138,6 +190,18 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
         {signOut}
       </header>
 
+      {!hasInteracted && !(PLAZA && view === "plaza") ? (
+        <Landing
+          owner={result.owner}
+          people={landingPeople}
+          busy={agent.status !== "idle"}
+          onSend={(text) => void agent.send(text)}
+          onPickPerson={(id) => {
+            update({ ...search, targetId: id });
+            setInspected(id);
+          }}
+        />
+      ) : (
       <div
         className="flex min-h-0 flex-col gap-2 px-2 pb-2 lg:flex-row lg:gap-0"
       >
@@ -293,6 +357,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
         />
         </div>
       </div>
+      )}
     </div>
   );
 }

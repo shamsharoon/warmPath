@@ -1,0 +1,240 @@
+{
+  "task_id": "f1f0437780194578",
+  "people": [
+    {
+      "profileUrl": "https://github.com/vinceklw",
+      "name": "Vincent Wong"
+    }
+  ],
+  "output": {
+    "total": 5,
+    "rows": [
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw",
+          "source_id": "3e3bd"
+        },
+        "name": {
+          "value": "Vincent Wong",
+          "source_id": "3e3bd"
+        },
+        "company": {
+          "value": "Shopify",
+          "source_id": "3e3bd"
+        },
+        "team": {
+          "value": "Engineering and Technical",
+          "source_id": "3e3bd"
+        },
+        "role": {
+          "value": "Software Engineer",
+          "source_id": "3e3bd"
+        },
+        "start_date": {
+          "value": "2026-02",
+          "source_id": "3e3bd"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/vincentklw",
+          "source_id": "3e3bd"
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw",
+          "source_id": "3e3bd"
+        },
+        "name": {
+          "value": "Vincent Wong",
+          "source_id": "3e3bd"
+        },
+        "company": {
+          "value": "Fidelity Investments",
+          "source_id": "3e3bd"
+        },
+        "role": {
+          "value": "IT Architect Intern",
+          "source_id": "3e3bd"
+        },
+        "start_date": {
+          "value": "2025-07",
+          "source_id": "3e3bd"
+        },
+        "end_date": {
+          "value": "2025-12",
+          "source_id": "3e3bd"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/vincentklw",
+          "source_id": "3e3bd"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw",
+          "source_id": "3e3bd"
+        },
+        "name": {
+          "value": "Vincent Wong",
+          "source_id": "3e3bd"
+        },
+        "company": {
+          "value": "Fidelity Investments",
+          "source_id": "3e3bd"
+        },
+        "role": {
+          "value": "Campus Ambassador",
+          "source_id": "3e3bd"
+        },
+        "start_date": {
+          "value": "2026-01",
+          "source_id": "3e3bd"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/vincentklw",
+          "source_id": "3e3bd"
+        },
+        "team": {
+          "value": null
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw",
+          "source_id": "cda0c"
+        },
+        "name": {
+          "value": "Vincent Wong",
+          "source_id": "cda0c"
+        },
+        "company": {
+          "value": "Fidelity Investments",
+          "source_id": "cda0c"
+        },
+        "role": {
+          "value": "Data Engineer Intern",
+          "source_id": "cda0c"
+        },
+        "start_date": {
+          "value": "2025-01",
+          "source_id": "cda0c"
+        },
+        "end_date": {
+          "value": "2025-07",
+          "source_id": "cda0c"
+        },
+        "role_source_url": {
+          "value": "https://www.vinceklwong.com/Vincent_Wong_Resume.pdf",
+          "source_id": "cda0c"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw",
+          "source_id": "3e3bd"
+        },
+        "name": {
+          "value": "Vincent Wong",
+          "source_id": "3e3bd"
+        },
+        "company": {
+          "value": "Ontario Tech Racing",
+          "source_id": "3e3bd"
+        },
+        "role": {
+          "value": "Software Engineer",
+          "source_id": "3e3bd"
+        },
+        "start_date": {
+          "value": "2025-09",
+          "source_id": "3e3bd"
+        },
+        "end_date": {
+          "value": "2026-02",
+          "source_id": "3e3bd"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/vincentklw",
+          "source_id": "3e3bd"
+        },
+        "team": {
+          "value": "Engineering and Technical",
+          "reasoning": "The page lists the Ontario Tech Racing role with Department: Engineering and Technical, which is the internal team/division shown.",
+          "source_id": "3e3bd",
+          "evidence": [
+            [
+              "3e3bd",
+              "Department: Engineering and Technical • Level: Mid"
+            ]
+          ]
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "profile_url": {
+          "type": "url",
+          "description": "Profile URL of the person this row is about. Must match one of the people listed in the prompt."
+        },
+        "name": {
+          "type": "name",
+          "description": "Full name of the person."
+        },
+        "company": {
+          "type": "name",
+          "description": "Employer name (e.g. 'Shopify', 'Scotiabank', 'Google')."
+        },
+        "team": {
+          "type": "str",
+          "description": "Team, org, division, or product area inside the company when visible (e.g. 'Pricing & Agentic Payments', 'Shipping & Taxes', 'Ads Infra')."
+        },
+        "role": {
+          "type": "str",
+          "description": "Job title (e.g. 'Software Engineer', 'SWE Intern', 'Product Manager')."
+        },
+        "start_date": {
+          "type": "date",
+          "description": "Start date (YYYY, YYYY-MM, or YYYY-MM-DD) when visible."
+        },
+        "end_date": {
+          "type": "date",
+          "description": "End date in the same format, or leave blank for currently held roles."
+        },
+        "role_source_url": {
+          "type": "url",
+          "description": "Direct public URL that evidences this role (LinkedIn /in/ page, personal site, company team page, press release, or similar)."
+        }
+      },
+      "schema_order": [
+        "profile_url",
+        "name",
+        "company",
+        "team",
+        "role",
+        "start_date",
+        "end_date",
+        "role_source_url"
+      ],
+      "target_count": 5,
+      "created_at": "2026-12-05T21:44:22.850998+00:00",
+      "updated_at": "2026-12-05T21:44:25.936158+00:00"
+    },
+    "offset": 0
+  }
+}

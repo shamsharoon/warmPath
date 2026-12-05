@@ -82,5 +82,5 @@ export function toAutumnRow(raw: RawAutumnRow, position: number): AutumnRow {
       ? String(raw._row_id)
       : String(position);
 
-  return { rowId, cells, sources };
+  return { rowId, cells, sources, raw };
 }

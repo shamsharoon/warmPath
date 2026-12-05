@@ -2,13 +2,15 @@
 
 **Goal:** show the HackAI judges how someone can use the people they already know to reach someone new. Recommend one person to ask, explain why with sources, and offer alternatives when they give the user a different route.
 
+**Autumn agent tools:** done, see [docs/plans/done/2026-12-05-autumn-agent-tools.md](docs/plans/done/2026-12-05-autumn-agent-tools.md). Branch `autumn-agent-tools`.
+
 **Active plan:** focus on person-to-person introductions and discovery. Reuse the same graph and ranking for brand-to-person matching.
 
 ## Where I stopped
 
 2026-12-05: scaffold deployed to https://warm-path-tawny.vercel.app (Vercel project `warm-path`, Supabase project `warm-path` via the Vercel integration, CLI linked). Stock shadcn. No tables yet. Email confirmation is off on hosted Supabase (hackathon). Sign-up proven on the live site. AI SDK (AI Gateway) and an Autumn client added; one real call to each worked. Model is Claude Haiku 5.5 for cheap testing (2026-12-05); switch `src/features/ai/model.ts` and `agent/agent.ts` back to Sonnet 5.5 or Gemini 4 Hydrogen for the demo. `pnpm dev` signs in automatically as `dev@warmpath.test`, no password.
 
-Plaza prototype (from branch `mii-spike`, 2026-12-05, Julian, from Vincent's idea), **behind the `NEXT_PUBLIC_ENABLE_PLAZA` flag, off by default**: with it off, normal users see none of it (no Plaza tab, no Practice button, the practice/voice/avatar APIs answer 404, no Ali). Set `NEXT_PUBLIC_ENABLE_PLAZA=true` locally to try it. A **Plaza** tab shows the network as 3D characters built from parts (`src/features/plaza/character/`); each look comes from `lookFor(id)` or, from a headshot, `/api/avatar/from-photo` (vision model through AI Gateway; LinkedIn blocks fetching photos without sign-in, so feed it an image). Click someone and the camera walks up; **Practice** opens a voice rehearsal with an AI persona built from their public evidence and background. Voices are Grok TTS / MAI-Voice through AI Gateway (no ElevenLabs), mic via gpt-4o-mini-transcribe. Prototype-only data to drop before real use: Ali Shamsi in the personal network (`src/features/paths/graph.ts`), his look (`src/features/avatar/seeded-looks.ts`) and background (`src/features/practice/profiles.ts`).
+Plaza prototype (from branch `mii-spike`, 2026-12-05, Julian, from Vincent's idea), **behind the `NEXT_PUBLIC_ENABLE_PLAZA` flag, off by default**: with it off, normal users see none of it (no Plaza tab, no Practice button, the practice/voice/avatar APIs answer 404, no Ali). Set `NEXT_PUBLIC_ENABLE_PLAZA=true` locally to try it. A **Plaza** tab shows the network as 3D characters built from parts (`src/features/plaza/character/`); each look comes from `lookFor(id)` or, from a headshot, `/api/avatar/from-photo` (vision model through AI Gateway; LinkedIn blocks fetching photos without sign-in, so feed it an image). Click someone and the camera walks up; **Practice** opens a voice rehearsal with an AI persona built from their public evidence and background. Voices are Grok TTS / MAI-Voice through AI Gateway (no ElevenLabs), mic via gpt-4o-mini-transcribe. Prototype-only data: Ali Shamsi's (live id `shambo2`) headshot look (`src/features/avatar/seeded-looks.ts`) and fallback background (`src/features/practice/profiles.ts`).
 
 ## Features for the weekend
 

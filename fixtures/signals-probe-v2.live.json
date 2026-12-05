@@ -1,0 +1,1060 @@
+{
+  "task_id": "26704455490d4b63",
+  "requester": {
+    "profileUrl": "https://github.com/VinceKLW",
+    "name": "Vincent Wong"
+  },
+  "target": {
+    "profileUrl": "https://github.com/JulianCruzet",
+    "name": "Julian Cruzet"
+  },
+  "output": {
+    "total": 10,
+    "rows": [
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "29fe0",
+          "reasoning": "The pages do not identify any connector for Vincent Wong; they only describe projects and roles, so connector_name is not stated."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/VinceKLW"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": "direct",
+          "reasoning": "The page shows Vincent Wong as the project creator/requester himself, so he is the connector.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "Vincent Wong started this project — Jan 25, 2026 01:03 AM EST"
+            ]
+          ]
+        },
+        "relationship_date": {
+          "value": "2026-01-25",
+          "reasoning": "The page shows Vincent Wong started the CutOS project on Jan 25, 2026, the most recent dated interaction for this entity.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "Vincent Wong started this project — Jan 25, 2026 01:03 AM EST"
+            ]
+          ]
+        },
+        "r2c_project_collaboration": {
+          "value": "CutOS",
+          "reasoning": "The page lists Vincent Wong as a creator of the CutOS hackathon project (HackHive 2026) and states he started it, though no commit or contribution counts are given.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "Vincent Wong started this project — Jan 25, 2026 01:03 AM EST"
+            ]
+          ]
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://devpost.com/software/cutos"
+        },
+        "r2c_work_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "57533",
+          "reasoning": "The page lists Vincent Wong's employers (Shopify, Fidelity Investments) but names no other person, so no shared employer or overlap with a second individual can be established."
+        },
+        "r2c_work_overlap_source_url": {
+          "value": "https://vinceklwong.com/"
+        },
+        "r2c_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "57533",
+          "reasoning": "The page only states 'CS @ OTU' for Vincent Wong and provides no information about any other person's school, program, lab, cohort, club, or fellowship, so no overlap can be established."
+        },
+        "r2c_education_overlap_source_url": {
+          "value": "https://vinceklwong.com/"
+        },
+        "r2c_event_colocation": {
+          "value": "HACKHIVE 2026",
+          "reasoning": "The page lists Vincent Wong among the builders of cutOS for HACKHIVE 2026, but no specific date beyond the year is given.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "**HACKHIVE 2026**"
+            ]
+          ]
+        },
+        "r2c_event_colocation_source_url": {
+          "value": "https://www.otucsclub.dev/hackhive/cutos"
+        },
+        "c2t_project_collaboration": {
+          "value": "CutOS",
+          "reasoning": "The page shows Vincent Wong as a creator who started the CutOS project, a hackathon submission to HackHive 2026, though no commit or contribution counts are visible.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "Vincent Wong started this project — Jan 25, 2026 01:03 AM EST"
+            ]
+          ]
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://devpost.com/software/cutos"
+        },
+        "c2t_work_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "51a18",
+          "reasoning": "The page is about Julian Cruzet and lists his employers (Shopify, Nous Research, RBC, Riipen) but never mentions Vincent Wong, so no shared employer or overlap with Vincent Wong is stated."
+        },
+        "c2t_work_overlap_source_url": {
+          "value": "https://juliancruzet.ca/"
+        },
+        "c2t_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "51a18",
+          "reasoning": "The only page is about Julian Cruzet and never mentions Vincent Wong, so no education overlap is stated."
+        },
+        "c2t_education_overlap_source_url": {
+          "value": "https://juliancruzet.ca/"
+        },
+        "c2t_event_colocation": {
+          "value": "HACKHIVE 2026",
+          "reasoning": "The page lists Vincent Wong as a builder of cutOS at HACKHIVE 2026, but no other person's co-appearance at that event is stated.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "**HACKHIVE 2026**"
+            ]
+          ]
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://www.otucsclub.dev/hackhive/cutos"
+        },
+        "r2c_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "d4f63",
+          "reasoning": "The only page is a LinkedIn post about a hackathon and does not mention any social interactions between the entity and another party."
+        },
+        "c2t_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "d4f63",
+          "reasoning": "The only page is a LinkedIn post about a hackathon and does not mention any social interactions between the entity and another person."
+        },
+        "r2c_social_signal_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        },
+        "c2t_social_signal_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "6e24b",
+          "reasoning": "The page provides no connector name for Shams Haroon."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "29fe0",
+          "reasoning": "The page lists Shams Haroon as a creator of CutOS but does not state whether the requester is the connector or whether the connection was via a connector."
+        },
+        "relationship_date": {
+          "value": "2026-01-25",
+          "reasoning": "The page lists Shams Haroon as a creator of CutOS, and the most recent dated event is the project start on Jan 25, 2026; the scrape timestamp 2026-12-05 is not an interaction date.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "Vincent Wong started this project — Jan 25, 2026 01:03 AM EST"
+            ]
+          ]
+        },
+        "r2c_project_collaboration": {
+          "value": "CutOS",
+          "reasoning": "The page lists Shams Haroon as a creator of the CutOS hackathon project (HackHive 2026), though it does not specify his individual role or contribution counts.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "CutOS is an AI-first video editor that understands natural language."
+            ]
+          ]
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://devpost.com/software/cutos"
+        },
+        "r2c_work_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "29fe0",
+          "reasoning": "The page lists Shams Haroon's employers (Wealthsimple, Shopify, TypeOS) but provides no shared employer, role, date range, or team overlap with another person."
+        },
+        "r2c_work_overlap_source_url": {
+          "value": "https://devpost.com/software/cutos"
+        },
+        "r2c_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "6e24b",
+          "reasoning": "The pages list Shams Haroon and other team members with school/program mentions (e.g., OTU CS, Ontario Tech CS Club) but do not state a shared school, program, lab, cohort, club, or fellowship between the entity and another person."
+        },
+        "r2c_education_overlap_source_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "r2c_event_colocation": {
+          "value": "HACKHIVE 2026",
+          "reasoning": "The page lists Shams Haroon as a builder of cutOS at HACKHIVE 2026, but no specific date beyond the year is given.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "**HACKHIVE 2026**"
+            ]
+          ]
+        },
+        "r2c_event_colocation_source_url": {
+          "value": "https://www.otucsclub.dev/hackhive/cutos"
+        },
+        "c2t_project_collaboration": {
+          "value": "CutOS",
+          "reasoning": "The page lists Shams Haroon as a creator of the CutOS hackathon project (HackHive 2026), though it does not specify his individual role or contribution counts.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "CutOS is an AI-first video editor that understands natural language."
+            ]
+          ]
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://devpost.com/software/cutos"
+        },
+        "c2t_work_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "29fe0",
+          "reasoning": "The page lists Shams Haroon's employers (Wealthsimple, Shopify, TypeOS) but does not identify a second person or any shared employer with overlapping dates, so no overlap can be established."
+        },
+        "c2t_work_overlap_source_url": {
+          "value": "https://devpost.com/software/cutos"
+        },
+        "c2t_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "6e24b",
+          "reasoning": "The pages list Shams Haroon's education as \"OTU CS\" and mention an \"Ontario Tech CS Club\" page hosting the project, but no page states a shared school, program, lab, cohort, club, or fellowship with another named entity, so the overlap is not settled."
+        },
+        "c2t_education_overlap_source_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "c2t_event_colocation": {
+          "value": "HACKHIVE 2026",
+          "reasoning": "The page lists Shams Haroon as a builder of cutOS at HACKHIVE 2026, but no specific date beyond the year is given.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "**HACKHIVE 2026**"
+            ]
+          ]
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://www.otucsclub.dev/hackhive/cutos"
+        },
+        "r2c_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "b275e",
+          "reasoning": "The only page is a LinkedIn post about a hackathon project and contains no social interactions between the entity and another party."
+        },
+        "c2t_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "b275e",
+          "reasoning": "The page is a LinkedIn post about a hackathon project and contains no social interactions between the entity and another party."
+        },
+        "r2c_social_signal_source_url": {
+          "value": "https://www.linkedin.com/posts/shams-haroon_we-built-cursor-for-video-editing-in-15-hours-activity-7422664591614136322-NJan"
+        },
+        "c2t_social_signal_source_url": {
+          "value": "https://www.linkedin.com/posts/shams-haroon_we-built-cursor-for-video-editing-in-15-hours-activity-7422664591614136322-NJan"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "29fe0",
+          "reasoning": "The page lists Jonathan David McKesey as a creator of CutOS but does not state a connector name for him."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "29fe0",
+          "reasoning": "The page lists Jonathan David McKesey as a creator of CutOS but does not state whether he is the connector or whether the connection is via a connector."
+        },
+        "relationship_date": {
+          "value": "2026-01-24",
+          "reasoning": "The page lists Jonathan David McKesey (JMcKesey) as a creator of CutOS, whose dateCreated is 2026-01-24, the most recent dated collaboration evidence.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "\"dateCreated\": \"2026-01-24T13:40:28.954-05:00\""
+            ]
+          ]
+        },
+        "r2c_project_collaboration": {
+          "value": "CutOS",
+          "reasoning": "The page lists Jonathan David McKesey (JMcKesey) as a creator of the CutOS hackathon project submitted to HackHive 2026, though it does not specify his individual role or contribution counts.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "CutOS\n\nAI-powered video editor. Edit with natural language and just tell it what you want."
+            ]
+          ]
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://devpost.com/software/cutos"
+        },
+        "r2c_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "57533",
+          "reasoning": "The only page is Vincent Wong's portfolio and does not mention Jonathan David McKesey or any shared school, program, lab, cohort, club, or fellowship."
+        },
+        "r2c_education_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/jmckesey"
+        },
+        "r2c_event_colocation": {
+          "value": "HACKHIVE 2026",
+          "reasoning": "The page lists Jonathan David McKesey as a builder of cutOS at HACKHIVE 2026, but no specific date beyond the year is given.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "**HACKHIVE 2026**"
+            ]
+          ]
+        },
+        "r2c_event_colocation_source_url": {
+          "value": "https://www.otucsclub.dev/hackhive/cutos"
+        },
+        "c2t_project_collaboration": {
+          "value": "CutOS",
+          "reasoning": "The page lists Jonathan David McKesey as a creator of the CutOS hackathon project (HackHive 2026), though no specific role or contribution counts are given.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "i ate food at vince's house Jonathan David McKesey"
+            ]
+          ]
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://devpost.com/software/cutos"
+        },
+        "c2t_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "51a18",
+          "reasoning": "The only page is about Julian Cruzet and never mentions Jonathan David McKesey, so no education overlap can be established."
+        },
+        "c2t_education_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/jmckesey"
+        },
+        "c2t_event_colocation": {
+          "value": "HACKHIVE 2026",
+          "reasoning": "The page lists Jonathan David McKesey as a builder of cutOS at HACKHIVE 2026, but no other person's event is given to establish co-location with another entity.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "**HACKHIVE 2026**"
+            ]
+          ]
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://www.otucsclub.dev/hackhive/cutos"
+        },
+        "r2c_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "d4f63",
+          "reasoning": "The only page is a LinkedIn post about a hackathon and contains no social interactions between the entity and another person."
+        },
+        "c2t_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "d4f63",
+          "reasoning": "The only page is a LinkedIn post about a hackathon and does not mention any social interactions between the entity and another person."
+        },
+        "r2c_social_signal_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        },
+        "c2t_social_signal_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "6b984",
+          "reasoning": "The page identifies Ali Shamsi as a GitHub user but does not mention any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "6b984",
+          "reasoning": "The page describes a GitHub profile but does not state whether the requester is the connector or a connector was used."
+        },
+        "relationship_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "6b984",
+          "reasoning": "The page contains no dated interaction or collaboration involving the entity; only a profile creation date and a fetch timestamp are present."
+        },
+        "r2c_work_overlap": {
+          "value": "Both Software Engineers at Shopify (Toronto) — Ali: SWE intern @ Scotiabank (github.com/shambo2); Vincent: SWE @ Shopify (vinceklwong.com)."
+        },
+        "r2c_work_overlap_source_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "c2t_project_collaboration": {
+          "value": null,
+          "absent": true,
+          "source_id": "6b984",
+          "reasoning": "The page lists starred repositories and profile details but does not state any co-authored project, paper, hackathon, or shipped product for this entity."
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://github.com/JulianCruzet/recoup"
+        },
+        "c2t_event_colocation": {
+          "value": null,
+          "absent": true,
+          "source_id": "6b984",
+          "reasoning": "The page only contains GitHub profile data for shambo2 and mentions no conference, meetup, hackathon, podcast, panel, or workshop."
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://github.com/JulianCruzet/recoup"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "1c964",
+          "reasoning": "The page contains GitHub profile data for Mohsin Qureshi but does not mention any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/mohsin123-04"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": "via_connector",
+          "source_id": "1c964",
+          "source_ids": [
+            "83c49"
+          ]
+        },
+        "relationship_date": {
+          "value": "2026-03",
+          "source_id": "632e0"
+        },
+        "c2t_project_collaboration": {
+          "value": "JulianCruzet/Orpheus (mohsin123-04, 9 contributions)",
+          "reasoning": "The page lists mohsin123-04 as a top contributor with 9 contributions to the Orpheus repo, but does not explicitly confirm that username is Mohsin Qureshi.",
+          "source_id": "632e0",
+          "evidence": [
+            [
+              "632e0",
+              "- mohsin123-04 (9 contributions)"
+            ]
+          ]
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://github.com/JulianCruzet/Orpheus"
+        },
+        "c2t_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "1c964",
+          "reasoning": "The page only states Mohsin Qureshi is a 4th year Computer Science student at Ontario Tech University; it does not mention any shared school, program, lab, cohort, club, or fellowship with another entity."
+        },
+        "c2t_education_overlap_source_url": {
+          "value": "https://github.com/mohsin123-04"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "aba04",
+          "reasoning": "The page lists work experiences and projects but does not identify any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/KirstenSotelo"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": "via_connector",
+          "source_id": "aba04",
+          "source_ids": [
+            "83c49"
+          ]
+        },
+        "relationship_date": {
+          "value": "2026-03",
+          "source_id": "632e0"
+        },
+        "r2c_work_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "aba04",
+          "reasoning": "The page lists Kirsten Sotelo's employers but does not mention any shared employer with another person or any team/org overlap."
+        },
+        "r2c_work_overlap_source_url": {
+          "value": "https://kirstensotelo.com/"
+        },
+        "c2t_project_collaboration": {
+          "value": "Orpheus (KirstenSotelo, 2 contributions)",
+          "reasoning": "The page lists KirstenSotelo as a top contributor to the JulianCruzet/Orpheus repository with 2 contributions.",
+          "source_id": "632e0",
+          "evidence": [
+            [
+              "632e0",
+              "KirstenSotelo (2 contributions)"
+            ]
+          ]
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://github.com/JulianCruzet/Orpheus"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "d4f63",
+          "reasoning": "The page mentions Taha Rana as a teammate but does not identify any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "d4f63",
+          "reasoning": "The page mentions Taha Rana only as a teammate thanked by the author; it does not state whether Taha Rana is the requester or a connector, so route_type is not settled."
+        },
+        "relationship_date": {
+          "value": "2026-01-28",
+          "reasoning": "The page's published date is 2026-01-28, but the post only mentions Taha Rana as a teammate without a specific interaction date, so this is the page publication date rather than a confirmed interaction date.",
+          "source_id": "d4f63",
+          "evidence": [
+            [
+              "d4f63",
+              "Published: 2026-01-28T16:55:16.954Z"
+            ]
+          ]
+        },
+        "c2t_event_colocation": {
+          "value": "HackHive, Ontario Tech University's 36 hour hackathon, last weekend (published 2026-01-28)",
+          "reasoning": "The page states the author competed at HackHive and thanks Taha Rana, but does not explicitly say Taha Rana competed at the same event.",
+          "source_id": "d4f63",
+          "evidence": [
+            [
+              "d4f63",
+              "Last weekend, I competed at Ontario Tech University's 36 hour hackathon, HackHive, and I'm proud to announce that we won!"
+            ]
+          ]
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        },
+        "c2t_public_recognition": {
+          "value": "Much love to Taha Rana, Jun Bin Cheng, Wasay Aamir, and all of the CS Club team for their amazing resilience and adaptability.",
+          "reasoning": "Julian Cruzet publicly thanked Taha Rana in a LinkedIn post about winning HackHive, though the post does not include a direct recommendation URL beyond the post itself.",
+          "source_id": "d4f63",
+          "evidence": [
+            [
+              "d4f63",
+              "Much love to Taha Rana, Jun Bin Cheng, Wasay Aamir, and all of the CS Club team for their amazing resilience and adaptability."
+            ]
+          ]
+        },
+        "c2t_public_recognition_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "ed203",
+          "reasoning": "The page mentions Wasay Aamir only as a person credited, not as a connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://ca.linkedin.com/in/wasayaamir"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": "via_connector",
+          "source_id": "ed203",
+          "source_ids": [
+            "d4f63"
+          ]
+        },
+        "relationship_date": {
+          "value": "2026-01",
+          "source_id": "ed203",
+          "source_ids": [
+            "d4f63"
+          ]
+        },
+        "r2c_event_colocation": {
+          "value": "annual hackhive at Ontario Tech University, 2026-01-26",
+          "reasoning": "The page names Wasay Aamir as a prop for the annual hackhive at Ontario Tech University, published 2026-01-26, though it does not explicitly state Wasay attended or the exact event date.",
+          "source_id": "ed203",
+          "evidence": [
+            [
+              "ed203",
+              "our team attended the annual hackhive at Ontario Tech University and was able to take home the win within 15 hours!"
+            ]
+          ]
+        },
+        "r2c_event_colocation_source_url": {
+          "value": "https://www.linkedin.com/posts/vinceklwong_i-finally-attended-a-hackathon-and-didnt-activity-7421563631215026176-1XUN"
+        },
+        "r2c_public_recognition": {
+          "value": null,
+          "absent": true,
+          "source_id": "ed203",
+          "reasoning": "The post gives props to Wasay Aamir for hosting the event, not a public thanks, citation, endorsement, or recommendation of him, so no recognition URL is stated."
+        },
+        "r2c_public_recognition_source_url": {
+          "value": "https://www.linkedin.com/posts/vinceklwong_i-finally-attended-a-hackathon-and-didnt-activity-7421563631215026176-1XUN"
+        },
+        "c2t_event_colocation": {
+          "value": "HackHive, Ontario Tech University's 36 hour hackathon, last weekend (post published 2026-01-28)",
+          "reasoning": "The page names Wasay Aamir as part of the HackHive hackathon team, though the exact event date is only given as 'last weekend' relative to the 2026-01-28 post.",
+          "source_id": "d4f63",
+          "evidence": [
+            [
+              "d4f63",
+              "Last weekend, I competed at Ontario Tech University's 36 hour hackathon, HackHive, and I'm proud to announce that we won!"
+            ]
+          ]
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        },
+        "c2t_public_recognition": {
+          "value": null,
+          "absent": true,
+          "source_id": "d4f63",
+          "reasoning": "The post publicly thanks Wasay Aamir, but it is a general shout-out rather than a specific testimonial or recommendation URL, so no specific recognition URL is stated."
+        },
+        "c2t_public_recognition_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "ed203",
+          "reasoning": "The page mentions Jun Bin Cheng only as part of the CS club team hosting the event, not as a connector, so no connector name is stated."
+        },
+        "connector_profile_url": {
+          "value": "https://ca.linkedin.com/in/jb-cheng"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": "via_connector",
+          "source_id": "ed203",
+          "source_ids": [
+            "d4f63"
+          ]
+        },
+        "relationship_date": {
+          "value": "2026-01",
+          "source_id": "ed203",
+          "source_ids": [
+            "d4f63"
+          ]
+        },
+        "r2c_event_colocation": {
+          "value": "annual hackhive at Ontario Tech University, 2026-01-26",
+          "reasoning": "The page states Jun Bin Cheng was part of the team at the annual hackhive at Ontario Tech University, though the date is the post's publish date rather than an explicit event date.",
+          "source_id": "ed203",
+          "evidence": [
+            [
+              "ed203",
+              "our team attended the annual hackhive at Ontario Tech University and was able to take home the win within 15 hours!"
+            ]
+          ]
+        },
+        "r2c_event_colocation_source_url": {
+          "value": "https://www.linkedin.com/posts/vinceklwong_i-finally-attended-a-hackathon-and-didnt-activity-7421563631215026176-1XUN"
+        },
+        "r2c_public_recognition": {
+          "value": null,
+          "absent": true,
+          "source_id": "ed203",
+          "reasoning": "The page shows Vince Wong giving props to Jun Bin Cheng for hosting the event, but this is a thank-you for hosting rather than a citation, endorsement, or recommendation of the other person's work, and no specific post URL for such recognition is provided."
+        },
+        "r2c_public_recognition_source_url": {
+          "value": "https://www.linkedin.com/posts/vinceklwong_i-finally-attended-a-hackathon-and-didnt-activity-7421563631215026176-1XUN"
+        },
+        "c2t_event_colocation": {
+          "value": "HackHive, Ontario Tech University's 36 hour hackathon, last weekend (published 2026-01-28)",
+          "reasoning": "The post states the author competed at HackHive and names Jun Bin Cheng among those thanked, indicating co-participation at the same hackathon.",
+          "source_id": "d4f63",
+          "evidence": [
+            [
+              "d4f63",
+              "Last weekend, I competed at Ontario Tech University's 36 hour hackathon, HackHive, and I'm proud to announce that we won!"
+            ]
+          ]
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        },
+        "c2t_public_recognition": {
+          "value": null,
+          "absent": true,
+          "source_id": "d4f63",
+          "reasoning": "The post thanks Jun Bin Cheng for resilience and adaptability, but it is not a public endorsement, citation, testimonial, or recommendation with a specific URL, so no recognition value is stated."
+        },
+        "c2t_public_recognition_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "ed203",
+          "reasoning": "The page names Taha Rana as a person credited for hosting the event, but does not identify any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://ca.linkedin.com/in/taha-rana-haha"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": "via_connector",
+          "source_id": "ed203",
+          "source_ids": [
+            "d4f63"
+          ]
+        },
+        "relationship_date": {
+          "value": "2026-01",
+          "source_id": "ed203",
+          "source_ids": [
+            "d4f63"
+          ]
+        },
+        "r2c_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "ed203",
+          "reasoning": "The pages show Taha Rana as part of the CS Club team hosting HackHive at Ontario Tech University, but do not state a shared school, program, lab, cohort, club, or fellowship with the poster, so no education overlap is established."
+        },
+        "r2c_education_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/taha-rana-haha"
+        },
+        "r2c_event_colocation": {
+          "value": "HackHive at Ontario Tech University, 2026-01-26",
+          "reasoning": "The page states Taha Rana was part of the HackHive event at Ontario Tech University, published 2026-01-26, though it credits him for hosting rather than competing.",
+          "source_id": "ed203",
+          "evidence": [
+            [
+              "ed203",
+              "our team attended the annual hackhive at Ontario Tech University and was able to take home the win within 15 hours!"
+            ]
+          ]
+        },
+        "r2c_event_colocation_source_url": {
+          "value": "https://www.linkedin.com/posts/vinceklwong_i-finally-attended-a-hackathon-and-didnt-activity-7421563631215026176-1XUN"
+        },
+        "r2c_public_recognition": {
+          "value": "big props to Taha Rana, Wasay Aamir, Jun Bin Cheng as well as the entire cs club team for hosting an incredible event regardless if the weather was against them ;(",
+          "reasoning": "A LinkedIn post publicly gives props to Taha Rana, but it is a general acknowledgment of event hosting rather than a specific endorsement or recommendation URL.",
+          "source_id": "ed203",
+          "evidence": [
+            [
+              "ed203",
+              "big props to Taha Rana, Wasay Aamir, Jun Bin Cheng as well as the entire cs club team for hosting an incredible event regardless if the weather was against them ;("
+            ]
+          ]
+        },
+        "r2c_public_recognition_source_url": {
+          "value": "https://www.linkedin.com/posts/vinceklwong_i-finally-attended-a-hackathon-and-didnt-activity-7421563631215026176-1XUN"
+        },
+        "c2t_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "ed203",
+          "reasoning": "The pages mention Taha Rana as part of the CS Club team hosting HackHive at Ontario Tech University, but do not state a shared school, program, lab, cohort, student club, or fellowship with the entity."
+        },
+        "c2t_education_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/taha-rana-haha"
+        },
+        "c2t_event_colocation": {
+          "value": "HackHive, Ontario Tech University's 36 hour hackathon, last weekend (published 2026-01-28)",
+          "reasoning": "The page states the author competed at HackHive and thanks Taha Rana, indicating Taha was part of the same hackathon, though the exact date is only given as 'last weekend' relative to the 2026-01-28 post.",
+          "source_id": "d4f63",
+          "evidence": [
+            [
+              "d4f63",
+              "Last weekend, I competed at Ontario Tech University's 36 hour hackathon, HackHive, and I'm proud to announce that we won!"
+            ]
+          ]
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        },
+        "c2t_public_recognition": {
+          "value": "Much love to Taha Rana, Jun Bin Cheng, Wasay Aamir, and all of the CS Club team for their amazing resilience and adaptability.",
+          "reasoning": "Julian Cruzet publicly thanks Taha Rana in a LinkedIn post, though the post URL is truncated in the page data.",
+          "source_id": "d4f63",
+          "evidence": [
+            [
+              "d4f63",
+              "Much love to Taha Rana, Jun Bin Cheng, Wasay Aamir, and all of the CS Club team for their amazing resilience and adaptability."
+            ]
+          ]
+        },
+        "c2t_public_recognition_source_url": {
+          "value": "https://www.linkedin.com/posts/juliancruzet_vibe-video-editing-last-weekend-i-activity-7422321379653402625-vtF-"
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "connector_name": {
+          "type": "str",
+          "description": "Full name of the connector you identified."
+        },
+        "connector_profile_url": {
+          "type": "url",
+          "description": "Primary public profile URL for the connector (GitHub, LinkedIn, personal site)."
+        },
+        "target_profile_url": {
+          "type": "url",
+          "description": "Public profile URL for the named target, when applicable."
+        },
+        "route_type": {
+          "type": "str",
+          "description": "'direct' when the requester themselves is the connector, else 'via_connector'."
+        },
+        "relationship_date": {
+          "type": "date",
+          "description": "Most recent dated interaction or collaboration across all evidence for this row (YYYY-MM or YYYY-MM-DD)."
+        },
+        "r2c_project_collaboration": {
+          "type": "str",
+          "description": "A specific co-authored repository, paper, hackathon project, commit history, or shipped product. Include repo or project name and role or contribution counts if visible."
+        },
+        "r2c_project_collaboration_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_project_collaboration` claim. Required whenever `r2c_project_collaboration` is populated; leave blank only if `r2c_project_collaboration` is also blank."
+        },
+        "r2c_work_overlap": {
+          "type": "str",
+          "description": "Shared employer with role and date range when both people were there. Call out team or org overlap if cited."
+        },
+        "r2c_work_overlap_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_work_overlap` claim. Required whenever `r2c_work_overlap` is populated; leave blank only if `r2c_work_overlap` is also blank."
+        },
+        "r2c_education_overlap": {
+          "type": "str",
+          "description": "Same school, program, lab, cohort, student club, or fellowship. Include year or cohort when visible."
+        },
+        "r2c_education_overlap_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_education_overlap` claim. Required whenever `r2c_education_overlap` is populated; leave blank only if `r2c_education_overlap` is also blank."
+        },
+        "r2c_social_signal": {
+          "type": "str",
+          "description": "Public social interactions each has made toward the other on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar. Include replies, reposts, quote tweets, and visible likes. Cite the specific post URL."
+        },
+        "r2c_social_signal_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_social_signal` claim. Required whenever `r2c_social_signal` is populated; leave blank only if `r2c_social_signal` is also blank."
+        },
+        "r2c_public_discourse": {
+          "type": "str",
+          "description": "Public threads where both engaged: Hacker News comments, Reddit threads, GitHub issues or PR reviews, Discord or Slack community transcripts if indexed, Lobsters, Stack Overflow. Cite the thread URL."
+        },
+        "r2c_public_discourse_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_public_discourse` claim. Required whenever `r2c_public_discourse` is populated; leave blank only if `r2c_public_discourse` is also blank."
+        },
+        "r2c_event_colocation": {
+          "type": "str",
+          "description": "Same conference, meetup, hackathon, podcast, panel, or workshop. Include event name and date. Panel co-appearances and co-interviews count."
+        },
+        "r2c_event_colocation_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_event_colocation` claim. Required whenever `r2c_event_colocation` is populated; leave blank only if `r2c_event_colocation` is also blank."
+        },
+        "r2c_public_recognition": {
+          "type": "str",
+          "description": "One person has publicly thanked, cited, endorsed, or recommended the other. Include the specific post, acknowledgment, testimonial, or recommendation URL."
+        },
+        "r2c_public_recognition_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_public_recognition` claim. Required whenever `r2c_public_recognition` is populated; leave blank only if `r2c_public_recognition` is also blank."
+        },
+        "c2t_project_collaboration": {
+          "type": "str",
+          "description": "A specific co-authored repository, paper, hackathon project, commit history, or shipped product. Include repo or project name and role or contribution counts if visible."
+        },
+        "c2t_project_collaboration_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_project_collaboration` claim. Required whenever `c2t_project_collaboration` is populated; leave blank only if `c2t_project_collaboration` is also blank."
+        },
+        "c2t_work_overlap": {
+          "type": "str",
+          "description": "Shared employer with role and date range when both people were there. Call out team or org overlap if cited."
+        },
+        "c2t_work_overlap_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_work_overlap` claim. Required whenever `c2t_work_overlap` is populated; leave blank only if `c2t_work_overlap` is also blank."
+        },
+        "c2t_education_overlap": {
+          "type": "str",
+          "description": "Same school, program, lab, cohort, student club, or fellowship. Include year or cohort when visible."
+        },
+        "c2t_education_overlap_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_education_overlap` claim. Required whenever `c2t_education_overlap` is populated; leave blank only if `c2t_education_overlap` is also blank."
+        },
+        "c2t_social_signal": {
+          "type": "str",
+          "description": "Public social interactions each has made toward the other on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar. Include replies, reposts, quote tweets, and visible likes. Cite the specific post URL."
+        },
+        "c2t_social_signal_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_social_signal` claim. Required whenever `c2t_social_signal` is populated; leave blank only if `c2t_social_signal` is also blank."
+        },
+        "c2t_public_discourse": {
+          "type": "str",
+          "description": "Public threads where both engaged: Hacker News comments, Reddit threads, GitHub issues or PR reviews, Discord or Slack community transcripts if indexed, Lobsters, Stack Overflow. Cite the thread URL."
+        },
+        "c2t_public_discourse_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_public_discourse` claim. Required whenever `c2t_public_discourse` is populated; leave blank only if `c2t_public_discourse` is also blank."
+        },
+        "c2t_event_colocation": {
+          "type": "str",
+          "description": "Same conference, meetup, hackathon, podcast, panel, or workshop. Include event name and date. Panel co-appearances and co-interviews count."
+        },
+        "c2t_event_colocation_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_event_colocation` claim. Required whenever `c2t_event_colocation` is populated; leave blank only if `c2t_event_colocation` is also blank."
+        },
+        "c2t_public_recognition": {
+          "type": "str",
+          "description": "One person has publicly thanked, cited, endorsed, or recommended the other. Include the specific post, acknowledgment, testimonial, or recommendation URL."
+        },
+        "c2t_public_recognition_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_public_recognition` claim. Required whenever `c2t_public_recognition` is populated; leave blank only if `c2t_public_recognition` is also blank."
+        }
+      },
+      "schema_order": [
+        "connector_name",
+        "connector_profile_url",
+        "target_profile_url",
+        "route_type",
+        "relationship_date",
+        "r2c_project_collaboration",
+        "r2c_project_collaboration_source_url",
+        "r2c_work_overlap",
+        "r2c_work_overlap_source_url",
+        "r2c_education_overlap",
+        "r2c_education_overlap_source_url",
+        "r2c_social_signal",
+        "r2c_social_signal_source_url",
+        "r2c_public_discourse",
+        "r2c_public_discourse_source_url",
+        "r2c_event_colocation",
+        "r2c_event_colocation_source_url",
+        "r2c_public_recognition",
+        "r2c_public_recognition_source_url",
+        "c2t_project_collaboration",
+        "c2t_project_collaboration_source_url",
+        "c2t_work_overlap",
+        "c2t_work_overlap_source_url",
+        "c2t_education_overlap",
+        "c2t_education_overlap_source_url",
+        "c2t_social_signal",
+        "c2t_social_signal_source_url",
+        "c2t_public_discourse",
+        "c2t_public_discourse_source_url",
+        "c2t_event_colocation",
+        "c2t_event_colocation_source_url",
+        "c2t_public_recognition",
+        "c2t_public_recognition_source_url"
+      ],
+      "target_count": 10,
+      "created_at": "2026-12-05T21:14:31.011805+00:00",
+      "updated_at": "2026-12-05T21:15:51.271663+00:00"
+    },
+    "offset": 0
+  }
+}

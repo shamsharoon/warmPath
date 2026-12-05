@@ -3,7 +3,8 @@ import { z } from "zod";
 // Server-only settings. Never import this from a client component.
 const serverEnvSchema = z.object({
   AUTUMN_API_KEY: z.string().min(1).optional(),
-  // Admin key. Only used to sign in the dev account under `pnpm dev`.
+  // Admin key. Signs in the dev account under `pnpm dev`, and lets agent
+  // tools save research (`src/lib/supabase/admin.ts`).
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   // AI Gateway credentials. The `ai` package reads them itself; they're
   // listed here so the practice room can tell whether gateway voices

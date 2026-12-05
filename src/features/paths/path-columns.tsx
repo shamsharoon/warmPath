@@ -73,11 +73,19 @@ export function PathColumns({
       ? [result.target]
       : [];
 
+  // With a target selected, only show contacts who actually sit on a route
+  // to it. Browsing (no target) still shows everyone.
+  const visibleContacts =
+    targets.length > 0
+      ? result.contacts.filter((c) => routeFor[c.person.id])
+      : result.contacts;
+
   // Browsing: each person you open gets a column of who they know.
   const browsing = targets.length === 0;
   const shown = new Set([result.owner.id, ...result.contacts.map((c) => c.person.id)]);
   const networks = (browsing ? trail : []).map((id) => {
-    const ties = tiesOf(id).filter((hop) => !shown.has(hop.to));
+    const base = result.ties?.[id] ?? tiesOf(id);
+    const ties = base.filter((hop) => !shown.has(hop.to));
     for (const hop of ties) {
       shown.add(hop.to);
     }
@@ -254,9 +262,9 @@ export function PathColumns({
 
         <div className="relative flex shrink-0 flex-col gap-3">
           <ColumnTitle>
-            People {isPerson ? "you" : "they"} know · {result.contacts.length}
+            People {isPerson ? "you" : "they"} know · {visibleContacts.length}
           </ColumnTitle>
-          {result.contacts.map((contact, index) => {
+          {visibleContacts.map((contact, index) => {
             const id = contact.person.id;
             const excluded = result.search.excluded.includes(id);
             const entry = routeFor[id];
@@ -275,7 +283,7 @@ export function PathColumns({
                 data-lit={on}
                 className={rowClass(on)}
               >
-                <Avatar id={id} name={contact.person.name} />
+                <Avatar id={id} name={contact.person.name} profileUrl={contact.person.profileUrl} />
                 <span className={`truncate text-[14px] font-medium ${excluded ? "line-through" : ""}`}>
                   {contact.person.name}
                 </span>
@@ -302,7 +310,7 @@ export function PathColumns({
                 data-lit={lit.has(id)}
                 className={rowClass(lit.has(id))}
               >
-                <Avatar id={id} name={result.people[id].name} />
+                <Avatar id={id} name={result.people[id].name} profileUrl={result.people[id].profileUrl} />
                 <span className="text-[14px] font-medium">{result.people[id].name}</span>
               </button>
             ))}
@@ -328,7 +336,7 @@ export function PathColumns({
                 data-lit={lit.has(hop.to)}
                 className={rowClass(lit.has(hop.to))}
               >
-                <Avatar id={hop.to} name={result.people[hop.to].name} />
+                <Avatar id={hop.to} name={result.people[hop.to].name} profileUrl={result.people[hop.to].profileUrl} />
                 <span className="truncate text-[14px] font-medium">{result.people[hop.to].name}</span>
               </button>
             ))}
@@ -357,7 +365,7 @@ export function PathColumns({
                   data-lit={on}
                   className={rowClass(on)}
                 >
-                  <Avatar id={target.id} name={target.name} />
+                  <Avatar id={target.id} name={target.name} profileUrl={target.profileUrl} />
                   <span className="truncate text-[14px] font-medium">{target.name}</span>
                 </button>
               );

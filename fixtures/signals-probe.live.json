@@ -1,0 +1,364 @@
+{
+  "task_id": "411ed72d5fef449e",
+  "requester": {
+    "profileUrl": "https://github.com/VinceKLW",
+    "name": "Vincent Wong"
+  },
+  "target": {
+    "profileUrl": "https://github.com/JulianCruzet",
+    "name": "Julian Cruzet"
+  },
+  "output": {
+    "total": 3,
+    "rows": [
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "29fe0",
+          "reasoning": "The page does not mention any connector name for Vincent Wong."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/VinceKLW"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": "direct",
+          "reasoning": "The page shows Vincent Wong himself started the CutOS project, making him the requester/connector directly.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "Vincent Wong started this project — Jan 25, 2026 01:03 AM EST"
+            ]
+          ]
+        },
+        "relationship_date": {
+          "value": "2026-01-25",
+          "reasoning": "The page shows Vincent Wong started the CutOS project on Jan 25, 2026, the most recent dated interaction for this entity.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "Vincent Wong started this project — Jan 25, 2026 01:03 AM EST"
+            ]
+          ]
+        },
+        "c2t_project_collaboration": {
+          "value": "Co-created CutOS, an AI-first video editor (natural-language editing, dubbing, semantic search); HackHive 2026 (MLH) winner, Best Use of ElevenLabs. Vincent started the Devpost project Jan 25, 2026; team page lists Julian Cruzet ('swe @ shopify, prev @ rbc, nous research | otu cs') as co-creator. Repo: github.com/shamsharoon/CutOS.",
+          "source_id": "29fe0"
+        },
+        "c2t_work_overlap": {
+          "value": "Both list Shopify: Vincent Wong 'Software Engineer @Shopify (S26-F26), pricing & agentic payments' (vinceklwong.com); Julian Cruzet 'software engineer intern @ shopify shipping & taxes' 2026 (juliancruzet.ca).",
+          "source_ids": [
+            "57533",
+            "51a18"
+          ]
+        },
+        "c2t_public_recognition": {
+          "value": "Devpost CutOS team bios name both by their relationship to each other's house: Vincent 'i let jon eat food at my house Vincent Wong'; Julian 'i didnt eat food at vince's house, i left for 2 hours Julian Cruzet'. https://devpost.com/software/cutos",
+          "source_ids": [
+            "29fe0"
+          ]
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "c3475",
+          "reasoning": "The page lists Shams Haroon as a builder of cutOS but does not state a connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "c3475",
+          "reasoning": "The page lists Shams Haroon as a builder of cutOS but does not state whether the requester is the connector or whether the connection is via a connector."
+        },
+        "relationship_date": {
+          "value": "2026-01-25",
+          "reasoning": "The page lists Shams Haroon as a creator of CutOS, a project started Jan 25, 2026, the most recent dated collaboration found.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "Vincent Wong started this project — Jan 25, 2026 01:03 AM EST"
+            ]
+          ]
+        },
+        "r2c_project_collaboration": {
+          "value": "cutOS (GitHub: shamsharoon/CutOS) — built by Shams Haroon, Jonathan David McKesey, Julian Cruzet, Vincent Wong at HACKHIVE 2026",
+          "reasoning": "The page lists Shams Haroon as one of four builders of cutOS, a HACKHIVE 2026 project with a GitHub repo at shamsharoon/CutOS, though no individual contribution counts are shown.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "Shams Haroon, Jonathan David McKesey, Julian Cruzet, Vincent Wong"
+            ]
+          ]
+        },
+        "r2c_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "6e24b",
+          "reasoning": "The pages only show Shams Haroon's own education (Ontario Tech University) and experience; no shared school, program, lab, cohort, club, or fellowship with another entity is stated."
+        },
+        "r2c_event_colocation": {
+          "value": "HACKHIVE 2026",
+          "reasoning": "The page lists Shams Haroon among the builders of cutOS at HACKHIVE 2026, showing a shared hackathon event.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "**HACKHIVE 2026**"
+            ]
+          ]
+        },
+        "c2t_project_collaboration": {
+          "value": "cutOS (GitHub: shamsharoon/CutOS), built by Shams Haroon, Jonathan David McKesey, Julian Cruzet, Vincent Wong at HACKHIVE 2026",
+          "reasoning": "The page lists Shams Haroon as one of four builders of the cutOS hackathon project at HACKHIVE 2026, with a GitHub link to shamsharoon/CutOS; no commit or contribution counts are shown.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "Shams Haroon, Jonathan David McKesey, Julian Cruzet, Vincent Wong"
+            ]
+          ]
+        },
+        "c2t_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "6e24b",
+          "reasoning": "The pages only mention Shams Haroon's own school (Ontario Tech University) and do not state any shared school, program, lab, cohort, club, or fellowship with another entity."
+        },
+        "c2t_event_colocation": {
+          "value": "HACKHIVE 2026",
+          "reasoning": "The page lists Shams Haroon among the builders of cutOS at HACKHIVE 2026, but no specific date beyond the year is given.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "**HACKHIVE 2026**"
+            ]
+          ]
+        },
+        "c2t_work_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "6e24b",
+          "reasoning": "The pages list Shams Haroon's prior employers but do not identify a shared employer with another person, role, or date range."
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "c3475",
+          "reasoning": "The page lists Jonathan David McKesey as a builder of cutOS but does not identify any connector."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "c3475",
+          "reasoning": "The page lists Jonathan David McKesey only as a builder of cutOS and says nothing about whether he is the requester or a connector, so route_type is not stated."
+        },
+        "relationship_date": {
+          "value": "2026-01-25",
+          "reasoning": "The page lists Jonathan David McKesey as a creator of CutOS, and the project's start date of Jan 25, 2026 is the most recent dated interaction shown.",
+          "source_id": "29fe0",
+          "evidence": [
+            [
+              "29fe0",
+              "Vincent Wong started this project — Jan 25, 2026 01:03 AM EST"
+            ]
+          ]
+        },
+        "r2c_project_collaboration": {
+          "value": "cutOS",
+          "reasoning": "The page lists Jonathan David McKesey as a builder of the cutOS project (GitHub: shamsharoon/CutOS) at HACKHIVE 2026, though no specific role or contribution counts are given.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "Shams Haroon, Jonathan David McKesey, Julian Cruzet, Vincent Wong"
+            ]
+          ]
+        },
+        "r2c_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "d17fd",
+          "reasoning": "The only page is a LinkedIn profile for Vincent Wong with no mention of Jonathan David McKesey or any shared school, program, lab, cohort, club, or fellowship."
+        },
+        "r2c_event_colocation": {
+          "value": "HACKHIVE 2026",
+          "reasoning": "The page lists Jonathan David McKesey among the builders of cutOS at HACKHIVE 2026, but no specific date beyond the year is given.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "**HACKHIVE 2026**"
+            ]
+          ]
+        },
+        "r2c_public_recognition": {
+          "value": null,
+          "absent": true,
+          "source_id": "29fe0",
+          "reasoning": "The page lists Jonathan David McKesey as a project creator but contains no public thanks, citation, endorsement, or recommendation of him or by him."
+        },
+        "c2t_project_collaboration": {
+          "value": "cutOS",
+          "reasoning": "The page lists Jonathan David McKesey among the builders of cutOS, a hackathon project for HACKHIVE 2026, though no specific role or contribution counts are given.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "Shams Haroon, Jonathan David McKesey, Julian Cruzet, Vincent Wong"
+            ]
+          ]
+        },
+        "c2t_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "d17fd",
+          "reasoning": "The only page is a LinkedIn profile for Vincent Wong with no mention of Jonathan David McKesey or any shared school, program, lab, cohort, club, or fellowship."
+        },
+        "c2t_event_colocation": {
+          "value": "HACKHIVE 2026",
+          "reasoning": "The page lists Jonathan David McKesey among the builders of cutOS at HACKHIVE 2026, showing a shared hackathon event.",
+          "source_id": "c3475",
+          "evidence": [
+            [
+              "c3475",
+              "**HACKHIVE 2026**"
+            ]
+          ]
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "connector_name": {
+          "type": "str",
+          "description": "Full name of the connector you identified."
+        },
+        "connector_profile_url": {
+          "type": "url",
+          "description": "Primary public profile URL for the connector (GitHub, LinkedIn, personal site)."
+        },
+        "target_profile_url": {
+          "type": "url",
+          "description": "Public profile URL for the named target, when applicable."
+        },
+        "route_type": {
+          "type": "str",
+          "description": "'direct' when the requester themselves is the connector, else 'via_connector'."
+        },
+        "relationship_date": {
+          "type": "date",
+          "description": "Most recent dated interaction or collaboration across all evidence for this row (YYYY-MM or YYYY-MM-DD)."
+        },
+        "r2c_project_collaboration": {
+          "type": "str",
+          "description": "A specific co-authored repository, paper, hackathon project, commit history, or shipped product. Include repo or project name and role or contribution counts if visible."
+        },
+        "r2c_work_overlap": {
+          "type": "str",
+          "description": "Shared employer with role and date range when both people were there. Call out team or org overlap if cited."
+        },
+        "r2c_education_overlap": {
+          "type": "str",
+          "description": "Same school, program, lab, cohort, student club, or fellowship. Include year or cohort when visible."
+        },
+        "r2c_social_signal": {
+          "type": "str",
+          "description": "Public social interactions each has made toward the other on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar. Include replies, reposts, quote tweets, and visible likes. Cite the specific post URL."
+        },
+        "r2c_public_discourse": {
+          "type": "str",
+          "description": "Public threads where both engaged: Hacker News comments, Reddit threads, GitHub issues or PR reviews, Discord or Slack community transcripts if indexed, Lobsters, Stack Overflow. Cite the thread URL."
+        },
+        "r2c_event_colocation": {
+          "type": "str",
+          "description": "Same conference, meetup, hackathon, podcast, panel, or workshop. Include event name and date. Panel co-appearances and co-interviews count."
+        },
+        "r2c_public_recognition": {
+          "type": "str",
+          "description": "One person has publicly thanked, cited, endorsed, or recommended the other. Include the specific post, acknowledgment, testimonial, or recommendation URL."
+        },
+        "c2t_project_collaboration": {
+          "type": "str",
+          "description": "A specific co-authored repository, paper, hackathon project, commit history, or shipped product. Include repo or project name and role or contribution counts if visible."
+        },
+        "c2t_work_overlap": {
+          "type": "str",
+          "description": "Shared employer with role and date range when both people were there. Call out team or org overlap if cited."
+        },
+        "c2t_education_overlap": {
+          "type": "str",
+          "description": "Same school, program, lab, cohort, student club, or fellowship. Include year or cohort when visible."
+        },
+        "c2t_social_signal": {
+          "type": "str",
+          "description": "Public social interactions each has made toward the other on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar. Include replies, reposts, quote tweets, and visible likes. Cite the specific post URL."
+        },
+        "c2t_public_discourse": {
+          "type": "str",
+          "description": "Public threads where both engaged: Hacker News comments, Reddit threads, GitHub issues or PR reviews, Discord or Slack community transcripts if indexed, Lobsters, Stack Overflow. Cite the thread URL."
+        },
+        "c2t_event_colocation": {
+          "type": "str",
+          "description": "Same conference, meetup, hackathon, podcast, panel, or workshop. Include event name and date. Panel co-appearances and co-interviews count."
+        },
+        "c2t_public_recognition": {
+          "type": "str",
+          "description": "One person has publicly thanked, cited, endorsed, or recommended the other. Include the specific post, acknowledgment, testimonial, or recommendation URL."
+        }
+      },
+      "schema_order": [
+        "connector_name",
+        "connector_profile_url",
+        "target_profile_url",
+        "route_type",
+        "relationship_date",
+        "r2c_project_collaboration",
+        "r2c_work_overlap",
+        "r2c_education_overlap",
+        "r2c_social_signal",
+        "r2c_public_discourse",
+        "r2c_event_colocation",
+        "r2c_public_recognition",
+        "c2t_project_collaboration",
+        "c2t_work_overlap",
+        "c2t_education_overlap",
+        "c2t_social_signal",
+        "c2t_public_discourse",
+        "c2t_event_colocation",
+        "c2t_public_recognition"
+      ],
+      "target_count": 3,
+      "created_at": "2026-12-05T21:11:06.255643+00:00",
+      "updated_at": "2026-12-05T21:11:20.716704+00:00"
+    },
+    "offset": 0
+  }
+}

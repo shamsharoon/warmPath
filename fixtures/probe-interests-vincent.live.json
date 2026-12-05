@@ -1,0 +1,579 @@
+{
+  "task_id": "e07e3a6f729f4ddb",
+  "person": {
+    "profileUrl": "https://github.com/vinceklw",
+    "name": "Vincent Wong"
+  },
+  "output": {
+    "total": 10,
+    "rows": [
+      {
+        "topic": {
+          "value": "AI video editing",
+          "reasoning": "The page lists a project described as AI-powered video editing, so the topic label is AI video editing.",
+          "source_id": "57533",
+          "evidence": [
+            [
+              "57533",
+              "CutOS — cursor for video editing ai-powered video editing made simple"
+            ]
+          ]
+        },
+        "summary": {
+          "value": "Created CutOS, an AI-powered video editing project described as \"cursor for video editing ai-powered video editing made simple.\"",
+          "reasoning": "The portfolio page lists CutOS as a project, an AI-powered video editing tool, showing the person's engagement with AI video editing.",
+          "source_id": "57533",
+          "evidence": [
+            [
+              "57533",
+              "CutOS — cursor for video editing ai-powered video editing made simple"
+            ]
+          ]
+        },
+        "evidence_type": {
+          "value": "project_page",
+          "reasoning": "The page is a personal portfolio listing projects, and it describes AI video editing as a project entry.",
+          "source_id": "57533",
+          "evidence": [
+            [
+              "57533",
+              "CutOS — cursor for video editing ai-powered video editing made simple"
+            ]
+          ]
+        },
+        "surface": {
+          "value": "personal_site",
+          "reasoning": "The page is a personal portfolio site (vinceklwong.com) mentioning AI video editing via the CutOS project.",
+          "source_id": "57533",
+          "evidence": [
+            [
+              "57533",
+              "Vincent's Portfolio"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://vinceklwong.com/"
+        },
+        "date": {
+          "value": "recheck"
+        }
+      },
+      {
+        "topic": {
+          "value": "ai-powered file system",
+          "reasoning": "The page lists a project described as an ai-powered file system for talking to documents, which is the closest topic label for AI file systems.",
+          "source_id": "57533",
+          "evidence": [
+            [
+              "57533",
+              "volt! — ai-powered file system enable talking to your documents"
+            ]
+          ]
+        },
+        "summary": {
+          "value": "Built volt!, an AI-powered file system that enables talking to your documents.",
+          "reasoning": "The portfolio page lists volt! as a project described as an AI-powered file system for talking to documents.",
+          "source_id": "57533",
+          "evidence": [
+            [
+              "57533",
+              "volt! — ai-powered file system enable talking to your documents"
+            ]
+          ]
+        },
+        "evidence_type": {
+          "value": "project_page",
+          "reasoning": "The page is a personal portfolio listing 'volt!' as a project, so the evidence shape is a project page.",
+          "source_id": "57533",
+          "evidence": [
+            [
+              "57533",
+              "volt! — ai-powered file system enable talking to your documents"
+            ]
+          ]
+        },
+        "surface": {
+          "value": "personal_site",
+          "reasoning": "The page is a personal portfolio site (vinceklwong.com) listing the AI file system project 'volt!', so the evidence lives on a personal site.",
+          "source_id": "57533",
+          "evidence": [
+            [
+              "57533",
+              "Vincent's Portfolio"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://vinceklwong.com/"
+        },
+        "date": {
+          "value": "recheck"
+        }
+      },
+      {
+        "topic": {
+          "value": "computer vision math learning",
+          "reasoning": "The page describes a camera-based app for learning elementary math, supporting the topic label.",
+          "source_id": "ee7e9",
+          "evidence": [
+            [
+              "ee7e9",
+              "handArithmetic is a web app that makes learning elementary math fun & interactive. It uses a camera to detect the number of fingers the user holds up to solve basic math problems such as addition and subtraction."
+            ]
+          ]
+        },
+        "summary": {
+          "value": "handArithmetic is a web app that makes learning elementary math fun & interactive, using a camera to detect the number of fingers the user holds up to solve basic math problems such as addition and subtraction.",
+          "reasoning": "The page describes the handArithmetic project, which combines computer vision hand gesture recognition with elementary math learning.",
+          "source_id": "ee7e9",
+          "evidence": [
+            [
+              "ee7e9",
+              "handArithmetic is a web app that makes learning elementary math fun & interactive. It uses a camera to detect the number of fingers the user holds up to solve basic math problems such as addition and subtraction."
+            ]
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "reasoning": "The page is a GitHub repository page for handArithmetic, a computer vision math learning app.",
+          "source_id": "ee7e9",
+          "evidence": [
+            [
+              "ee7e9",
+              "# VinceKLW/handArithmetic"
+            ]
+          ]
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub repository (VinceKLW/handArithmetic) describing a computer-vision hand-gesture math learning app, so the evidence lives on github.",
+          "source_id": "ee7e9",
+          "evidence": [
+            [
+              "ee7e9",
+              "handArithmetic is a web app that makes learning elementary math fun & interactive. It uses a camera to detect the number of fingers the user holds up to solve basic math problems such as addition and subtraction."
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/vinceklw/handArithmetic"
+        },
+        "date": {
+          "value": "2024-10",
+          "source_id": "ee7e9"
+        }
+      },
+      {
+        "topic": {
+          "value": "cross-platform desktop + Python APIs",
+          "reasoning": "The page describes an Electron desktop app with a FastAPI (Python) backend, matching the cross-platform desktop + Python APIs topic.",
+          "source_id": "ed792",
+          "evidence": [
+            [
+              "ed792",
+              "A full-stack desktop application that combines an Electron frontend with a FastAPI backend, packaged as a single executable."
+            ]
+          ]
+        },
+        "summary": {
+          "value": "A full-stack desktop application that combines an Electron frontend with a FastAPI backend, packaged as a single executable.",
+          "reasoning": "The README describes the project as an Electron + FastAPI integrated desktop application packaged as a single executable.",
+          "source_id": "ed792",
+          "evidence": [
+            [
+              "ed792",
+              "A full-stack desktop application that combines an Electron frontend with a FastAPI backend, packaged as a single executable."
+            ]
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "reasoning": "The page is a GitHub repository page with stars, forks, languages, and a README describing the project.",
+          "source_id": "ed792",
+          "evidence": [
+            [
+              "ed792",
+              "# VinceKLW/electron-fastapi-exe"
+            ]
+          ]
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub repository page for a cross-platform desktop app combining Electron and FastAPI.",
+          "source_id": "ed792",
+          "evidence": [
+            [
+              "ed792",
+              "# VinceKLW/electron-fastapi-exe"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/vinceklw/electron-fastapi-exe"
+        },
+        "date": {
+          "value": "2025-08",
+          "source_id": "ed792"
+        }
+      },
+      {
+        "topic": {
+          "value": "student personal websites",
+          "reasoning": "The page describes a webring of personal sites from Ontario Tech University students, so the topic is student personal websites.",
+          "source_id": "826c8",
+          "evidence": [
+            [
+              "826c8",
+              "A webring connecting personal sites from students at Ontario Tech University."
+            ]
+          ]
+        },
+        "summary": {
+          "value": "A webring connecting personal sites from students at Ontario Tech University.",
+          "reasoning": "The README describes the project as a webring linking students' personal sites at Ontario Tech University.",
+          "source_id": "826c8",
+          "evidence": [
+            [
+              "826c8",
+              "A webring connecting personal sites from students at Ontario Tech University."
+            ]
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "reasoning": "The page is a GitHub repository page for otu-webring, so the evidence type is a repository.",
+          "source_id": "826c8",
+          "evidence": [
+            [
+              "826c8",
+              "# VinceKLW/otu-webring"
+            ]
+          ]
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub repository (VinceKLW/otu-webring) with stars, forks, and a README, so the evidence lives on github.",
+          "source_id": "826c8",
+          "evidence": [
+            [
+              "826c8",
+              "VinceKLW/otu-webring"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/vinceklw/otu-webring"
+        },
+        "date": {
+          "value": "recheck"
+        }
+      },
+      {
+        "topic": {
+          "value": "AI agents for security response",
+          "reasoning": "The page describes an AI agent (suture) that performs security incident recovery, supporting the topic label.",
+          "source_id": "bb07a",
+          "evidence": [
+            [
+              "bb07a",
+              "suture cleans up after a security incident and actually finishes the job, even when its own worker dies halfway through."
+            ]
+          ]
+        },
+        "summary": {
+          "value": "The project's README describes suture, an AI agent system that cleans up after a security incident by rotating leaked AWS keys, fixing broken builds, and notifying owners, with crash-proof, verified recovery steps.",
+          "reasoning": "The page is a project README describing an AI agent for security incident response, not a person's statements, so the summary reflects the project's described purpose.",
+          "source_id": "bb07a",
+          "evidence": [
+            [
+              "bb07a",
+              "**suture** cleans up after a security incident and actually finishes the job, even when its own worker dies halfway through."
+            ]
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "reasoning": "The page is a GitHub repository page for VinceKLW/suture, a project about an AI agent that cleans up after security incidents, so the evidence type is a repository.",
+          "source_id": "bb07a",
+          "evidence": [
+            [
+              "bb07a",
+              "# VinceKLW/suture"
+            ]
+          ]
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub repository README for VinceKLW/suture, an agent that cleans up after a security incident, so the evidence lives on github.",
+          "source_id": "bb07a",
+          "evidence": [
+            [
+              "bb07a",
+              "git clone https://github.com/VinceKLW/Suture.git"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/vinceklw/suture"
+        },
+        "date": {
+          "value": "recheck"
+        }
+      },
+      {
+        "topic": {
+          "value": "binary number arithmetic",
+          "reasoning": "The README describes the project as a calculator performing arithmetic operations on binary numbers.",
+          "source_id": "c34b2",
+          "evidence": [
+            [
+              "c34b2",
+              "This tool is designed to perform arithmetic operations using binary numbers."
+            ]
+          ]
+        },
+        "summary": {
+          "value": "Co-developed a Binary Calculator tool designed to perform arithmetic operations using binary numbers.",
+          "reasoning": "The README describes the project as a binary calculator for arithmetic operations, co-created by Vincent Wong and Shams Haroon.",
+          "source_id": "c34b2",
+          "evidence": [
+            [
+              "c34b2",
+              "Welcome to our Binary Calculator project! This tool is designed to perform arithmetic operations using binary numbers."
+            ]
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "reasoning": "The page is a GitHub repository page for the binaryProject, showing stars, forks, languages, and a README.",
+          "source_id": "c34b2",
+          "evidence": [
+            [
+              "c34b2",
+              "# VinceKLW/binaryProject"
+            ]
+          ]
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub repository README for the binary calculator project, so the evidence lives on github.",
+          "source_id": "c34b2",
+          "evidence": [
+            [
+              "c34b2",
+              "git clone https://github.com/VinceKLW/binaryProject"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/vinceklw/binaryProject"
+        },
+        "date": {
+          "value": "recheck"
+        }
+      },
+      {
+        "topic": {
+          "value": "VR shopping with AI assistant",
+          "reasoning": "The README describes a VR shopping experience with an AI-powered shopping assistant, matching the entity's topic.",
+          "source_id": "47aad",
+          "evidence": [
+            [
+              "47aad",
+              "An immersive VR shopping experience built for **Meta Quest 3 🥽**, powered by **Shopify Storefront API 🚀**. Step into a virtual store where products come to life, complete with an **AI-powered shopping assistant**!"
+            ]
+          ]
+        },
+        "summary": {
+          "value": "The person built \"Sho ify,\" an immersive VR shopping experience for Meta Quest 3 powered by the Shopify Storefront API, featuring an AI-powered shopping assistant named \"Shoppy.\"",
+          "reasoning": "The README describes the project as a VR shopping experience with an AI-powered shopping assistant, though it is a team hackathon project rather than clearly one person's individual statement.",
+          "source_id": "47aad",
+          "evidence": [
+            [
+              "47aad",
+              "An immersive VR shopping experience built for **Meta Quest 3 🥽**, powered by **Shopify Storefront API 🚀**. Step into a virtual store where products come to life, complete with an **AI-powered shopping assistant**!"
+            ]
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "reasoning": "The page is a GitHub repository page (with stars, forks, languages, and README) describing the VR shopping project with an AI assistant.",
+          "source_id": "47aad",
+          "evidence": [
+            [
+              "47aad",
+              "# VinceKLW/uoft-13"
+            ]
+          ]
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub repository README (VinceKLW/uoft-13) describing the VR shopping experience with AI assistant, so the evidence lives on github.",
+          "source_id": "47aad",
+          "evidence": [
+            [
+              "47aad",
+              "Youtube: https://youtu.be/rSQTpfXWax8\n\nDevpost: https://devpost.com/software/sho-ify"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/vinceklw/uoft-13"
+        },
+        "date": {
+          "value": "recheck"
+        }
+      },
+      {
+        "topic": {
+          "value": "autonomous incident recovery agents",
+          "reasoning": "The page describes an autonomous incident recovery agent, a specific autonomous AI agent topic.",
+          "source_id": "03faf",
+          "evidence": [
+            [
+              "03faf",
+              "Our project, suture, an autonomous incident recovery agent that persists through failures, and learns from its own experiences!"
+            ]
+          ]
+        },
+        "summary": {
+          "value": "Won $9,200 at MongoDB's hackathon with suture, an autonomous incident recovery agent that persists through failures and learns from its own experiences.",
+          "reasoning": "The post shows Vincent Wong built and won a hackathon prize with an autonomous incident recovery agent, an autonomous AI agent project.",
+          "source_id": "03faf",
+          "evidence": [
+            [
+              "03faf",
+              "Our project, suture, an autonomous incident recovery agent that persists through failures, and learns from its own experiences!"
+            ]
+          ]
+        },
+        "evidence_type": {
+          "value": "post",
+          "reasoning": "The page is a LinkedIn post by Vincent Wong with post_text, reactions, and comments, so the evidence shape is a post.",
+          "source_id": "03faf",
+          "evidence": [
+            [
+              "03faf",
+              "🤏 We won $9,200 at MongoDB's hackathon! \n\nOur project, suture, an autonomous incident recovery agent that persists through failures, and learns from its own experiences! \n\n⚙️ GitHub: https://lnkd.in/gQy5-7Hq \n✉️ Gallery: https://lnkd.in/g3mNEwSN \n\n#mongodb #elevenlabs #hackathon"
+            ]
+          ]
+        },
+        "surface": {
+          "value": "linkedin",
+          "reasoning": "The page is a LinkedIn post (post_url on linkedin.com) about an autonomous incident recovery agent, so the evidence lives on LinkedIn.",
+          "source_id": "03faf",
+          "evidence": [
+            [
+              "03faf",
+              "🤙 We won $9,200 at MongoDB's hackathon!"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/vinceklwong_mongodb-elevenlabs-hackathon-activity-7528285615361118208-oQhN"
+        },
+        "date": {
+          "value": "2026-11",
+          "source_id": "03faf"
+        }
+      },
+      {
+        "topic": {
+          "value": "VR commerce shopping",
+          "reasoning": "The page describes a VR shopping experience powered by Shopify, indicating the topic is VR commerce/shopping.",
+          "source_id": "193d3",
+          "evidence": [
+            [
+              "193d3",
+              "An immersive VR shopping experience built for Meta Quest 3 🥽, powered by Shopify Storefront API 🚀."
+            ]
+          ]
+        },
+        "summary": {
+          "value": "An immersive VR shopping experience built for Meta Quest 3, powered by Shopify Storefront API, where products come to life in a virtual store with an AI-powered shopping assistant.",
+          "reasoning": "The page describes the Sho ify project as a VR shopping experience built on the Shopify Storefront API for Meta Quest 3.",
+          "source_id": "193d3",
+          "evidence": [
+            [
+              "193d3",
+              "An immersive VR shopping experience built for Meta Quest 3 🥽, powered by Shopify Storefront API 🚀. Step into a virtual store where products come to life, complete with an AI-powered shopping assistant!"
+            ]
+          ]
+        },
+        "evidence_type": {
+          "value": "project_page",
+          "reasoning": "The page is a Devpost project submission page for the VR shopping project, making it a project_page.",
+          "source_id": "193d3",
+          "evidence": [
+            [
+              "193d3",
+              "Sho ify | Devpost"
+            ]
+          ]
+        },
+        "surface": {
+          "value": "devpost",
+          "reasoning": "The page is a Devpost project page for the VR commerce project Sho ify, so the evidence lives on devpost.",
+          "source_id": "193d3",
+          "evidence": [
+            [
+              "193d3",
+              "Sho ify | Devpost"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://devpost.com/software/sho-ify"
+        },
+        "date": {
+          "value": "recheck"
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "topic": {
+          "type": "str",
+          "description": "Short label for the interest or topic (3-6 words). Examples: 'vector databases', 'running training plans', 'swift ios development'."
+        },
+        "summary": {
+          "type": "str",
+          "description": "One-sentence summary of what the person says or has engaged with on this topic."
+        },
+        "evidence_type": {
+          "type": "str",
+          "description": "The shape of the evidence: 'post', 'comment', 'like', 'repost', 'repository', 'blog_article', 'talk', 'profile_bio', 'project_page'."
+        },
+        "surface": {
+          "type": "str",
+          "description": "Where the evidence lives: 'linkedin', 'x_twitter', 'bluesky', 'threads', 'github', 'personal_site', 'devpost', 'hackernews', 'reddit', 'medium', 'youtube', 'podcast'."
+        },
+        "topic_source_url": {
+          "type": "url",
+          "description": "Direct public URL of the specific post, comment, repo, article, or page that evidences this topic."
+        },
+        "date": {
+          "type": "date",
+          "description": "Date of the evidence item (YYYY-MM or YYYY-MM-DD) when visible."
+        }
+      },
+      "schema_order": [
+        "topic",
+        "summary",
+        "evidence_type",
+        "surface",
+        "topic_source_url",
+        "date"
+      ],
+      "target_count": 10,
+      "created_at": "2026-12-05T21:36:46.188547+00:00",
+      "updated_at": "2026-12-05T21:37:04.240179+00:00"
+    },
+    "offset": 0
+  }
+}

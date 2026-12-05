@@ -41,7 +41,7 @@ export function plazaLayout(result: PathResult): { spots: Spot[]; radius: number
   for (let ring = 2; ring <= 3; ring += 1) {
     const next: string[] = [];
     for (const parent of frontier) {
-      const children = tiesOf(parent)
+      const children = (result.ties?.[parent] ?? tiesOf(parent))
         .map((hop) => hop.to)
         .filter((id) => !spots.has(id) && !next.includes(id));
       const base = angles.get(parent) ?? 0;

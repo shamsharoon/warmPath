@@ -4,7 +4,7 @@ import type { EveMessage, EveToolPart } from "eve/react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, Check, Search, Sparkles, Square, SquarePen, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { PathMark } from "./path-mark";
+import { PathAvatar } from "./path-avatar";
 
 // Path: the assistant panel. Plain replies, one quiet line per tool step,
 // suggestions that sit right above the composer.
@@ -12,6 +12,10 @@ import { PathMark } from "./path-mark";
 const TOOL_STEPS: Record<string, { running: string; done: string }> = {
   find_warm_path: { running: "Searching your network", done: "Searched your network" },
   autumn_get_credits: { running: "Checking Autumn credits", done: "Checked Autumn credits" },
+  get_warm_lead: { running: "Researching a warm lead on Autumn", done: "Found a warm lead" },
+  get_information: { running: "Looking this person up on Autumn", done: "Pulled their public info" },
+  research_my_network: { running: "Mapping your network on Autumn", done: "Mapped your network" },
+  find_people_for_goal: { running: "Searching Autumn for people who fit", done: "Found candidates on Autumn" },
 };
 
 const FOLLOW_UPS = ["Draft the ask", "Why this route?", "Who else could help?"];
@@ -108,24 +112,28 @@ export function ChatPanel({
 
   return (
     <aside className="flex h-full min-h-0 flex-col rounded-2xl bg-card">
-      <header className="flex items-center justify-between px-4 pt-3.5 pb-1">
+      {/* Fixed height, and the new-chat button keeps its space even when
+          hidden, so nothing shifts when the first message arrives. */}
+      <header className="flex h-12 shrink-0 items-center justify-between pr-2.5 pl-4 pt-1">
         <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-          <PathMark className="size-5" />
+          <PathAvatar className="size-6" />
           Path
         </h2>
-        {messages.length > 0 ? (
-          <button
-            type="button"
-            onClick={onClear}
-            aria-label="New chat"
-            className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
-          >
-            <SquarePen className="size-4" />
-          </button>
-        ) : null}
+        <button
+          type="button"
+          onClick={onClear}
+          aria-label="New chat"
+          aria-hidden={messages.length === 0}
+          tabIndex={messages.length === 0 ? -1 : 0}
+          className={`grid size-8 place-items-center rounded-full text-muted-foreground transition-opacity hover:bg-foreground/[0.06] hover:text-foreground ${
+            messages.length === 0 ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
+        >
+          <SquarePen className="size-4" />
+        </button>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3 [scrollbar-gutter:stable]">
         {messages.length === 0 ? (
           <div className="mt-auto flex flex-col gap-4">
             <motion.div
@@ -134,6 +142,7 @@ export function ChatPanel({
               transition={{ duration: 0.4, ease: EASE }}
               className="flex flex-col gap-1.5 px-1"
             >
+              <PathAvatar className="mb-2 size-12" />
               <p className="text-[20px] leading-tight font-semibold tracking-tight">
                 Hi, I&apos;m Path
               </p>

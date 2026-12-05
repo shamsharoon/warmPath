@@ -23,6 +23,9 @@ export type AutumnRow = {
   cells: Record<string, AutumnCellValue>;
   // Source URL for each cell, keyed by column name.
   sources: Record<string, string | null>;
+  // The row exactly as Autumn sent it. The graph normalizer reads cells,
+  // source ids, and `_sources` from here.
+  raw: Record<string, unknown>;
 };
 
 export type AutumnRowsPage = {

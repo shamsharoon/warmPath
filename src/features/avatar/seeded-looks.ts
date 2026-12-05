@@ -1,9 +1,10 @@
 import type { Look } from "@/features/plaza/look";
 
-// PROTOTYPE ONLY (mii-spike): looks generated from real headshots by
-// src/features/avatar/photo.ts, keyed by person id. Drop before merging to main.
+// Plaza prototype (flag only): looks generated from real headshots by
+// src/features/avatar/photo.ts, keyed by live person id (the profile URL's
+// last segment). Ali Shamsi is github.com/shambo2.
 export const SEEDED_LOOKS: Record<string, Look> = {
-  ali: {
+  shambo2: {
     "face": {
       "shape": "oval",
       "skin": "#efbd98",
