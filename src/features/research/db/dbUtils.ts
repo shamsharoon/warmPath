@@ -14,6 +14,17 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 type SaveFailure = DBError | NotConnectedError;
 
+export type PersonRef = { profileUrl: string; name: string | null };
+
+export type Claim = {
+  from: string;
+  to: string;
+  type: string | null;
+  date: string | null;
+  evidence: string | null;
+  sourceUrl: string | null;
+};
+
 type RelationshipRow = {
   key: string;
   from_profile_url: string;
@@ -33,6 +44,8 @@ const savedPersonSchema = z.object({
 
 export type SavedPerson = z.infer<typeof savedPersonSchema>;
 
+const PERSON_COLUMNS = "profile_url, name, info, info_updated_at";
+
 function relationshipKey(row: Omit<RelationshipRow, "key">): string {
   const parts = [
     row.from_profile_url,
@@ -44,43 +57,59 @@ function relationshipKey(row: Omit<RelationshipRow, "key">): string {
   return createHash("sha256").update(parts.join("\n")).digest("hex");
 }
 
-// Every person and every sourced claim in the graph. Claims with no
-// evidence and no source say nothing, so they are skipped. So are claims
-// between a person and themselves: Autumn sometimes lists the requester as
-// their own connector, and the table rejects those rows.
-function graphToRows(graph: Graph) {
+function parsePerson(data: unknown): Result<SavedPerson, DBError> {
+  const parsed = savedPersonSchema.safeParse(data);
+  if (!parsed.success) {
+    return Err(new DBError(parsed.error, "Saved person has an unexpected shape."));
+  }
+  return Ok(parsed.data);
+}
+
+// Saves people and the claims between them. Profile URLs are lower-cased.
+// Claims with no evidence and no source say nothing, so they are skipped.
+// So are claims between a person and themselves: Autumn sometimes lists
+// the requester as their own connector, and the table rejects those rows.
+async function savePeopleAndClaims(
+  people: PersonRef[],
+  claims: Claim[],
+): Promise<Result<{ people: number; newRelationships: number }, SaveFailure>> {
   const names = new Map<string, string | null>();
-  for (const person of Object.values(graph.people)) {
-    names.set(person.id, person.name);
+  for (const person of people) {
+    const id = personIdFromUrl(person.profileUrl);
+    if (id === null) {
+      continue;
+    }
+    if (person.name !== null || !names.has(id)) {
+      names.set(id, person.name);
+    }
   }
 
   const relationships: RelationshipRow[] = [];
-  for (const edge of graph.edges) {
-    for (const observation of edge.observations) {
-      if (observation.summary === null && observation.sourceUrl === null) {
-        continue;
-      }
-      const [from, to] = observation.pair;
-      if (from === to) {
-        continue;
-      }
-      if (!names.has(from)) {
-        names.set(from, null);
-      }
-      if (!names.has(to)) {
-        names.set(to, null);
-      }
-
-      const row = {
-        from_profile_url: from,
-        to_profile_url: to,
-        type: observation.relationshipType ?? observation.kind,
-        date: observation.date,
-        evidence: observation.summary,
-        source_url: observation.sourceUrl,
-      };
-      relationships.push({ ...row, key: relationshipKey(row) });
+  for (const claim of claims) {
+    const from = personIdFromUrl(claim.from);
+    const to = personIdFromUrl(claim.to);
+    if (from === null || to === null || from === to) {
+      continue;
     }
+    if (claim.evidence === null && claim.sourceUrl === null) {
+      continue;
+    }
+    if (!names.has(from)) {
+      names.set(from, null);
+    }
+    if (!names.has(to)) {
+      names.set(to, null);
+    }
+
+    const row = {
+      from_profile_url: from,
+      to_profile_url: to,
+      type: claim.type,
+      date: claim.date,
+      evidence: claim.evidence,
+      source_url: claim.sourceUrl,
+    };
+    relationships.push({ ...row, key: relationshipKey(row) });
   }
 
   const named: { profile_url: string; name: string }[] = [];
@@ -93,49 +122,73 @@ function graphToRows(graph: Graph) {
     }
   }
 
-  return { named, unnamed, relationships };
-}
-
-async function saveGraph(
-  graph: Graph,
-): Promise<Result<{ people: number; newRelationships: number }, SaveFailure>> {
   const client = createAdminClient();
   if (client.err) {
     return Err(client.val);
   }
   const db = client.val;
-  const rows = graphToRows(graph);
 
   // A name we found replaces an older one. A missing name never erases one.
-  const namedSaved = await db
-    .from("people")
-    .upsert(rows.named, { onConflict: "profile_url" });
-  if (namedSaved.error) {
-    return Err(new DBError(namedSaved.error, "Could not save people."));
+  if (named.length > 0) {
+    const namedSaved = await db
+      .from("people")
+      .upsert(named, { onConflict: "profile_url" });
+    if (namedSaved.error) {
+      return Err(new DBError(namedSaved.error, "Could not save people."));
+    }
   }
-  const unnamedSaved = await db
-    .from("people")
-    .upsert(rows.unnamed, { onConflict: "profile_url", ignoreDuplicates: true });
-  if (unnamedSaved.error) {
-    return Err(new DBError(unnamedSaved.error, "Could not save people."));
-  }
-
-  const relationshipsSaved = await db
-    .from("relationships")
-    .upsert(rows.relationships, { onConflict: "key", ignoreDuplicates: true })
-    .select("id");
-  if (relationshipsSaved.error) {
-    return Err(
-      new DBError(relationshipsSaved.error, "Could not save relationships."),
-    );
+  if (unnamed.length > 0) {
+    const unnamedSaved = await db
+      .from("people")
+      .upsert(unnamed, { onConflict: "profile_url", ignoreDuplicates: true });
+    if (unnamedSaved.error) {
+      return Err(new DBError(unnamedSaved.error, "Could not save people."));
+    }
   }
 
-  return Ok({
-    people: rows.named.length + rows.unnamed.length,
-    newRelationships: relationshipsSaved.data.length,
-  });
+  let newRelationships = 0;
+  if (relationships.length > 0) {
+    const relationshipsSaved = await db
+      .from("relationships")
+      .upsert(relationships, { onConflict: "key", ignoreDuplicates: true })
+      .select("id");
+    if (relationshipsSaved.error) {
+      return Err(
+        new DBError(relationshipsSaved.error, "Could not save relationships."),
+      );
+    }
+    newRelationships = relationshipsSaved.data.length;
+  }
+
+  return Ok({ people: named.length + unnamed.length, newRelationships });
 }
 
+// Every person and every sourced claim in Vincent's graph.
+async function saveGraph(graph: Graph) {
+  const people: PersonRef[] = [];
+  for (const person of Object.values(graph.people)) {
+    people.push({ profileUrl: person.profileUrl ?? person.id, name: person.name });
+  }
+
+  const claims: Claim[] = [];
+  for (const edge of graph.edges) {
+    for (const observation of edge.observations) {
+      claims.push({
+        from: observation.pair[0],
+        to: observation.pair[1],
+        type: observation.relationshipType ?? observation.kind,
+        date: observation.date,
+        evidence: observation.summary,
+        sourceUrl: observation.sourceUrl,
+      });
+    }
+  }
+
+  return savePeopleAndClaims(people, claims);
+}
+
+// Adds to a person's saved details. New keys replace old ones with the
+// same name; other saved keys stay.
 async function savePersonInfo(input: {
   profileUrl: string;
   name: string | null;
@@ -145,6 +198,16 @@ async function savePersonInfo(input: {
   if (profileUrl === null) {
     return Err(new DBError(input, "A person needs a profile URL."));
   }
+
+  const existing = await getSavedPerson(profileUrl);
+  if (existing.err) {
+    return Err(existing.val);
+  }
+  const info: Record<string, unknown> = { ...(existing.val?.info ?? {}) };
+  for (const [key, value] of Object.entries(input.info)) {
+    info[key] = value;
+  }
+
   const client = createAdminClient();
   if (client.err) {
     return Err(client.val);
@@ -152,7 +215,7 @@ async function savePersonInfo(input: {
 
   const row: Record<string, unknown> = {
     profile_url: profileUrl,
-    info: input.info,
+    info,
     info_updated_at: new Date().toISOString(),
   };
   if (input.name !== null) {
@@ -162,16 +225,12 @@ async function savePersonInfo(input: {
   const saved = await client.val
     .from("people")
     .upsert(row, { onConflict: "profile_url" })
-    .select("profile_url, name, info, info_updated_at")
+    .select(PERSON_COLUMNS)
     .single();
   if (saved.error) {
     return Err(new DBError(saved.error, "Could not save the person."));
   }
-  const parsed = savedPersonSchema.safeParse(saved.data);
-  if (!parsed.success) {
-    return Err(new DBError(parsed.error, "Saved person has an unexpected shape."));
-  }
-  return Ok(parsed.data);
+  return parsePerson(saved.data);
 }
 
 // Null when we have never saved this person.
@@ -189,7 +248,7 @@ async function getSavedPerson(
 
   const found = await client.val
     .from("people")
-    .select("profile_url, name, info, info_updated_at")
+    .select(PERSON_COLUMNS)
     .eq("profile_url", id)
     .maybeSingle();
   if (found.error) {
@@ -198,11 +257,43 @@ async function getSavedPerson(
   if (found.data === null) {
     return Ok(null);
   }
-  const parsed = savedPersonSchema.safeParse(found.data);
-  if (!parsed.success) {
-    return Err(new DBError(parsed.error, "Saved person has an unexpected shape."));
-  }
-  return Ok(parsed.data);
+  return parsePerson(found.data);
 }
 
-export const DB_UTILS = { saveGraph, savePersonInfo, getSavedPerson };
+// Saved people whose name contains `name`, ignoring case. At most 5.
+async function findPeopleByName(
+  name: string,
+): Promise<Result<SavedPerson[], SaveFailure>> {
+  const client = createAdminClient();
+  if (client.err) {
+    return Err(client.val);
+  }
+
+  const pattern = `%${name.trim().replace(/[%_]/g, "")}%`;
+  const found = await client.val
+    .from("people")
+    .select(PERSON_COLUMNS)
+    .ilike("name", pattern)
+    .limit(5);
+  if (found.error) {
+    return Err(new DBError(found.error, "Could not search people."));
+  }
+
+  const people: SavedPerson[] = [];
+  for (const row of found.data) {
+    const person = parsePerson(row);
+    if (person.err) {
+      return Err(person.val);
+    }
+    people.push(person.val);
+  }
+  return Ok(people);
+}
+
+export const DB_UTILS = {
+  saveGraph,
+  savePeopleAndClaims,
+  savePersonInfo,
+  getSavedPerson,
+  findPeopleByName,
+};
