@@ -55,6 +55,9 @@ export type PathResult = {
   picks: { best: string | null; closest: string | null; context: string | null };
   notes: string[];
   people: Record<string, Person>;
+  // Optional precomputed map so a client component does not need to call
+  // the sync (fixture-backed) `tiesOf` when the UI has live data.
+  ties?: Record<string, Hop[]>;
 };
 
 type Cell = { value: unknown; source_id?: string | null };

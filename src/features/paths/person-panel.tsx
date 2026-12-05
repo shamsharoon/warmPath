@@ -48,8 +48,9 @@ export function PersonPanel({
   // With a search running: the links on its routes. Browsing: everyone
   // this person has a documented link with.
   const browsing = !result.target;
+  const browseTies = result.ties?.[personId] ?? tiesOf(personId);
   const links: Hop[] = browsing
-    ? tiesOf(personId).filter((hop) => hop.to !== result.owner.id)
+    ? browseTies.filter((hop) => hop.to !== result.owner.id)
     : [];
   for (const entry of browsing ? [] : everyRoute) {
     for (const hop of entry.hops) {

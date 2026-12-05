@@ -12,12 +12,33 @@ import { PersonPanel } from "./person-panel";
 
 const EXAMPLES: Record<string, string[]> = {
   personal: [
-    "Who can introduce me to Sam Rivera about an accessible search project?",
-    "Who can introduce me to Avery Lin?",
-    "Find a hackathon teammate with vector database experience",
+    "Who can introduce me to Julian Cruzet?",
+    "Who else works on pricing at Shopify?",
+    "Tell me about Jonathan McKesey",
+    "Find a teammate who's shipped something with vector databases",
   ],
   brand: ["Find a running creator for our campaign"],
 };
+
+function emptyResultFor(search: Search): PathResult {
+  const owner: PathResult["owner"] = {
+    id: "vinceklw",
+    name: "Vincent Wong",
+    profileUrl: "https://github.com/vinceklw",
+  };
+  return {
+    search,
+    owner,
+    contacts: [],
+    target: null,
+    candidates: [],
+    routes: [],
+    leads: [],
+    picks: { best: null, closest: null, context: null },
+    notes: [],
+    people: { [owner.id]: owner },
+  };
+}
 
 export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   const agent = useEveAgent();
@@ -49,10 +70,9 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
     ? latest!.search
     : (local?.search ?? { networkId, excluded: [] });
 
-  // "personal" reads Supabase via a server action. "brand" still comes from
-  // the fixture because that network isn't in Supabase yet.
+  // "personal" reads Supabase via a server action. "brand" stays on the
+  // fixture (no brand data in Supabase yet).
   const useLive = search.networkId === "personal";
-  const fallback = findPaths(search);
   const [liveResult, setLiveResult] = useState<PathResult | null>(null);
   const searchKey = JSON.stringify(search);
   useEffect(() => {
@@ -69,7 +89,11 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchKey, useLive]);
-  const result = useLive ? (liveResult ?? fallback) : fallback;
+  // Keep the last live result visible while a new fetch is in flight so we
+  // never fall back to the fixture under the personal network.
+  const result = useLive
+    ? (liveResult ?? emptyResultFor(search))
+    : findPaths(search);
 
   const everyRoute = [...result.routes, ...result.leads];
   const route =

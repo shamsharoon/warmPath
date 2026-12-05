@@ -77,7 +77,8 @@ export function PathColumns({
   const browsing = targets.length === 0;
   const shown = new Set([result.owner.id, ...result.contacts.map((c) => c.person.id)]);
   const networks = (browsing ? trail : []).map((id) => {
-    const ties = tiesOf(id).filter((hop) => !shown.has(hop.to));
+    const base = result.ties?.[id] ?? tiesOf(id);
+    const ties = base.filter((hop) => !shown.has(hop.to));
     for (const hop of ties) {
       shown.add(hop.to);
     }

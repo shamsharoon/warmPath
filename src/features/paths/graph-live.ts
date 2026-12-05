@@ -195,6 +195,18 @@ export async function tiesOf(personIdOrUrl: string): Promise<Hop[]> {
   return hops;
 }
 
+function buildTiesIndex(graph: Graph): Record<string, Hop[]> {
+  const out: Record<string, Hop[]> = {};
+  for (const edge of graph.edges) {
+    if (edge.strength <= 0 && !edge.isLead) continue;
+    const aHop = toUiHop(edge, edge.a, edge.b);
+    const bHop = toUiHop(edge, edge.b, edge.a);
+    (out[idOf(edge.a)] ??= []).push(aHop);
+    (out[idOf(edge.b)] ??= []).push(bHop);
+  }
+  return out;
+}
+
 export async function findPaths(search: Search): Promise<PathResult> {
   const requesterUrl =
     REQUESTER_BY_NETWORK[search.networkId] ?? REQUESTER_BY_NETWORK.personal;
@@ -266,5 +278,6 @@ export async function findPaths(search: Search): Promise<PathResult> {
     },
     notes,
     people,
+    ties: buildTiesIndex(filteredGraph),
   };
 }
