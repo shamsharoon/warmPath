@@ -4,11 +4,13 @@ import { runAutumnTask } from "../lib/autumn-run";
 import { resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 
-// Researches who can introduce the requester to the target, then saves and
-// ranks what Autumn found. Runs as a background task: Autumn takes minutes.
+// Finds who can introduce the requester to the target. Ranks the saved
+// relationships first (free, seconds). Only when that finds no route does it
+// research with Autumn, save the results, and rank again. Runs as a
+// background task: Autumn takes minutes.
 export default defineWorkflowTool({
   description:
-    "Research new routes from the requester to a target person with Autumn (public web research, takes several minutes, costs Autumn credits). People can be given by name only. Saves every sourced relationship it finds, then returns the ranked routes: a default recommendation, alternatives, and leads that need verifying. Use when the saved graph has no good route to the target.",
+    "Find the warmest route from the requester to a target person: a default recommendation, alternatives, and leads that need verifying, each with evidence. Checks saved relationships first (free). If none gives a route, researches with Autumn (several minutes, costs credits) and saves what it finds. People can be given by name only.",
   inputSchema: z.object({
     requester: personInputSchema.describe("The user asking for the introduction."),
     target: personInputSchema.describe("The person the user wants to reach."),
@@ -23,18 +25,32 @@ export default defineWorkflowTool({
       .max(10)
       .default(5)
       .describe("How many possible connectors Autumn should look for."),
+    refresh: z
+      .boolean()
+      .default(false)
+      .describe("Research with Autumn even if a saved route exists. Costs credits."),
   }),
   async task(input, ctx) {
     "use workflow";
     const requester = await resolvePerson(input.requester, ctx.abortSignal);
     const target = await resolvePerson(input.target, ctx.abortSignal);
+    const topic = input.topic ?? null;
+
+    if (!input.refresh) {
+      const saved = await rankSaved(requester, target, topic);
+      if (saved !== null && saved.default !== null) {
+        return { requester, target, fromSaved: true, ...saved };
+      }
+    }
+
     const brief = await buildBrief(requester, target, input.maxConnectors);
     const run = await runAutumnTask(brief, ctx.abortSignal);
     const rawRows = run.rows.map((row) => row.raw);
-    const result = await saveAndRank(rawRows, requester, target, input.topic ?? null);
+    const result = await saveAndRank(rawRows, requester, target, topic);
     return {
       requester,
       target,
+      fromSaved: false,
       autumnTaskId: run.taskId,
       creditsUsed: run.creditsUsed,
       rowsFound: run.rows.length,
@@ -58,6 +74,27 @@ async function buildBrief(
     requester: toBriefPerson(requester),
     target: toBriefPerson(target),
     targetCount: maxConnectors,
+  });
+}
+
+// Null when the saved graph can't be read; the caller then researches.
+async function rankSaved(
+  requester: ResolvedPerson,
+  target: ResolvedPerson,
+  topic: string | null,
+) {
+  "use step";
+  const { findConnection, personIdFromUrl } = await import("@/features/graph");
+  const { DB_UTILS } = await import("@/features/research/db/dbUtils");
+
+  const graph = await DB_UTILS.loadGraph(requester.profileUrl);
+  if (graph.err) {
+    return null;
+  }
+  return findConnection({
+    graph: graph.val,
+    targetId: personIdFromUrl(target.profileUrl),
+    query: topic,
   });
 }
 
@@ -87,8 +124,19 @@ async function saveAndRank(
     savedSummary = { error: saved.val.message };
   }
 
+  // Rank everything saved, not only this run, so the new research joins
+  // up with routes found before. Fall back to this run alone if the save
+  // or the read failed.
+  let rankGraph = graph;
+  if (saved.ok) {
+    const all = await DB_UTILS.loadGraph(requester.profileUrl);
+    if (all.ok) {
+      rankGraph = all.val;
+    }
+  }
+
   const ranked = await findConnection({
-    graph,
+    graph: rankGraph,
     targetId: personIdFromUrl(target.profileUrl),
     query: topic,
   });
