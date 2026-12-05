@@ -157,7 +157,7 @@ function buildPrompt(input: ConnectorBriefInput): string {
   lines.push("- `c2t_*` columns: evidence between this connector and the target.");
   lines.push("");
   lines.push(
-    "Pull from any public surface: GitHub (co-contributed repos, PR reviews, issue threads), LinkedIn (work history, mutual roles, endorsements), X/Twitter and Bluesky (replies, reposts, quote tweets, visible likes), personal sites and blogs, conference and meetup pages, podcast transcripts, YouTube appearances, Hacker News and Reddit threads, Devpost and Hackathon project pages, academic papers and co-author lists, Stack Overflow, press releases, podcast guest lists, and public endorsements or testimonials.",
+    "Check LinkedIn first for every person: /in/ profile pages, work history, endorsements, posts, article shares, visible likes and comments. Only after you have exhausted what LinkedIn says, pull from other public surfaces: X/Twitter and Bluesky (replies, reposts, quote tweets, visible likes), GitHub (co-contributed repos, PR reviews, issue threads), personal sites and blogs, conference and meetup pages, podcast transcripts, YouTube appearances, Hacker News and Reddit threads, Devpost and Hackathon project pages, academic papers and co-author lists, Stack Overflow, press releases, podcast guest lists, and public endorsements or testimonials.",
   );
   lines.push("");
   lines.push(

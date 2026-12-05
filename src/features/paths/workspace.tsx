@@ -26,15 +26,16 @@ const EXAMPLES: Record<string, string[]> = {
   brand: ["Find a running creator for our campaign"],
 };
 
+const DEFAULT_OWNER: PathResult["owner"] = {
+  id: "vinceklw",
+  name: "Vincent Wong",
+  profileUrl: "https://github.com/vinceklw",
+};
+
 function emptyResultFor(search: Search): PathResult {
-  const owner: PathResult["owner"] = {
-    id: "vinceklw",
-    name: "Vincent Wong",
-    profileUrl: "https://github.com/vinceklw",
-  };
   return {
     search,
-    owner,
+    owner: DEFAULT_OWNER,
     contacts: [],
     target: null,
     candidates: [],
@@ -42,7 +43,35 @@ function emptyResultFor(search: Search): PathResult {
     leads: [],
     picks: { best: null, closest: null, context: null },
     notes: [],
-    people: { [owner.id]: owner },
+    people: { [DEFAULT_OWNER.id]: DEFAULT_OWNER },
+  };
+}
+
+// Intermediate result shown while the server action is fetching a new target.
+// Keeps You + the chosen target on screen; no contacts, no routes — so the
+// stage never flashes an unrelated network view.
+function pendingResultFor(search: Search, knownName?: string): PathResult {
+  const targetId = search.targetId ?? "";
+  const target: PathResult["owner"] = targetId
+    ? {
+        id: targetId,
+        name: knownName ?? "",
+        profileUrl: "",
+      }
+    : DEFAULT_OWNER;
+  return {
+    search,
+    owner: DEFAULT_OWNER,
+    contacts: [],
+    target: targetId ? target : null,
+    candidates: [],
+    routes: [],
+    leads: [],
+    picks: { best: null, closest: null, context: null },
+    notes: [],
+    people: targetId
+      ? { [DEFAULT_OWNER.id]: DEFAULT_OWNER, [target.id]: target }
+      : { [DEFAULT_OWNER.id]: DEFAULT_OWNER },
   };
 }
 
@@ -100,10 +129,21 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchKey, useLive]);
-  // Keep the last live result visible while a new fetch is in flight so we
-  // never fall back to the fixture under the personal network.
+  // When the user picks a new person, the search changes instantly but the
+  // server action takes a tick to return. The *previous* liveResult has the
+  // old target (or no target) and all the old contacts — showing it would
+  // flash a full network view before the new route lands. Treat the result
+  // as pending whenever the search target no longer matches liveResult's
+  // target, and render a minimal placeholder with just You and the target.
+  const pendingTarget =
+    useLive &&
+    !!search.targetId &&
+    (!liveResult || liveResult.target?.id !== search.targetId);
+
   const result = useLive
-    ? (liveResult ?? emptyResultFor(search))
+    ? pendingTarget
+      ? pendingResultFor(search, liveResult?.people[search.targetId!]?.name)
+      : (liveResult ?? emptyResultFor(search))
     : findPaths(search);
 
   const everyRoute = [...result.routes, ...result.leads];
@@ -139,8 +179,15 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   }
 
   // Pre-interaction state: nothing has entered the stage yet. Flips on the
-  // first chat message, the first agent tool result, or any local edit.
-  const hasInteracted = fromAgent || local !== null || agent.messages.length > 0;
+  // first chat message, the first agent tool result, or any local edit, and
+  // stays flipped for the session so clearing the chat doesn't throw the
+  // user back to the landing after they've picked someone.
+  const [sawStage, setSawStage] = useState(false);
+  const hasInteracted =
+    sawStage || fromAgent || local !== null || agent.messages.length > 0;
+  useEffect(() => {
+    if (hasInteracted && !sawStage) setSawStage(true);
+  }, [hasInteracted, sawStage]);
   const landingPeople = result.contacts.map((entry) => entry.person);
 
   return (
@@ -184,9 +231,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
           ) : null}
         </div>
 
-        <span className="ml-auto rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground">
-          Mock data
-        </span>
+        <span className="ml-auto" />
         {signOut}
       </header>
 
