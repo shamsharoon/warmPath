@@ -10,6 +10,7 @@ import type {
 } from "@/features/graph/types";
 import { DBError, type NotConnectedError } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { kindForType } from "../kinds";
 
 // Saved research lives in two tables:
 // - people: one row per profile URL (lower-cased, same id the graph uses),
@@ -45,9 +46,11 @@ type RelationshipRow = {
 const savedRelationshipSchema = z.object({
   from_profile_url: z.string(),
   to_profile_url: z.string(),
+  // Null on rows written outside these tools; read it from `type` then.
   kind: z
     .enum(["documented_collaboration", "team_overlap", "shared_affiliation", "none"])
-    .catch("none"),
+    .nullable()
+    .catch(null),
   type: z.string().nullable(),
   date: z.string().nullable(),
   evidence: z.string().nullable(),
@@ -172,7 +175,12 @@ async function savePeopleAndClaims(
   if (relationships.length > 0) {
     const relationshipsSaved = await db
       .from("relationships")
-      .upsert(relationships, { onConflict: "key", ignoreDuplicates: true })
+      // Vincent's unique index (relationships_unique) covers rows written
+      // without a key too, so skip duplicates on it rather than on `key`.
+      .upsert(relationships, {
+        onConflict: "from_profile_url,to_profile_url,type,evidence,source_url",
+        ignoreDuplicates: true,
+      })
       .select("id");
     if (relationshipsSaved.error) {
       return Err(
@@ -360,7 +368,7 @@ async function loadGraph(
     observations.push({
       pair,
       projectId: row.source_url ?? row.evidence,
-      kind: row.kind,
+      kind: row.kind ?? kindForType(row.type),
       relationshipType: row.type,
       summary: row.evidence,
       sourceUrl: row.source_url,
@@ -434,7 +442,7 @@ async function getContacts(
     contacts.push({
       name: names.get(other) ?? null,
       profileUrl: other,
-      kind: row.kind,
+      kind: row.kind ?? kindForType(row.type),
       type: row.type,
       evidence: row.evidence,
       sourceUrl: row.source_url,
