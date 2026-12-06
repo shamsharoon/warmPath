@@ -27,7 +27,7 @@ export default defineWorkflowTool({
       .int()
       .min(1)
       .max(10)
-      .default(3)
+      .default(5)
       .describe("How many possible connectors Autumn should look for."),
     refresh: z
       .boolean()

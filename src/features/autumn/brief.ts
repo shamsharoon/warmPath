@@ -151,17 +151,19 @@ function buildPrompt(input: ConnectorBriefInput): string {
   }
   lines.push("");
   lines.push(
-    "Each connector row needs at least one solid, cited piece of evidence for each hop. Fill other evidence columns only when you find them on the way; do not go looking for every kind:",
+    "Each hop of a connector row must have at least one qualifying piece of cited evidence. Qualifying kinds, strongest first: project_collaboration (a repo both contributed to, a project built together, the same hackathon team, a co-authored paper), work_overlap (same employer with overlapping dates, best on the same team), event_colocation, public_recognition, social_signal, public_discourse. Same school or program (education_overlap) alone does NOT qualify a hop: record it, but keep searching that hop for a qualifying kind. Look for project_collaboration first on every hop.",
   );
+  lines.push("");
+  lines.push("Columns:");
   lines.push("- `r2c_*` columns: evidence between the requester and this connector.");
   lines.push("- `c2t_*` columns: evidence between this connector and the target.");
   lines.push("");
   lines.push(
-    "Where to look: start with GitHub (shared repos and contributors) and LinkedIn (shared employers, schools, and teams) for both people. Use other public sources (Devpost, conference pages, papers, personal sites, X) only for a hop that still has no evidence.",
+    "Where to look, in this order: GitHub (each person's repos and their contributor lists, shared organizations), Devpost and hackathon pages (team members on the same project), LinkedIn (employers with dates, teams, recommendations, posts that name the other person), then other public sources (papers, conference pages, personal sites, X, Hacker News).",
   );
   lines.push("");
   lines.push(
-    "Work fast: run one wave of searches, then save each connector as soon as both hops have evidence. Do not re-check saved rows.",
+    "Fill every evidence column you find along the way, each with its source URL. Save a connector as soon as both hops qualify. If a candidate's hop still does not qualify after those sources, drop that candidate and try another instead of saving it. Do not re-check saved rows.",
   );
   lines.push("");
   lines.push(

@@ -35,6 +35,7 @@ Autumn searches took 30s to almost 5 minutes, and the user saw nothing until the
 
 - 2026-12-05: Return once 75% of the asked rows are saved and stop Autumn (Shams: don't wait on the last row). 4 of 5, 3 of 3, 3 of 4.
 - 2026-12-05: "Find more" is a new task with an "already found" list, not `continue` (see Surprises).
+- 2026-12-05: "One solid source per hop" degraded routes: Vincent → Jonathan found 0 qualifying routes of 3 (only same-school on one hop). Shams: no degradation. The connector brief now names the qualifying evidence kinds (strength 2+), says same school alone does not qualify, looks for shared projects first (GitHub contributors, Devpost, then LinkedIn), and drops a candidate instead of saving it weak; route search back to 5 connectors. Retest: 4 qualifying routes of 5 at strength 3 on both hops, 77s / 20 credits. The old deep probe (magpie, 10 connectors) found 3 of 10 in 802s / 74 credits.
 
 ## Surprises
 
