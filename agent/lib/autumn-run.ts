@@ -50,12 +50,32 @@ export type AutumnProgress = {
 };
 
 // `enough`: return once this many rows are saved (default: three quarters
-// of targetCount). `maxMs`: stop and return what was found after this long.
+// of targetCount). `isComplete`: which rows count toward `enough`; Autumn
+// saves a row as soon as it starts filling it, so a fresh row can be
+// nearly empty. `maxMs`: stop and return what was found after this long.
 //
 // There is no continue variant on purpose: once a run stops Autumn early,
 // Autumn leaves a follow-up message queued forever (seen 2026-12-05). For
 // "find more", start a new task that skips the earlier rows (readTaskRows).
-export type AutumnRunSpec = { start: AutumnStartInput; enough?: number; maxMs?: number };
+export type AutumnRunSpec = {
+  start: AutumnStartInput;
+  enough?: number;
+  isComplete?: (row: AutumnRow) => boolean;
+  maxMs?: number;
+};
+
+function completeCount(rows: AutumnRow[], isComplete?: (row: AutumnRow) => boolean): number {
+  if (!isComplete) {
+    return rows.length;
+  }
+  let count = 0;
+  for (const row of rows) {
+    if (isComplete(row)) {
+      count += 1;
+    }
+  }
+  return count;
+}
 
 export async function* streamAutumnTask(
   spec: AutumnRunSpec,
@@ -120,7 +140,7 @@ export async function* streamAutumnTask(
       }
     }
 
-    if (rows.length >= enough) {
+    if (completeCount(rows, spec.isComplete) >= enough) {
       await stopStep(taskId);
       const status = await stateStep(taskId, 0);
       return { taskId, rows, creditsUsed: status.creditsUsed, stoppedEarly: true, timedOut: false };

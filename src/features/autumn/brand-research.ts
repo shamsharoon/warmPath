@@ -1,5 +1,5 @@
 import { Err, Ok, type Result } from "ts-results";
-import type { BrandDeal } from "@/features/autumn/brand-deals-brief";
+import { hasBrandDetails, type BrandDeal } from "@/features/autumn/brand-deals-brief";
 import { DBError, type NotConnectedError } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -38,15 +38,15 @@ export async function lookupBrandDeals(
   return Ok(found);
 }
 
-// Saves only brands research actually found. A brand that came back empty
-// is not saved: one thin run must not hide a brand from everyone.
+// Saves only brands with a named contact or a paid post. An empty or
+// half-filled brand is not saved: it would stop anyone researching it.
 export async function saveBrandResearch(
   entries: { name: string; deal: BrandDeal | null }[],
   autumnTaskId: string,
 ): Promise<Result<number, Failure>> {
   const rows = [];
   for (const entry of entries) {
-    if (entry.deal === null) {
+    if (entry.deal === null || !hasBrandDetails(entry.deal)) {
       continue;
     }
     rows.push({

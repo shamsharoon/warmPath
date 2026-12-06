@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   BRAND_DEAL_COLUMN_NAMES,
   BRAND_DEAL_COLUMNS,
+  isCompleteBrandRow,
   brandDealsFromRawRows,
   buildBrandDealPrompt,
   buildNamedBrandPrompt,
@@ -314,9 +315,10 @@ async function* research(
         schemaOrder: BRAND_DEAL_COLUMN_NAMES,
         targetCount: names.length * postsPerBrand,
       },
-      // Return once there is a row per brand (a contact and one post):
+      // Return once there is a filled row per brand (a contact or a post):
       // later rows only add posts, and each takes about 20s more.
       enough: names.length,
+      isComplete: (row) => isCompleteBrandRow(row.raw),
       maxMs,
     },
     ctx.abortSignal,
@@ -556,13 +558,38 @@ async function saveDeals(
     const saved = await DB_UTILS.savePersonInfo({
       profileUrl: deal.contact.profileUrl,
       name: deal.contact.name,
-      info: { brand_deal: contactInfo(deal, creator?.profileUrl ?? null) },
+      info: {
+        brand_deal: contactInfo(deal, creator?.profileUrl ?? null),
+        ...linkedInFields(deal),
+      },
     });
     if (saved.err) {
       saveErrors.push(saved.val.message);
     }
   }
   return saveErrors;
+}
+
+// Brand research already found the contact on LinkedIn, so fill what
+// the avatar lookup (src/features/paths/linkedin-photos.ts) would ask
+// Autumn for, and mark it done so it doesn't start a second task.
+function linkedInFields(deal: BrandDeal): Record<string, unknown> {
+  const url = deal.contact.profileUrl;
+  if (url === null || !/linkedin\.com\/in\//i.test(url) || deal.contact.name === null) {
+    return {};
+  }
+  const now = new Date().toISOString();
+  const fields: Record<string, unknown> = {
+    linkedin_url: url.toLowerCase(),
+    linkedin_name: deal.contact.name,
+    linkedin_lookup_at: now,
+    linkedin_name_checked_at: now,
+  };
+  const photo = deal.contact.photoUrl;
+  if (photo && /^https:\/\//.test(photo)) {
+    fields.autumn_photo_url = photo;
+  }
+  return fields;
 }
 
 function contactInfo(deal: BrandDeal, creatorUrl: string | null) {

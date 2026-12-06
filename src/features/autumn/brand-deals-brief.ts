@@ -43,6 +43,10 @@ export const BRAND_DEAL_COLUMNS = {
     description: "That person's public profile URL: LinkedIn, then X, then personal site.",
   },
   contact_role: { type: "str", description: "That person's job title at the brand." },
+  contact_photo_url: {
+    type: "url",
+    description: "Direct image URL of that person's LinkedIn profile photo, if visible.",
+  },
 } as const;
 
 export const BRAND_DEAL_COLUMN_NAMES = Object.keys(BRAND_DEAL_COLUMNS);
@@ -163,6 +167,9 @@ export type BrandDeal = {
     name: string | null;
     profileUrl: string | null;
     role: string | null;
+    // LinkedIn photo, found with the contact so avatars need no second
+    // Autumn call. Missing on older saves.
+    photoUrl?: string | null;
   };
 };
 
@@ -238,6 +245,18 @@ function firstOf(current: string | null, next: string | null): string | null {
   return current ?? next;
 }
 
+// A row worth stopping for: it names the contact or has a paid post.
+// Autumn saves a row as soon as it starts filling it, often with only
+// the brand name.
+export function isCompleteBrandRow(row: Record<string, unknown>): boolean {
+  return rawText(row, "contact_name") !== null || rawText(row, "post_url") !== null;
+}
+
+// A brand worth showing or saving for everyone.
+export function hasBrandDetails(deal: BrandDeal): boolean {
+  return deal.contact.name !== null || deal.posts.length > 0;
+}
+
 // Reads Autumn's raw output rows (cells shaped { value, source_id }) and
 // groups the posts by brand, in the order brands first appear.
 export function brandDealsFromRawRows(rows: Record<string, unknown>[]): {
@@ -275,6 +294,7 @@ export function brandDealsFromRawRows(rows: Record<string, unknown>[]): {
         name: rawText(row, "contact_name"),
         profileUrl: lowerUrl(rawText(row, "contact_profile_url")),
         role: rawText(row, "contact_role"),
+        photoUrl: rawText(row, "contact_photo_url"),
       };
     }
 
