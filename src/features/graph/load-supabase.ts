@@ -181,16 +181,28 @@ export async function loadGraphFromSupabase(
     if (url !== kept) aliases[url] = kept;
   }
 
+  // Names and links favour LinkedIn: a merged person's LinkedIn row names
+  // them before their GitHub row does, and any row's LinkedIn becomes theirs.
+  const isLinkedIn = (url: string) => /linkedin\.com\/in\//i.test(url);
+  const linkedInOf = (row: PeopleRow): string | null => {
+    if (isLinkedIn(row.profile_url)) return row.profile_url;
+    const saved = row.info?.linkedin_url;
+    return typeof saved === "string" && isLinkedIn(saved) ? saved : null;
+  };
+  const rank = (row: PeopleRow, id: PersonId) =>
+    (isLinkedIn(row.profile_url) ? 2 : 0) + (row.profile_url === id ? 1 : 0);
   const people: Record<PersonId, Person> = {};
+  const nameRank = new Map<PersonId, number>();
   for (const row of rows) {
     const id = canonicalOf(row.profile_url);
-    const existing = people[id];
-    if (existing) {
-      existing.name ??= row.name;
-    } else {
-      people[id] = { id, name: null, profileUrl: id };
+    people[id] ??= { id, name: null, profileUrl: id };
+    const person = people[id];
+    if (row.name && rank(row, id) >= (nameRank.get(id) ?? -1)) {
+      person.name = row.name;
+      nameRank.set(id, rank(row, id));
     }
-    if (row.profile_url === id && row.name) people[id].name = row.name;
+    const linkedin = linkedInOf(row);
+    if (linkedin && (!person.linkedinUrl || isLinkedIn(row.profile_url))) person.linkedinUrl = linkedin;
   }
   // The requester may not be in the people table yet; synthesise a row so
   // path search still works.

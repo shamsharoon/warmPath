@@ -9,6 +9,9 @@ export type Person = {
   id: PersonId;
   name: string | null;
   profileUrl: string | null;
+  // Their LinkedIn profile, when any of their rows knows it. Links and names
+  // favour LinkedIn over GitHub.
+  linkedinUrl?: string | null;
 };
 
 // Strength levels come from the brief:

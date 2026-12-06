@@ -125,7 +125,9 @@ async function findLinkedIns(db: SupabaseClient, people: PersonRow[]): Promise<n
     .filter(
       (person) =>
         !person.info?.linkedin_lookup_at ||
-        (linkedInOf(person) && !person.info?.linkedin_name_checked_at),
+        (linkedInOf(person) && !person.info?.linkedin_name_checked_at) ||
+        // Found on LinkedIn but Autumn gave no name: ask once more.
+        (linkedInOf(person) && !text(person.info, "linkedin_name") && !person.info?.linkedin_name_retried_at),
     )
     .slice(0, MAX_LOOKUPS);
   if (todo.length === 0) return 0;
@@ -203,6 +205,7 @@ async function findLinkedIns(db: SupabaseClient, people: PersonRow[]): Promise<n
       linkedin_lookup_at: person.info?.linkedin_lookup_at ?? now,
       linkedin_name_checked_at: now,
     };
+    if (person.info?.linkedin_name_checked_at) info.linkedin_name_retried_at = now;
     if (isLinkedInProfile(linkedinUrl) && !info.linkedin_url) info.linkedin_url = linkedinUrl.toLowerCase();
     if (photoUrl && /^https:\/\//.test(photoUrl) && !info.autumn_photo_url) info.autumn_photo_url = photoUrl;
     const update: Record<string, unknown> = { info };

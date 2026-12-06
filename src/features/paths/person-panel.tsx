@@ -229,14 +229,14 @@ export function PersonPanel({
                 ? `No one in your graph has worked at ${person.name} yet. Path can find people who work there.`
                 : `No one in your graph has a strong enough link to ${first} yet. Path can research one on the web.`}
             </p>
-            {person.profileUrl ? (
+            {person.linkedinUrl || person.profileUrl ? (
               <a
-                href={person.profileUrl}
+                href={person.linkedinUrl || person.profileUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex w-fit items-center gap-1 text-[12px] text-brand underline-offset-2 hover:underline"
               >
-                {profileLabel(person.profileUrl)}
+                {profileLabel(person.linkedinUrl || person.profileUrl)}
                 <ArrowUpRight className="size-3" />
               </a>
             ) : null}

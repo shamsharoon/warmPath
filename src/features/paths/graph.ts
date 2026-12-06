@@ -8,7 +8,8 @@ import type { CompanyQuery } from "./company";
 import { isMockData } from "./data-mode";
 import * as mock from "./graph-mock";
 
-export type Person = { id: string; name: string; profileUrl: string };
+// linkedinUrl: their LinkedIn, when known. Shown in place of profileUrl.
+export type Person = { id: string; name: string; profileUrl: string; linkedinUrl?: string };
 
 export type Hop = {
   from: string;

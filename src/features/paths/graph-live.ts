@@ -63,11 +63,22 @@ function titleFromId(id: string): string {
     .join(" ");
 }
 
+// "linkedin.com/in/simon-gotera-8b3930" → "Simon Gotera": a better guess at
+// a name than a GitHub username. Drops number-and-hex suffixes.
+function nameFromLinkedIn(url: string | null | undefined): string | null {
+  const handle = url?.match(/linkedin\.com\/in\/([^/?#]+)/i)?.[1];
+  if (!handle) return null;
+  const words = decodeURIComponent(handle)
+    .split(/[-_]/)
+    .filter((word) => word && !/\d/.test(word));
+  return words.length >= 2 ? titleFromId(words.join("-")) : null;
+}
+
 function personFor(profileUrl: string, graphPeople: Graph["people"]): Person {
   const id = idOf(profileUrl);
   const entry = graphPeople[profileUrl];
-  const name = entry?.name ?? titleFromId(id);
-  return { id, name, profileUrl };
+  const name = entry?.name ?? nameFromLinkedIn(entry?.linkedinUrl) ?? titleFromId(id);
+  return entry?.linkedinUrl ? { id, name, profileUrl, linkedinUrl: entry.linkedinUrl } : { id, name, profileUrl };
 }
 
 function peopleIndex(graph: Graph): Record<string, Person> {
