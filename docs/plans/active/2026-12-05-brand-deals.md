@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: Layout D, creator list (Shams, from 5 mockups: brand rows, video wall, list + detail, creator list, shelves). One row per paid creator with video, brand that paid and Ask for an intro; brand chips filter; brand contacts in a short list below. Replaces the brand cards.
+
 - 2026-12-05: No Meta developer token, so no Branded Content Library for now (Shams). For design work, `NEXT_PUBLIC_MOCK_BRAND_DEALS=true` makes "Find brand deals for me" show hardcoded deals (`src/features/paths/brand-deals-mock.json`) with no agent or credits.
 
 - 2026-12-05: Instagram reels play on the card through instagram.com/<path>/embed/ (no key). Real Meta Branded Content Library data needs Meta's `branded_content_search` API with a token and an ID check; findings in `docs/research/meta-branded-content.md` (Shams chose A and C).

@@ -90,292 +90,238 @@ function OutLink({ href, children }: { href: string; children: React.ReactNode }
   );
 }
 
-function PlayBadge() {
-  return (
-    <span className="grid size-10 place-items-center rounded-full bg-black/65 text-white backdrop-blur-sm transition-transform duration-150 group-hover:scale-105">
-      <Play className="ml-0.5 size-4 fill-current" />
-    </span>
-  );
-}
-
-// The sponsored video itself. YouTube and Instagram posts play on the
-// card when clicked; anything else links out.
-function PostVideo({ post }: { post: SponsoredPost }) {
-  const [playing, setPlaying] = useState(false);
+// The video for the row that's open: YouTube or Instagram plays, anything
+// else links out.
+function PostPlayer({ post }: { post: SponsoredPost }) {
   const videoId = youTubeVideoId(post.url);
   const instagramPath = instagramPostPath(post.url);
-  const label = `Play ${post.title ?? "sponsored video"}`;
-  const frame = "w-full rounded-lg bg-foreground/[0.06]";
-
+  const frame = "rounded-lg bg-foreground/[0.06]";
   if (videoId !== null) {
-    if (playing) {
-      return (
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
-          title={post.title ?? "Sponsored video"}
-          allow="autoplay; encrypted-media; picture-in-picture"
-          allowFullScreen
-          className={`aspect-video ${frame}`}
-        />
-      );
-    }
     return (
-      <button
-        type="button"
-        onClick={() => setPlaying(true)}
-        aria-label={label}
-        className={`group relative block aspect-video cursor-pointer overflow-hidden focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${frame}`}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
-          alt=""
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          className="size-full object-cover"
-        />
-        <span className="absolute inset-0 grid place-items-center bg-black/0 transition-colors duration-150 group-hover:bg-black/15">
-          <PlayBadge />
-        </span>
-      </button>
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
+        title={post.title ?? "Sponsored video"}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+        className={`aspect-video w-full max-w-[40rem] ${frame}`}
+      />
     );
   }
-
   if (instagramPath !== null) {
-    if (playing) {
-      return (
-        <iframe
-          src={`https://www.instagram.com/${instagramPath}/embed/`}
-          title={post.title ?? "Sponsored reel"}
-          allow="autoplay; encrypted-media"
-          className={`h-[34rem] ${frame}`}
-        />
-      );
-    }
     return (
-      <button
-        type="button"
-        onClick={() => setPlaying(true)}
-        aria-label={label}
-        className={`group relative grid aspect-video cursor-pointer place-items-center transition-colors duration-150 hover:bg-foreground/[0.09] focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${frame}`}
-      >
-        <span className="flex flex-col items-center gap-2">
-          <PlayBadge />
-          <span className="text-[12px] text-foreground/55">Instagram reel</span>
-        </span>
-      </button>
+      <iframe
+        src={`https://www.instagram.com/${instagramPath}/embed/`}
+        title={post.title ?? "Sponsored reel"}
+        allow="autoplay; encrypted-media"
+        className={`h-[34rem] w-full max-w-[24rem] ${frame}`}
+      />
     );
   }
+  return post.url ? <OutLink href={post.url}>Open on {hostOf(post.url) ?? "source"}</OutLink> : null;
+}
 
-  return post.url ? (
-    <OutLink href={post.url}>Open on {hostOf(post.url) ?? "source"}</OutLink>
+// Thumbnail that opens the row's player.
+function PostThumb({ post, open, onToggle }: { post: SponsoredPost; open: boolean; onToggle: () => void }) {
+  const videoId = youTubeVideoId(post.url);
+  const playable = videoId !== null || instagramPostPath(post.url) !== null;
+  const label = `${open ? "Close" : "Play"} ${post.title ?? "sponsored video"}`;
+  const inner = videoId ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`}
+      alt=""
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      className="size-full object-cover"
+    />
   ) : (
-    <p className="text-[12px] text-foreground/40">No link to the post.</p>
+    <span className="absolute bottom-1.5 left-2 text-[10px] font-medium text-foreground/55">
+      {post.platform ?? hostOf(post.url) ?? "Post"}
+    </span>
   );
-}
-
-// Small picks under the big video.
-function PostThumbs({
-  posts,
-  selected,
-  onSelect,
-}: {
-  posts: SponsoredPost[];
-  selected: number;
-  onSelect: (index: number) => void;
-}) {
+  const classes = `group relative block aspect-video w-full overflow-hidden rounded-md bg-foreground/[0.06] ${
+    open ? "ring-2 ring-brand ring-offset-2 ring-offset-card" : ""
+  }`;
+  if (!playable) {
+    return <div className={classes}>{inner}</div>;
+  }
   return (
-    <ul className="grid grid-cols-3 gap-2">
-      {posts.map((post, index) => {
-        const videoId = youTubeVideoId(post.url);
-        const isSelected = index === selected;
-        return (
-          <li key={post.url ?? `${post.creator.name}-${index}`}>
-            <button
-              type="button"
-              onClick={() => onSelect(index)}
-              aria-label={`Show ${post.creator.name ?? "post"}: ${post.title ?? "sponsored post"}`}
-              aria-pressed={isSelected}
-              className={`relative block aspect-video w-full cursor-pointer overflow-hidden rounded-md bg-foreground/[0.06] transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none active:scale-[0.97] ${
-                isSelected ? "ring-2 ring-brand ring-offset-2 ring-offset-card" : "opacity-55 hover:opacity-100"
-              }`}
-            >
-              {videoId ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className="size-full object-cover"
-                />
-              ) : (
-                <span className="grid size-full place-items-center text-[11px] text-foreground/55">
-                  {post.platform ?? hostOf(post.url) ?? "Post"}
-                </span>
-              )}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={label}
+      aria-expanded={open}
+      className={`${classes} cursor-pointer focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none active:scale-[0.98]`}
+    >
+      {inner}
+      <span className="absolute inset-0 grid place-items-center bg-black/0 transition-colors duration-150 group-hover:bg-black/15">
+        <span className="grid size-7 place-items-center rounded-full bg-black/60 text-white opacity-80 transition-opacity duration-150 group-hover:opacity-100">
+          <Play className="ml-px size-3 fill-current" />
+        </span>
+      </span>
+    </button>
   );
 }
 
-function SelectedPost({
-  post,
+type Row = { deal: BrandDeal; post: SponsoredPost; key: string };
+
+// One paid creator: their video, who they are, which brand paid them, and
+// the ask. The creator is the way in, so the row leads with them.
+function CreatorRow({
+  row,
+  open,
   busy,
+  onToggle,
   onIntro,
 }: {
-  post: SponsoredPost;
+  row: Row;
+  open: boolean;
   busy: boolean;
-  onIntro: (post: SponsoredPost) => void;
+  onToggle: () => void;
+  onIntro: () => void;
 }) {
+  const { deal, post } = row;
   const creator = post.creator;
   const name = creator.name ?? "Unknown creator";
+  const brand = deal.brand ?? "Unnamed brand";
   const meta: string[] = [];
-  for (const part of [creator.audience, post.date]) {
+  // The thumbnail already says YouTube; other platforms are worth naming.
+  const platform = post.platform === "YouTube" ? null : post.platform;
+  for (const part of [creator.audience, platform]) {
     if (part) meta.push(part);
   }
   return (
-    <div className="flex flex-col gap-3">
-      <PostVideo post={post} />
-      {post.title ? (
-        <p className="line-clamp-2 text-[14px] leading-snug font-medium">{post.title}</p>
-      ) : null}
-      <div className="flex items-center gap-3">
-        <Avatar id={creator.profileUrl ?? name} name={name} profileUrl={creator.profileUrl} size={32} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          {creator.profileUrl ? (
-            <a
-              href={creator.profileUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="truncate text-[13px] font-medium underline-offset-2 hover:underline"
-            >
-              {name}
-            </a>
-          ) : (
-            <p className="truncate text-[13px] font-medium">{name}</p>
-          )}
-          {meta.length > 0 ? (
-            <p className="truncate text-[12px] text-foreground/45 tabular-nums">{meta.join(" · ")}</p>
+    <li className="flex flex-col gap-3 py-3">
+      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_9.5rem_auto]">
+        <PostThumb post={post} open={open} onToggle={onToggle} />
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <Avatar id={creator.profileUrl ?? name} name={name} profileUrl={creator.profileUrl} size={22} />
+            {creator.profileUrl ? (
+              <a
+                href={creator.profileUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="truncate text-[14px] font-medium underline-offset-2 hover:underline"
+              >
+                {name}
+              </a>
+            ) : (
+              <p className="truncate text-[14px] font-medium">{name}</p>
+            )}
+            {meta.length > 0 ? (
+              <span className="shrink-0 text-[12px] text-foreground/45 tabular-nums">{meta.join(" · ")}</span>
+            ) : null}
+          </div>
+          {post.title ? (
+            <p className="line-clamp-1 text-[12px] text-foreground/55">{post.title}</p>
           ) : null}
+        </div>
+        <div className="hidden min-w-0 items-center gap-2 md:flex">
+          <BrandLogo brand={brand} url={deal.brandUrl} />
+          <div className="flex min-w-0 flex-col">
+            <p className="truncate text-[13px] font-medium">{brand}</p>
+            <p className="text-[11px] text-foreground/45">paid them</p>
+          </div>
         </div>
         <button
           type="button"
           disabled={busy || !creator.name}
-          onClick={() => onIntro(post)}
+          onClick={onIntro}
           className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[12px] font-medium text-brand-foreground transition-[opacity,transform] duration-150 hover:bg-brand/90 active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
         >
           <RouteIcon className="size-3.5" />
           Ask for an intro
         </button>
       </div>
-    </div>
+      {open ? (
+        <motion.div
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: EASE }}
+        >
+          <PostPlayer post={post} />
+        </motion.div>
+      ) : null}
+    </li>
   );
 }
 
-function BrandCard({
-  deal,
-  index,
-  busy,
-  onIntro,
-  onPitch,
-}: {
-  deal: BrandDeal;
-  index: number;
-  busy: boolean;
-  onIntro: (deal: BrandDeal, post: SponsoredPost) => void;
-  onPitch: (deal: BrandDeal) => void;
-}) {
+// The brand contact, for when no creator can introduce the user.
+function PitchRow({ deal, busy, onPitch }: { deal: BrandDeal; busy: boolean; onPitch: () => void }) {
   const brand = deal.brand ?? "Unnamed brand";
   const contact = deal.contact;
-  const [selected, setSelected] = useState(0);
-  const post = deal.posts[selected] ?? deal.posts[0];
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, delay: index * 0.04, ease: EASE }}
-      className="flex flex-col gap-5 rounded-[10px] bg-card p-5"
-    >
-      <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <BrandLogo brand={brand} url={deal.brandUrl} />
-          <h2 className="truncate text-[17px] font-semibold tracking-tight">{brand}</h2>
-          {deal.brandUrl ? (
-            <span className="ml-auto">
-              <OutLink href={deal.brandUrl}>{hostOf(deal.brandUrl)}</OutLink>
-            </span>
-          ) : null}
-        </div>
-        {deal.fitReason ? (
-          <p className="line-clamp-2 text-[13px] leading-relaxed text-foreground/55">
-            {deal.fitReason}
-          </p>
-        ) : null}
-      </header>
-
-      <section className="flex flex-col gap-3">
-        <SectionLabel>Creators they paid</SectionLabel>
-        {post ? (
-          <>
-            {/* The key resets the player when another post is picked. */}
-            <SelectedPost
-              key={post.url ?? selected}
-              post={post}
-              busy={busy}
-              onIntro={(chosen) => onIntro(deal, chosen)}
-            />
-            {deal.posts.length > 1 ? (
-              <PostThumbs posts={deal.posts} selected={selected} onSelect={setSelected} />
-            ) : null}
-          </>
+    <li className="flex items-center gap-3 py-2.5">
+      <BrandLogo brand={brand} url={deal.brandUrl} />
+      <p className="w-28 shrink-0 truncate text-[13px] font-medium">{brand}</p>
+      <div className="flex min-w-0 flex-1 items-baseline gap-2">
+        {contact.name ? (
+          contact.profileUrl ? (
+            <a
+              href={contact.profileUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="shrink-0 text-[13px] underline-offset-2 hover:underline"
+            >
+              {contact.name}
+            </a>
+          ) : (
+            <span className="shrink-0 text-[13px]">{contact.name}</span>
+          )
         ) : (
-          <p className="text-[13px] text-foreground/40">No sponsored posts found.</p>
+          <span className="text-[13px] text-foreground/40">No named contact</span>
         )}
-      </section>
+        {contact.role ? (
+          <span className="truncate text-[12px] text-foreground/45">{contact.role}</span>
+        ) : null}
+      </div>
+      {deal.creatorProgramUrl ? <OutLink href={deal.creatorProgramUrl}>Program</OutLink> : null}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onPitch}
+        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground/70 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.04] hover:text-foreground active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
+      >
+        <PenLine className="size-3.5" />
+        Draft pitch
+      </button>
+    </li>
+  );
+}
 
-      <section className="mt-auto flex flex-col gap-3">
-        <SectionLabel>Or pitch directly</SectionLabel>
-        <div className="flex items-center gap-3">
-          <div className="flex min-w-0 flex-1 flex-col">
-            {contact.name ? (
-              contact.profileUrl ? (
-                <a
-                  href={contact.profileUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="truncate text-[13px] font-medium underline-offset-2 hover:underline"
-                >
-                  {contact.name}
-                </a>
-              ) : (
-                <p className="truncate text-[13px] font-medium">{contact.name}</p>
-              )
-            ) : (
-              <p className="text-[13px] text-foreground/40">No named contact</p>
-            )}
-            {contact.role ? (
-              <p className="truncate text-[12px] text-foreground/45">{contact.role}</p>
-            ) : null}
-          </div>
-          {deal.creatorProgramUrl ? (
-            <OutLink href={deal.creatorProgramUrl}>Program</OutLink>
-          ) : null}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onPitch(deal)}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground/70 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.04] hover:text-foreground active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
-          >
-            <PenLine className="size-3.5" />
-            Draft pitch
-          </button>
-        </div>
-      </section>
-    </motion.article>
+function BrandChip({
+  label,
+  deal,
+  on,
+  onClick,
+}: {
+  label: string;
+  deal: BrandDeal | null;
+  on: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium transition-colors duration-150 active:scale-[0.97] ${
+        on ? "bg-foreground text-background" : "bg-foreground/[0.06] text-foreground/70 hover:bg-foreground/[0.1] hover:text-foreground"
+      }`}
+    >
+      {deal ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`https://www.google.com/s2/favicons?domain=${hostOf(deal.brandUrl) ?? ""}&sz=32`}
+          alt=""
+          aria-hidden
+          className="size-3.5 rounded-sm"
+          referrerPolicy="no-referrer"
+        />
+      ) : null}
+      {label}
+    </button>
   );
 }
 
@@ -388,36 +334,88 @@ export function BrandDeals({
   busy: boolean;
   onSend: (message: string) => void;
 }) {
+  // null shows every brand.
+  const [brandFilter, setBrandFilter] = useState<number | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+
+  const rows: Row[] = [];
+  output.brands.forEach((deal, brandIndex) => {
+    if (brandFilter !== null && brandFilter !== brandIndex) return;
+    deal.posts.forEach((post, postIndex) => {
+      rows.push({ deal, post, key: `${brandIndex}-${post.url ?? postIndex}` });
+    });
+  });
+  const pitchDeals = brandFilter === null ? output.brands : [output.brands[brandFilter]];
+
+  function askIntro(row: Row) {
+    const creator = row.post.creator;
+    const who = creator.profileUrl ? `${creator.name} (${creator.profileUrl})` : creator.name;
+    onSend(
+      `Find me a warm route to ${who}. They made a sponsored post for ${row.deal.brand}, and I'd like them to introduce me to ${row.deal.brand}.`,
+    );
+  }
+
   return (
-    <div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-6 pt-1 pb-6">
+    <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-1 pb-6">
       {output.niche ? (
         <p className="line-clamp-2 max-w-[70ch] shrink-0 text-[13px] text-foreground/55">
           Matched to what you make: <span className="text-foreground/85">{output.niche}</span>
         </p>
       ) : null}
-      <div className="grid shrink-0 grid-cols-[repeat(auto-fill,minmax(22rem,1fr))] gap-4">
+
+      <div className="flex shrink-0 flex-wrap gap-1.5">
+        <BrandChip label="All" deal={null} on={brandFilter === null} onClick={() => setBrandFilter(null)} />
         {output.brands.map((deal, index) => (
-          <BrandCard
+          <BrandChip
             key={`${deal.brand}-${index}`}
+            label={deal.brand ?? "Unnamed"}
             deal={deal}
-            index={index}
-            busy={busy}
-            onIntro={(chosen, post) => {
-              const who = post.creator.profileUrl
-                ? `${post.creator.name} (${post.creator.profileUrl})`
-                : post.creator.name;
-              onSend(
-                `Find me a warm route to ${who}. They made a sponsored post for ${chosen.brand}, and I'd like them to introduce me to ${chosen.brand}.`,
-              );
-            }}
-            onPitch={(chosen) =>
-              onSend(
-                `Draft my pitch to ${chosen.contact.name ?? chosen.brand} at ${chosen.brand}.`,
-              )
-            }
+            on={brandFilter === index}
+            onClick={() => setBrandFilter(brandFilter === index ? null : index)}
           />
         ))}
       </div>
+
+      <motion.section
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: EASE }}
+        className="flex shrink-0 flex-col rounded-[10px] bg-card px-5 pt-4 pb-2"
+      >
+        <SectionLabel>Creators these brands paid</SectionLabel>
+        {rows.length > 0 ? (
+          <ul className="flex flex-col divide-y divide-foreground/[0.07]">
+            {rows.map((row) => (
+              <CreatorRow
+                key={row.key}
+                row={row}
+                open={openKey === row.key}
+                busy={busy}
+                onToggle={() => setOpenKey(openKey === row.key ? null : row.key)}
+                onIntro={() => askIntro(row)}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="py-4 text-[13px] text-foreground/40">No sponsored posts found.</p>
+        )}
+      </motion.section>
+
+      <section className="flex shrink-0 flex-col rounded-[10px] bg-card px-5 pt-4 pb-2">
+        <SectionLabel>Or pitch brands directly</SectionLabel>
+        <ul className="flex flex-col divide-y divide-foreground/[0.07]">
+          {pitchDeals.map((deal, index) => (
+            <PitchRow
+              key={`${deal.brand}-${index}`}
+              deal={deal}
+              busy={busy}
+              onPitch={() =>
+                onSend(`Draft my pitch to ${deal.contact.name ?? deal.brand} at ${deal.brand}.`)
+              }
+            />
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
