@@ -562,13 +562,7 @@ export function Workspace({ me }: { me: Me }) {
                   ? `Routes to ${result.target.name}`
                   : "Who do you want to reach?"}
             </motion.h1>
-            {showDeals ? (
-              <p className="text-[14px] text-muted-foreground">
-                <span className="font-medium text-foreground">{deals!.output.brands.length}</span>{" "}
-                {deals!.output.brands.length === 1 ? "brand" : "brands"}
-                {deals!.output.fromSaved ? ", from saved research" : ""}
-              </p>
-            ) : pendingTarget ? (
+            {showDeals ? null : pendingTarget ? (
               <p className="text-[14px] text-muted-foreground">Finding routes…</p>
             ) : result.target ? (
               <p className="text-[14px] text-muted-foreground">

@@ -298,45 +298,68 @@ const ROUTE_VERB: Record<BrandRoute["kind"], string> = {
   creator: "made a sponsored post for",
 };
 
-// One warm way in: someone you know who knows the brand.
+const ROUTE_TAG: Record<BrandRoute["kind"], string> = {
+  works_there: "works there",
+  worked_there: "worked there",
+  creator: "did a post for them",
+};
+
+// One warm way in: someone you know who knows the brand. Same columns as
+// a creator row, so the two kinds mix in one list.
 function WarmRouteRow({ route, busy, onAsk }: { route: BrandRoute; busy: boolean; onAsk: () => void }) {
   const first = route.through ?? route.via;
+  const detail: string[] = [];
+  if (route.through) detail.push(`Through ${route.through.name}`);
+  if (route.detail) detail.push(route.detail);
+  if (route.target) detail.push(`can reach ${route.target.name}`);
   return (
-    <li className="flex items-center gap-4 py-3">
-      <div className="flex shrink-0 items-center">
-        {route.through ? (
-          <Avatar id={route.through.profileUrl} name={route.through.name} profileUrl={route.through.profileUrl} size={32} />
-        ) : null}
-        <span className={route.through ? "-ml-2 rounded-full ring-2 ring-card" : ""}>
-          <Avatar id={route.via.profileUrl} name={route.via.name} profileUrl={route.via.profileUrl} size={32} />
-        </span>
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="text-[14px] leading-snug">
-          <span className="font-medium">{route.via.name}</span>{" "}
-          <span className="text-foreground/55">{ROUTE_VERB[route.kind]}</span>{" "}
-          <span className="inline-flex items-baseline gap-1 font-medium">
-            <span className="self-center">
-              <BrandLogo brand={route.brand} url={route.brandUrl} small />
+    <li className="py-3">
+      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_9.5rem_auto]">
+        <div className="grid aspect-video w-full place-items-center rounded-md bg-brand/[0.07]">
+          <div className="flex items-center">
+            {route.through ? (
+              <Avatar id={route.through.profileUrl} name={route.through.name} profileUrl={route.through.profileUrl} size={36} />
+            ) : null}
+            <span className={route.through ? "-ml-2.5 rounded-full ring-2 ring-card" : ""}>
+              <Avatar id={route.via.profileUrl} name={route.via.name} profileUrl={route.via.profileUrl} size={40} />
             </span>
-            {route.brand}
-          </span>
-        </p>
-        <p className="truncate text-[12px] text-foreground/45">
-          {route.through ? `Through ${route.through.name}` : "You know them"}
-          {route.detail ? ` · ${route.detail}` : ""}
-          {route.target ? ` · can reach ${route.target.name}` : ""}
-        </p>
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <a
+              href={route.via.profileUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="truncate text-[14px] font-medium underline-offset-2 hover:underline"
+            >
+              {route.via.name}
+            </a>
+            <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">
+              {route.through ? "Friend of a friend" : "You know them"}
+            </span>
+          </div>
+          {detail.length > 0 ? (
+            <p className="line-clamp-1 text-[12px] text-foreground/55">{detail.join(" · ")}</p>
+          ) : null}
+        </div>
+        <div className="hidden min-w-0 items-center gap-2 md:flex">
+          <BrandLogo brand={route.brand} url={route.brandUrl} />
+          <div className="flex min-w-0 flex-col">
+            <p className="truncate text-[13px] font-medium">{route.brand}</p>
+            <p className="text-[11px] text-foreground/45">{ROUTE_TAG[route.kind]}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onAsk}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[12px] font-medium text-brand-foreground transition-[opacity,transform] duration-150 hover:bg-brand/90 active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
+        >
+          <RouteIcon className="size-3.5" />
+          Ask {first.name.split(" ")[0]}
+        </button>
       </div>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={onAsk}
-        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[12px] font-medium text-brand-foreground transition-[opacity,transform] duration-150 hover:bg-brand/90 active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
-      >
-        <RouteIcon className="size-3.5" />
-        Ask {first.name.split(" ")[0]}
-      </button>
     </li>
   );
 }
@@ -436,12 +459,6 @@ export function BrandDeals({
 
   return (
     <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-1 pb-6">
-      {output.niche ? (
-        <p className="line-clamp-2 max-w-[70ch] shrink-0 text-[13px] text-foreground/55">
-          Matched to what you make: <span className="text-foreground/85">{output.niche}</span>
-        </p>
-      ) : null}
-
       <div className="flex shrink-0 flex-wrap gap-1.5">
         <BrandChip label="All" deal={null} on={brandFilter === null} onClick={() => setBrandFilter(null)} />
         {output.brands.map((deal, index) => (
@@ -455,12 +472,16 @@ export function BrandDeals({
         ))}
       </div>
 
-      <section className="flex shrink-0 flex-col rounded-[10px] bg-card px-5 pt-4 pb-2">
-        <SectionLabel>Warm ways in</SectionLabel>
-        {routes === null ? (
-          <p className="py-3 text-[13px] text-foreground/40">Checking who you know at these brands…</p>
-        ) : shownRoutes.length > 0 ? (
+      <motion.section
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: EASE }}
+        className="flex shrink-0 flex-col rounded-[10px] bg-card px-5 pt-4 pb-2"
+      >
+        <SectionLabel>Who can get you in</SectionLabel>
+        {shownRoutes.length + rows.length > 0 ? (
           <ul className="flex flex-col divide-y divide-foreground/[0.07]">
+            {/* People you know first: they're the warmest way in. */}
             {shownRoutes.map((route) => (
               <WarmRouteRow
                 key={`${route.brand}-${route.via.profileUrl}-${route.kind}`}
@@ -469,23 +490,6 @@ export function BrandDeals({
                 onAsk={() => onSend(askForRoute(route))}
               />
             ))}
-          </ul>
-        ) : (
-          <p className="py-3 text-[13px] text-foreground/40">
-            No one you know works at {filterBrand ?? "these brands"} or has made content for {filterBrand ? "it" : "them"} yet.
-          </p>
-        )}
-      </section>
-
-      <motion.section
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, ease: EASE }}
-        className="flex shrink-0 flex-col rounded-[10px] bg-card px-5 pt-4 pb-2"
-      >
-        <SectionLabel>Creators these brands paid</SectionLabel>
-        {rows.length > 0 ? (
-          <ul className="flex flex-col divide-y divide-foreground/[0.07]">
             {rows.map((row) => (
               <CreatorRow
                 key={row.key}
@@ -498,7 +502,7 @@ export function BrandDeals({
             ))}
           </ul>
         ) : (
-          <p className="py-4 text-[13px] text-foreground/40">No sponsored posts found.</p>
+          <p className="py-4 text-[13px] text-foreground/40">No one found for this brand yet.</p>
         )}
       </motion.section>
 
