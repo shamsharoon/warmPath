@@ -528,7 +528,7 @@ function BrandRouteRow({ routes, busy, onAsk }: { routes: BrandRoute[]; busy: bo
   const target = routes.find((route) => route.target !== null)?.target ?? null;
   return (
     <li className="py-3">
-      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_14rem_8.5rem]">
+      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_14rem_auto]">
         <RouteTile routes={routes} />
         <div className="flex min-w-0 flex-col gap-2">
           <p className="truncate text-[14px] font-medium">{best.brand}</p>
@@ -563,7 +563,7 @@ function BrandRouteRow({ routes, busy, onAsk }: { routes: BrandRoute[]; busy: bo
           type="button"
           disabled={busy}
           onClick={() => onAsk(best)}
-          className="inline-flex shrink-0 justify-self-end cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium text-foreground/80 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_16%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.06] hover:text-foreground active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex shrink-0 justify-self-end cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-foreground/80 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_16%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.06] hover:text-foreground active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RouteIcon className="size-3.5" />
           Ask {firstName(ask.name)}
