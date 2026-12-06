@@ -1,13 +1,18 @@
 "use client";
 
 import { useEveAgent } from "eve/react";
+import { RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
+import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { BrandDeals, type BrandDealsOutput } from "./brand-deals";
 import { BRAND_DEALS_ASK, MOCK_BRAND_DEALS, MOCK_BRAND_DEALS_ON } from "./brand-deals-mock";
 import { ChatPanel } from "./chat-panel";
-import { findPaths, GOALS, NETWORKS, type PathResult, type Search } from "./graph";
+import { ArrowUp, Square, UserRound, Sparkles } from "lucide-react";
+import { setActiveMockData, setMockData, useMockData } from "./data-mode";
+import { findPaths, goals, networks, type PathResult, type Search } from "./graph";
 import { Landing } from "./landing";
 import { PathColumns } from "./path-columns";
 import { PathMark } from "./path-mark";
@@ -18,7 +23,16 @@ import { Plaza } from "@/features/plaza/plaza";
 import { PLAZA } from "@/lib/flags";
 import type { PracticeContext } from "@/features/practice/types";
 
-const EXAMPLES: Record<string, string[]> = {
+const MOCK_EXAMPLES: Record<string, string[]> = {
+  personal: [
+    "Who can introduce me to Sam Rivera about an accessible search project?",
+    "Who can introduce me to Avery Lin?",
+    "Find a hackathon teammate with vector database experience",
+  ],
+  brand: ["Find a running creator for our campaign"],
+};
+
+const LIVE_EXAMPLES: Record<string, string[]> = {
   personal: [
     "Who can introduce me to Julian Cruzet?",
     "Who else works on pricing at Shopify?",
@@ -29,12 +43,24 @@ const EXAMPLES: Record<string, string[]> = {
   brand: ["Find a running creator for our campaign"],
 };
 
-function emptyResultFor(search: Search): PathResult {
-  const owner: PathResult["owner"] = {
-    id: "vinceklw",
-    name: "Vincent Wong",
-    profileUrl: "https://github.com/vinceklw",
-  };
+const RESEARCH_TOOLS = new Set(["research_my_network", "get_warm_lead"]);
+
+// The signed-in user, from their profile (src/features/auth/profile.ts).
+export type Me = {
+  name: string | null;
+  profileUrl: string;
+  hasProfile: boolean;
+  // All their links, so their avatar can use the LinkedIn photo first.
+  links: string[];
+};
+
+// Same id graph-live gives a profile URL: its last path segment.
+function ownerFor(me: Me): PathResult["owner"] {
+  const tail = me.profileUrl.slice(me.profileUrl.lastIndexOf("/") + 1).toLowerCase();
+  return { id: tail, name: me.name ?? "You", profileUrl: me.profileUrl };
+}
+
+function emptyResultFor(search: Search, owner: PathResult["owner"]): PathResult {
   return {
     search,
     owner,
@@ -49,8 +75,138 @@ function emptyResultFor(search: Search): PathResult {
   };
 }
 
-export function Workspace({ signOut }: { signOut: React.ReactNode }) {
+// Shown while the routes to a new target load: You, the target, and everyone
+// you know (greyed out, since none of them is on a route yet), so the stage
+// never empties out.
+function pendingResultFor(
+  search: Search,
+  owner: PathResult["owner"],
+  previous: PathResult | null,
+  knownName?: string,
+): PathResult {
+  const targetId = search.targetId ?? "";
+  const target: PathResult["owner"] = targetId
+    ? {
+        id: targetId,
+        name: knownName ?? "",
+        profileUrl: "",
+      }
+    : owner;
+  return {
+    search,
+    owner,
+    contacts: previous?.contacts ?? [],
+    target: targetId ? (previous?.people[targetId] ?? target) : null,
+    candidates: [],
+    routes: [],
+    leads: [],
+    picks: { best: null, closest: null, context: null },
+    notes: [],
+    people: targetId
+      ? { ...previous?.people, [owner.id]: owner, [target.id]: previous?.people[target.id] ?? target }
+      : { ...previous?.people, [owner.id]: owner },
+    ties: previous?.ties,
+    about: previous?.about,
+    photos: previous?.photos,
+  };
+}
+
+function BottomComposer({
+  busy,
+  examples,
+  onSend,
+  onStop,
+}: {
+  busy: boolean;
+  examples: string[];
+  onSend: (message: string) => void;
+  onStop: () => void;
+}) {
+  const [draft, setDraft] = useState("");
+  function submit(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed || busy) return;
+    onSend(trimmed);
+    setDraft("");
+  }
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
+      <div className="pointer-events-auto flex w-full max-w-xl flex-col items-center gap-2.5">
+        {examples.length > 0 ? (
+          <div className="flex max-w-full flex-wrap justify-center gap-1.5 px-2 pb-1">
+            {examples.slice(0, 2).map((example) => {
+              const Icon = /teammate|shipped|goal|hackathon|vector/i.test(example) ? Sparkles : UserRound;
+              return (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => submit(example)}
+                  disabled={busy}
+                  className="pointer-events-auto relative z-10 inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-[12px] font-medium shadow-sm transition hover:border-foreground/40 hover:bg-card disabled:opacity-50"
+                >
+                  <Icon className="size-3.5 text-brand" />
+                  <span className="max-w-[18rem] truncate text-foreground/85">{example}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+        <form
+          className="w-full"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit(draft);
+          }}
+        >
+          <div className="path-composer rounded-full" data-busy={busy || undefined} style={{ borderRadius: 9999 }}>
+            <div className="flex items-center gap-2 rounded-full bg-card py-2 pr-2 pl-5 shadow-lg">
+              <input
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    submit(draft);
+                  }
+                }}
+                placeholder="Ask Path who to reach…"
+                className="block h-9 flex-1 bg-transparent text-[14px] leading-none outline-none placeholder:text-muted-foreground"
+                aria-label="Ask Path"
+              />
+              {busy ? (
+                <button
+                  type="button"
+                  onClick={onStop}
+                  aria-label="Stop"
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background hover:bg-foreground/85"
+                >
+                  <Square className="size-3 fill-current" />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  aria-label="Send"
+                  disabled={!draft.trim()}
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition hover:bg-brand/90 disabled:bg-foreground/10 disabled:text-foreground/40"
+                >
+                  <ArrowUp className="size-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export function Workspace({ me }: { me: Me }) {
   const agent = useEveAgent();
+  const owner = ownerFor(me);
+  // The header's "Mock data" toggle: mock fixture only, or live data.
+  const mockData = useMockData();
+  setActiveMockData(mockData);
+  const EXAMPLES = mockData ? MOCK_EXAMPLES : LIVE_EXAMPLES;
   const [networkId, setNetworkId] = useState("personal");
   // What the stage shows. The agent's latest graph search sets it; clicks
   // on the stage (corrections, candidates) adjust it without a round trip.
@@ -66,12 +222,20 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   const [focus, setFocus] = useState<string | null>(null);
   // Times the mock brand deals were asked for (design work, no agent).
   const [mockAsks, setMockAsks] = useState(0);
+  // Flag flipped on the exact instant the user clicks send, so the stage
+  // jumps straight to the pulse without a frame of stale contacts first.
+  // Cleared when the agent goes idle again.
+  const [justSent, setJustSent] = useState(false);
+  useEffect(() => {
+    if (justSent && agent.status === "idle") setJustSent(false);
+  }, [agent.status, justSent]);
 
   function send(text: string) {
     if (MOCK_BRAND_DEALS_ON && text === BRAND_DEALS_ASK) {
       setMockAsks((count) => count + 1);
       return;
     }
+    setJustSent(true);
     void agent.send(text);
   }
 
@@ -79,17 +243,27 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   // Brand deals take over the stage until a newer route search arrives.
   let deals: { callId: string; output: BrandDealsOutput } | null =
     mockAsks > 0 ? { callId: `mock-${mockAsks}`, output: MOCK_BRAND_DEALS } : null;
+  // Research saves new people and links; reload the graph after each one.
+  let researchDone = 0;
+  // Whether a connection/research tool is actively running right now — used
+  // to swap the stage for a pulsing "You" while we wait.
+  let searching = false;
   for (const message of agent.messages) {
     for (const part of message.parts) {
-      if (part.type !== "tool" || part.state !== "completed") {
-        continue;
+      if (part.type !== "tool") continue;
+      const running = part.state === "running" || part.state === "requested";
+      if (running && (part.name === "find_warm_path" || RESEARCH_TOOLS.has(part.name))) {
+        searching = true;
       }
-      if (part.name === "find_warm_path") {
+      if (part.state === "completed" && RESEARCH_TOOLS.has(part.name)) {
+        researchDone += 1;
+      }
+      if (part.name === "find_warm_path" && part.state === "completed") {
         const output = part.output as { search: Search };
         latest = { callId: part.callId, search: output.search };
         deals = null;
       }
-      if (part.name === "find_brand_deals") {
+      if (part.name === "find_brand_deals" && part.state === "completed") {
         deals = { callId: part.callId, output: part.output as BrandDealsOutput };
       }
     }
@@ -98,6 +272,32 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   // seen, so the click wins until the agent sends something newer.
   const newestCallId = deals?.callId ?? latest?.callId ?? "";
   const showDeals = deals !== null && local?.callId !== newestCallId;
+  // Last assistant text reply, so the person panel can show it (drafted asks,
+  // explanations) in its empty vertical space instead of the removed chat log.
+  let lastReply: { text: string; busy: boolean } | null = null;
+  for (let i = agent.messages.length - 1; i >= 0; i -= 1) {
+    const message = agent.messages[i];
+    if (message.role !== "assistant") continue;
+    const text = message.parts
+      .map((part) => (part.type === "text" ? part.text : ""))
+      .filter(Boolean)
+      .join("\n\n")
+      .trim();
+    if (!text) continue;
+    lastReply = { text, busy: false };
+    break;
+  }
+  // If the agent is busy but hasn't produced a tool part yet (still thinking
+  // about which tool to call), also show the pulse. That kills the flash of
+  // "People you know" between sending a chat and the tool starting.
+  const lastMessage = agent.messages.at(-1);
+  if (
+    !searching &&
+    agent.status !== "idle" &&
+    lastMessage?.role === "user"
+  ) {
+    searching = true;
+  }
 
   const fromAgent = latest !== null && deals === null && local?.callId !== latest.callId;
   const search: Search = fromAgent
@@ -106,8 +306,13 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
 
   // "personal" reads Supabase via a server action. "brand" stays on the
   // fixture (no brand data in Supabase yet).
-  const useLive = search.networkId === "personal";
+  const useLive = !mockData && search.networkId === "personal";
   const [liveResult, setLiveResult] = useState<PathResult | null>(null);
+  // LinkedIn photos Autumn found this visit; reloads the graph to show them.
+  const [photosFound, setPhotosFound] = useState(0);
+  // The researchDone count photos were last asked for: research that adds
+  // people (e.g. a new user's "Map my network") asks again for them.
+  const [askedPhotos, setAskedPhotos] = useState(-1);
   const searchKey = JSON.stringify(search);
   useEffect(() => {
     // The fixture network never reads liveResult, so there's nothing to reset.
@@ -115,6 +320,14 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
       return;
     }
     let cancelled = false;
+    // A topic makes the server ask the AI which route fits it best, which
+    // takes seconds. Load the plain routes first (well under a second), then
+    // the full answer with the topic-fit route added.
+    if (search.targetId && search.topic) {
+      fetchPathResult({ ...search, topic: undefined }).then((r) => {
+        if (!cancelled) setLiveResult((current) => (current?.search.topic === search.topic && current?.target?.id === r.target?.id ? current : r));
+      });
+    }
     fetchPathResult(search).then((r) => {
       if (!cancelled) setLiveResult(r);
     });
@@ -122,12 +335,41 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchKey, useLive]);
-  // Keep the last live result visible while a new fetch is in flight so we
-  // never fall back to the fixture under the personal network.
+  }, [searchKey, useLive, researchDone, photosFound]);
+  // When the user picks a new person, the search changes instantly but the
+  // server action takes a tick to return. The *previous* liveResult has the
+  // old target (or no target) and all the old contacts — showing it would
+  // flash a full network view before the new route lands. Treat the result
+  // as pending whenever the search target no longer matches liveResult's
+  // target, and render a minimal placeholder with just You and the target.
+  const pendingTarget =
+    useLive &&
+    !!search.targetId &&
+    (!liveResult || liveResult.target?.id !== search.targetId);
+
   const result = useLive
-    ? (liveResult ?? emptyResultFor(search))
+    ? pendingTarget
+      ? pendingResultFor(search, owner, liveResult, liveResult?.people[search.targetId!]?.name)
+      : (liveResult ?? emptyResultFor(search, owner))
     : findPaths(search);
+  // Saved LinkedIn photos first, and your own links for your avatar.
+  for (const [id, links] of Object.entries(result.photos ?? {})) setAvatarLinks(id, links);
+  setAvatarLinks(owner.id, me.links);
+
+  // Once per visit, and again after research adds people, have Autumn find
+  // LinkedIn photos for anyone in the graph not looked up yet (GitHub stays
+  // the fallback), then reload the graph to show them.
+  useEffect(() => {
+    if (!useLive || !liveResult || askedPhotos === researchDone) return;
+    setAskedPhotos(researchDone);
+    // A plain request, not a server action, so it never holds up routes.
+    fetch("/api/photos/lookup", { method: "POST" })
+      .then((response) => response.json() as Promise<{ found: number }>)
+      .then(({ found }) => {
+        if (found > 0) setPhotosFound((count) => count + found);
+      })
+      .catch(() => {});
+  }, [useLive, liveResult, askedPhotos, researchDone]);
 
   const everyRoute = [...result.routes, ...result.leads];
   const route =
@@ -136,8 +378,20 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
     result.leads[0] ??
     null;
 
-  // Only show the panel for someone who is still on screen.
-  const panelId = inspected && result.people[inspected] ? inspected : null;
+  // When Path finds routes to someone, open their card once the routes are
+  // on screen, once per answer.
+  const [cardShownFor, setCardShownFor] = useState<string | null>(null);
+  if (fromAgent && latest && cardShownFor !== latest.callId && result.target && !pendingTarget) {
+    setCardShownFor(latest.callId);
+    setInspected(result.target.id);
+  }
+
+  // Panel is always up when there's someone to show. Priority: explicit
+  // inspection > current target > nothing. Closing with X falls back to the
+  // target so the panel never collapses while a search is active.
+  const defaultPanelId = result.target?.id ?? null;
+  const panelId =
+    (inspected && result.people[inspected] ? inspected : defaultPanelId) ?? null;
   // Keep the last person's info in the panel while it slides shut.
   const [shownId, setShownId] = useState<string | null>(null);
   if (panelId && panelId !== shownId) {
@@ -161,10 +415,26 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
     setTrail([]);
   }
 
+  // Back to just you and the people you know: no target, no picked route,
+  // nobody opened up. The chat stays as it is.
+  const viewChanged =
+    !!search.targetId || !!search.goal || search.excluded.length > 0 || trail.length > 0 || !!inspected;
+  function clearView() {
+    update({ networkId: search.networkId, excluded: [] });
+    setInspected(null);
+    setFocus(null);
+  }
+
   // Pre-interaction state: nothing has entered the stage yet. Flips on the
-  // first chat message, the first agent tool result, or any local edit.
+  // first chat message, the first agent tool result, or any local edit, and
+  // stays flipped for the session so clearing the chat doesn't throw the
+  // user back to the landing after they've picked someone.
+  const [sawStage, setSawStage] = useState(false);
   const hasInteracted =
-    fromAgent || local !== null || agent.messages.length > 0 || mockAsks > 0;
+    sawStage || fromAgent || local !== null || agent.messages.length > 0 || mockAsks > 0;
+  useEffect(() => {
+    if (hasInteracted && !sawStage) setSawStage(true);
+  }, [hasInteracted, sawStage]);
   const landingPeople = result.contacts.map((entry) => entry.person);
 
   return (
@@ -176,7 +446,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
         </div>
 
         <div className="flex rounded-full bg-foreground/[0.06] p-0.5 text-[13px] font-medium">
-          {NETWORKS.map((network) => (
+          {networks().map((network) => (
             <button
               key={network.id}
               type="button"
@@ -208,19 +478,65 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
           ) : null}
         </div>
 
-        <span className="ml-auto rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground">
+        <button
+          type="button"
+          aria-pressed={mockData}
+          title={mockData ? "Using mock data only. Click for live data." : "Using live data. Click for mock data only."}
+          onClick={() => {
+            // Switching sources starts over: a fresh chat and an empty stage,
+            // since people and routes from one source mean nothing in the other.
+            if (agent.status === "busy") agent.cancel().catch(() => {});
+            agent.newSession();
+            setMockData(!mockData);
+            setNetworkId("personal");
+            setLocal(null);
+            setPicked(null);
+            setInspected(null);
+            setTrail([]);
+            setPractice(null);
+            setFocus(null);
+            setView("map");
+          }}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground aria-pressed:bg-brand aria-pressed:text-brand-foreground"
+        >
+          <span
+            aria-hidden
+            className={`size-1.5 rounded-full ${mockData ? "bg-brand-foreground" : "bg-muted-foreground/50"}`}
+          />
           Mock data
-        </span>
-        {signOut}
+        </button>
+        <Link
+          href="/profile"
+          title="Your profile: the links Path builds your network from"
+          className="inline-flex items-center gap-2 rounded-full py-0.5 pr-2.5 pl-0.5 text-[13px] font-medium transition-colors hover:bg-foreground/[0.06]"
+        >
+          <Avatar id={owner.id} name={owner.name} profileUrl={owner.profileUrl} size={24} />
+          {me.name?.split(" ")[0] ?? "Profile"}
+        </Link>
       </header>
 
       {!hasInteracted && !(PLAZA && view === "plaza") ? (
         <Landing
-          owner={result.owner}
+          owner={me.name ? { ...result.owner, name: me.name } : result.owner}
           people={landingPeople}
+          loading={useLive && !liveResult}
           busy={agent.status !== "idle"}
           onSend={send}
+          onViewGraph={() => setSawStage(true)}
+          onMapNetwork={
+            useLive && liveResult && liveResult.contacts.length === 0
+              ? () => void agent.send("Map who I know from my GitHub and LinkedIn.")
+              : undefined
+          }
           onPickPerson={(id) => {
+            // Someone you already know: open your graph with them lit and
+            // their network beside them, same as clicking them there.
+            if (result.contacts.some((contact) => contact.person.id === id)) {
+              setSawStage(true);
+              setTrail([id]);
+              setInspected(id);
+              return;
+            }
             update({ ...search, targetId: id });
             setInspected(id);
           }}
@@ -241,7 +557,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
               {showDeals
                 ? "Your brand deals"
                 : search.goal
-                ? (GOALS[search.goal] ?? search.goal)
+                ? (goals()[search.goal] ?? search.goal)
                 : result.target
                   ? `Routes to ${result.target.name}`
                   : "Who do you want to reach?"}
@@ -252,6 +568,8 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
                 {deals!.output.brands.length === 1 ? "brand" : "brands"}
                 {deals!.output.fromSaved ? ", from saved research" : ""}
               </p>
+            ) : pendingTarget ? (
+              <p className="text-[14px] text-muted-foreground">Finding routes…</p>
             ) : result.target ? (
               <p className="text-[14px] text-muted-foreground">
                 <span className="font-medium text-foreground">
@@ -261,12 +579,23 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
                 {result.leads.length > 0 ? `, ${result.leads.length} to verify` : ""}
               </p>
             ) : null}
+            {viewChanged && view === "map" ? (
+              <button
+                type="button"
+                onClick={clearView}
+                title="Back to the people you know"
+                className="ml-auto inline-flex items-center gap-1.5 self-center rounded-full bg-foreground/[0.06] px-3 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground"
+              >
+                <RotateCcw className="size-3.5" aria-hidden />
+                Clear view
+              </button>
+            ) : null}
           </div>
           {showDeals ? (
             <BrandDeals
               output={deals!.output}
               busy={agent.status !== "idle"}
-              onSend={(message) => void agent.send(message)}
+              onSend={send}
             />
           ) : PLAZA && view === "plaza" ? (
             <Plaza
@@ -292,10 +621,39 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
                 )
               }
             />
+          ) : justSent || searching || (search.targetId && (pendingTarget || result.routes.length === 0)) ? (
+            // Target search in flight: show just You with the same orbiting
+            // halo the chat composer uses. Shared layoutId with the "You"
+            // node in PathColumns so it morphs seamlessly when results land.
+            <div className="flex h-full items-center justify-center">
+              <div className="flex flex-col items-center gap-4">
+                <motion.div
+                  layoutId="requester-node"
+                  transition={{ type: "spring", stiffness: 280, damping: 32 }}
+                  className="flex flex-col items-center gap-1.5"
+                >
+                  <div className="path-composer rounded-full" data-busy style={{ borderRadius: 9999 }}>
+                    <Avatar
+                      id={owner.id}
+                      name={owner.name ?? "You"}
+                      profileUrl={owner.profileUrl}
+                      size={80}
+                    />
+                  </div>
+                  <span className="text-[13px] font-medium text-foreground/80">You</span>
+                </motion.div>
+                <p className="path-shimmer text-[13px] font-medium">
+                  {pendingTarget
+                    ? `Finding a path to ${result.target?.name ?? "them"}`
+                    : `Researching the best route…`}
+                </p>
+              </div>
+            </div>
           ) : (
           <PathColumns
             result={result}
             route={route}
+            pending={pendingTarget}
             inspected={panelId}
             trail={result.target ? [] : trail}
             onFollow={(id, depth) => {
@@ -339,6 +697,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
             result={result}
             route={route}
             busy={agent.status !== "idle"}
+            reply={lastReply?.text ?? null}
             onClose={() => {
               setInspected(null);
               // Mid-conversation, closing the panel keeps you with them.
@@ -371,31 +730,16 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
         </AnimatePresence>
         </div>
 
-        <div className="h-[22rem] shrink-0 lg:ml-2 lg:h-auto lg:w-[18.5rem]">
-        <ChatPanel
-          messages={agent.messages}
+      </div>
+      )}
+      {hasInteracted ? (
+        <BottomComposer
           busy={agent.status !== "idle"}
-          error={agent.error ? agent.error.message : null}
           examples={EXAMPLES[search.networkId] ?? []}
           onSend={send}
           onStop={() => void agent.cancel().catch(() => {})}
-          onClear={() => {
-            // Stop any reply still running, then start a fresh conversation
-            // and put the stage back to the people you know.
-            if (agent.status === "busy") {
-              agent.cancel().catch(() => {});
-            }
-            agent.newSession();
-            setLocal(null);
-            setPractice(null);
-            setPicked(null);
-            setInspected(null);
-            setTrail([]);
-          }}
         />
-        </div>
-      </div>
-      )}
+      ) : null}
     </div>
   );
 }

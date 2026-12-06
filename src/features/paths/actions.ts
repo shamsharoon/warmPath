@@ -37,7 +37,10 @@ export async function fetchPathResult(search: Search): Promise<PathResult> {
 // Warm ways in to the brands on the brand deals stage, from saved data only.
 export async function fetchBrandRoutes(brands: BrandInput[]): Promise<BrandRoute[]> {
   try {
-    return await findBrandRoutes(brands);
+    // Starts from whoever is signed in, like the route search.
+    const me = await getMe();
+    if (!me?.requesterUrl) return [];
+    return await findBrandRoutes(brands, me.requesterUrl);
   } catch (error) {
     console.error("fetchBrandRoutes failed", error);
     return [];

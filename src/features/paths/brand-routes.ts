@@ -6,9 +6,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // further): someone who works or worked there, or a creator who has done a
 // sponsored post for it. Reads only saved data: no research, no credits.
 
-// Same owner as the stage's "personal" network (see graph-live.ts).
-const REQUESTER = "https://github.com/vinceklw";
-
 export type BrandInput = {
   brand: string | null;
   brandUrl: string | null;
@@ -95,8 +92,12 @@ function roleDetail(role: RoleRow): string | null {
 
 const KIND_ORDER: Record<BrandRoute["kind"], number> = { works_there: 0, creator: 1, worked_there: 2 };
 
-export async function findBrandRoutes(brands: BrandInput[]): Promise<BrandRoute[]> {
-  const graph = await loadGraphFromSupabase(REQUESTER);
+// `requesterUrl` is the signed-in user's main profile URL (getMe).
+export async function findBrandRoutes(
+  brands: BrandInput[],
+  requesterUrl: string,
+): Promise<BrandRoute[]> {
+  const graph = await loadGraphFromSupabase(requesterUrl);
   const network = networkOf(graph);
   const urls = [...network.keys()];
   if (urls.length === 0) return [];
