@@ -23,7 +23,7 @@ function curve(from: Box, to: Box) {
 function ColumnTitle({ children }: { children: React.ReactNode }) {
 
   return (
-    <p className="pb-0.5 text-[12px] font-medium text-muted-foreground">
+    <p className="pb-2 text-[12px] font-medium text-muted-foreground">
       {children}
     </p>
   );
@@ -429,7 +429,7 @@ export function PathColumns({
         </motion.div>
 
         {visibleContacts.length > 0 ? (
-        <div className="relative z-10 flex shrink-0 flex-col gap-3">
+        <div className="relative z-10 flex shrink-0 flex-col gap-1">
           {/* Rides along as the column shrinks around the people left. */}
           <motion.div
             layout="position"
@@ -515,7 +515,7 @@ export function PathColumns({
         {middles.length > 0 ? (
           <motion.div
             key={`through-${result.search.goal ?? result.target?.id}`}
-            className="relative z-10 flex shrink-0 flex-col gap-3"
+            className="relative z-10 flex shrink-0 flex-col gap-1"
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             // Appears as the line reaches them, after you and your contact.
@@ -543,7 +543,7 @@ export function PathColumns({
         {networks.map((column, depth) => (
           <motion.div
             key={column.id}
-            className="relative z-10 flex shrink-0 flex-col gap-3"
+            className="relative z-10 flex shrink-0 flex-col gap-1"
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.45, delay: 0.15 }}
@@ -569,7 +569,7 @@ export function PathColumns({
         {targets.length > 0 ? (
           <motion.div
             key={result.search.goal ?? result.target?.id}
-            className="relative z-10 flex shrink-0 flex-col gap-3"
+            className="relative z-10 flex shrink-0 flex-col gap-1"
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             // Appears as the line reaches them, after the last hop.
