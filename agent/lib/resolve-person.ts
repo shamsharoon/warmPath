@@ -66,7 +66,8 @@ export async function resolvePerson(
 
 // A saved person whose name has every word the user said, as whole words:
 // "Vincent" finds "Vincent Wong", "Shams" doesn't find "Ali Shamsi".
-// Several matches throw so the agent asks which one the user means.
+// When several match, the one with the most saved relationships wins: a
+// duplicate or look-alike profile rarely has any.
 export async function findSavedByName(name: string) {
   "use step";
   const { DB_UTILS } = await import("@/features/research/db/dbUtils");
@@ -94,13 +95,13 @@ export async function findSavedByName(name: string) {
     return matches[0];
   }
   if (matches.length > 1) {
-    const options = [];
-    for (const match of matches) {
-      options.push(`${match.name} (${match.profileUrl})`);
+    const counts = await DB_UTILS.countRelationships(matches.map((match) => match.profileUrl));
+    if (counts.err) {
+      return matches[0];
     }
-    throw new Error(
-      `More than one saved person matches "${name}": ${options.join(", ")}. Ask the user which one they mean, then call again with the full name.`,
-    );
+    return [...matches].sort(
+      (a, b) => (counts.val[b.profileUrl] ?? 0) - (counts.val[a.profileUrl] ?? 0),
+    )[0];
   }
   return null;
 }

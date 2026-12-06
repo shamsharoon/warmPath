@@ -133,6 +133,10 @@ function edgesTouching(graph: Graph, url: PersonId): Edge[] {
   return out;
 }
 
+// The person a name or URL means. Several people can share a name (a
+// duplicate profile, a look-alike): the best-connected one wins, first
+// anyone tied to the requester, then whoever has the most links. Exact name
+// matches beat partial ones.
 function resolveUrlByQuery(graph: Graph, query: string): PersonId | null {
   const wanted = query.trim().toLowerCase();
   if (!wanted) return null;
@@ -140,16 +144,29 @@ function resolveUrlByQuery(graph: Graph, query: string): PersonId | null {
   for (const [alias, kept] of Object.entries(graph.aliases ?? {})) {
     if (alias === wanted || idOf(alias) === wanted) return kept;
   }
-  let partial: PersonId | null = null;
+  const exact: PersonId[] = [];
+  const partial: PersonId[] = [];
   for (const url of Object.keys(graph.people)) {
     if (url === wanted || idOf(url) === wanted) return url;
     const name = (graph.people[url].name ?? "").toLowerCase();
-    if (name === wanted) return url;
-    if (!partial && (name.includes(wanted) || idOf(url).includes(wanted))) {
-      partial = url;
-    }
+    if (name === wanted) exact.push(url);
+    else if (name.includes(wanted) || idOf(url).includes(wanted)) partial.push(url);
   }
-  return partial;
+  const pool = exact.length ? exact : partial;
+  if (pool.length <= 1) return pool[0] ?? null;
+  const score = (url: PersonId) => {
+    let tie = 0;
+    let links = 0;
+    for (const edge of edgesTouching(graph, url)) {
+      if (edge.strength <= 0 && !edge.isLead) continue;
+      links += 1;
+      if (edge.a === graph.requesterId || edge.b === graph.requesterId) {
+        tie = Math.max(tie, edge.strength);
+      }
+    }
+    return tie * 1000 + links;
+  };
+  return [...pool].sort((a, b) => score(b) - score(a))[0];
 }
 
 function contactsOf(graph: Graph, requester: PersonId): PathResult["contacts"] {

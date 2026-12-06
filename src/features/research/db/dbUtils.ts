@@ -298,6 +298,34 @@ async function findPeopleByName(
   return Ok(people);
 }
 
+// How many saved relationships each of these profiles has, to tell
+// same-named people apart: the best-connected one is most likely the one
+// the user means.
+async function countRelationships(
+  profileUrls: string[],
+): Promise<Result<Record<string, number>, SaveFailure>> {
+  const counts: Record<string, number> = {};
+  for (const url of profileUrls) counts[url] = 0;
+  if (profileUrls.length === 0) return Ok(counts);
+  const client = createAdminClient();
+  if (client.err) {
+    return Err(client.val);
+  }
+  const list = profileUrls.map((url) => `"${url.replace(/"/g, "")}"`).join(",");
+  const found = await client.val
+    .from("relationships")
+    .select("from_profile_url, to_profile_url")
+    .or(`from_profile_url.in.(${list}),to_profile_url.in.(${list})`);
+  if (found.error) {
+    return Err(new DBError(found.error, "Could not count relationships."));
+  }
+  for (const row of found.data) {
+    if (row.from_profile_url in counts) counts[row.from_profile_url] += 1;
+    if (row.to_profile_url in counts) counts[row.to_profile_url] += 1;
+  }
+  return Ok(counts);
+}
+
 // Reading the graph back is Vincent's loadGraphFromSupabase
 // (src/features/graph/load-supabase.ts), so there is one set of scoring rules.
 export const DB_UTILS = {
@@ -306,4 +334,5 @@ export const DB_UTILS = {
   savePersonInfo,
   getSavedPerson,
   findPeopleByName,
+  countRelationships,
 };

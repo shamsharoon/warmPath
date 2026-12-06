@@ -106,6 +106,24 @@ export default defineTool({
     });
     // The UI has the people lookup already; keep the model's copy small.
     const { contacts: _contacts, ...rest } = result;
-    return rest;
+    // Every route starts with the user. Say so in words, or the model reads
+    // the user's own name as the first person to ask.
+    const YOU = "you (the user)";
+    const nameOf = (id: string) => (id === result.owner.id ? YOU : (result.people[id]?.name ?? id));
+    const routeSummary = [...result.routes, ...result.leads].map((route) => {
+      const path = route.people.map(nameOf).join(" → ");
+      const lead = route.status === "lead" ? " This is a lead: verify the link first." : "";
+      if (route.people.length === 2) {
+        const target = nameOf(route.people[1]);
+        return `${path}: direct. The user already knows ${target} and can ask them themself. No intro needed.${lead}`;
+      }
+      return `${path}: the user asks ${nameOf(route.people[1])} first.${lead}`;
+    });
+    return {
+      ...rest,
+      owner: { ...rest.owner, name: YOU },
+      people: { ...rest.people, [result.owner.id]: { ...result.owner, name: YOU } },
+      routeSummary,
+    };
   },
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Briefcase, GraduationCap, Mic, PenLine, Route as RouteIcon, Sparkles, Undo2, UserX, X } from "lucide-react";
+import { ArrowUpRight, Briefcase, GraduationCap, Info, Mic, PenLine, Route as RouteIcon, Sparkles, Undo2, UserX, X } from "lucide-react";
 import { Avatar } from "./avatar";
 import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
 
@@ -23,6 +23,16 @@ function topicLabel(topic: string): string {
     words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
   }
   return words.join(" ");
+}
+
+// "github.com/vincentwong": enough to tell same-named people apart.
+function profileLabel(url: string): string {
+  try {
+    const u = new URL(url);
+    return `${u.hostname.replace(/^www\./, "")}${u.pathname.replace(/\/$/, "")}`;
+  } catch {
+    return url;
+  }
 }
 
 function sourceLabel(url: string): string {
@@ -51,7 +61,7 @@ function escapeRe(input: string): string {
 //   1. markdown **bold**  ⇒  <strong>
 //   2. any known-name term (people in the current graph)  ⇒  <strong>
 // Falls back to raw text when nothing matches.
-function RichReply({ text, names }: { text: string; names: string[] }) {
+export function RichReply({ text, names }: { text: string; names: string[] }) {
   // Build a single alternation regex: either **...** or one of the names.
   const sortedNames = [...new Set(names.filter((n) => n && n.length > 1))]
     .sort((a, b) => b.length - a.length)
@@ -97,6 +107,8 @@ export function PersonPanel({
   onPractice,
   talking = false,
   reply = null,
+  replyError = false,
+  onAsk,
 }: {
   personId: string;
   result: PathResult;
@@ -115,6 +127,10 @@ export function PersonPanel({
   // Latest assistant text (drafted ask, explanation, etc.) to show in the
   // empty space above the action buttons.
   reply?: string | null;
+  // The reply is an error message: shown in red.
+  replyError?: boolean;
+  // Sends Path a message, for the next steps offered when there's no route.
+  onAsk?: (message: string) => void;
 }) {
   const person = result.people[personId];
   const everyRoute = [...result.routes, ...result.leads];
@@ -154,6 +170,9 @@ export function PersonPanel({
   const reachable = browsing && !contact && personId !== result.owner.id;
   const practicable = Boolean(onPractice) && personId !== result.owner.id && !talking;
   const excludable = Boolean(contact) && !talking;
+  // The target, with no route found: say so, and offer what Path can do
+  // next instead of leaving an empty panel.
+  const noRoute = isTarget && through.length === 0 && !busy && Boolean(onAsk);
 
   const about = result.about?.[personId];
   const workLine = about?.currentCompany
@@ -200,6 +219,25 @@ export function PersonPanel({
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pb-5">
+        {noRoute ? (
+          <div className="flex flex-col gap-1.5">
+            <Eyebrow>No route yet</Eyebrow>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
+              No one in your graph has a strong enough link to {first} yet. Path can research one on the web.
+            </p>
+            {person.profileUrl ? (
+              <a
+                href={person.profileUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex w-fit items-center gap-1 text-[12px] text-brand underline-offset-2 hover:underline"
+              >
+                {profileLabel(person.profileUrl)}
+                <ArrowUpRight className="size-3" />
+              </a>
+            ) : null}
+          </div>
+        ) : null}
         {about && (workLine || about.school || about.topics.length > 0) ? (
           <div className="flex flex-col gap-2">
             {workLine ? (
@@ -367,20 +405,53 @@ export function PersonPanel({
         ) : null}
 
         {reply ? (
-          <div className="mt-auto flex flex-col gap-1.5 rounded-xl border border-foreground/[0.08] bg-foreground/[0.03] px-3 py-2.5">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              Path says
+          <div
+            role={replyError ? "alert" : undefined}
+            className={`mt-auto flex flex-col gap-1.5 rounded-xl border px-3 py-2.5 ${
+              replyError ? "border-destructive/30 bg-destructive/[0.04]" : "border-foreground/[0.08] bg-foreground/[0.03]"
+            }`}
+          >
+            <p
+              className={`text-[11px] font-medium uppercase tracking-wide ${
+                replyError ? "text-destructive" : "text-muted-foreground"
+              }`}
+            >
+              {replyError ? "Something went wrong" : "Path says"}
             </p>
-            <RichReply
-              text={reply}
-              names={Object.values(result.people).map((p) => p.name).filter((n): n is string => Boolean(n))}
-            />
+            {replyError ? (
+              <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-destructive">{reply}</p>
+            ) : (
+              <RichReply
+                text={reply}
+                names={Object.values(result.people).map((p) => p.name).filter((n): n is string => Boolean(n))}
+              />
+            )}
           </div>
         ) : null}
       </div>
 
-      {draftable || excludable || reachable || practicable ? (
+      {draftable || excludable || reachable || practicable || noRoute ? (
         <footer className="flex flex-col gap-2 p-4">
+          {noRoute ? (
+            <>
+              <button
+                type="button"
+                onClick={() => onAsk?.(`Research a warm lead to ${person.name}.`)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[13px] text-background hover:bg-foreground/85"
+              >
+                <RouteIcon className="size-3.5" />
+                Research a way to {first}
+              </button>
+              <button
+                type="button"
+                onClick={() => onAsk?.(`Tell me about ${person.name}.`)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[13px] hover:border-foreground/40"
+              >
+                <Info className="size-3.5" />
+                Tell me about {first}
+              </button>
+            </>
+          ) : null}
           {reachable ? (
             <button
               type="button"

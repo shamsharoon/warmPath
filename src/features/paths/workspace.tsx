@@ -9,14 +9,14 @@ import { useEffect, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { BrandDeals, type BrandDealsOutput } from "./brand-deals";
 import { ChatPanel } from "./chat-panel";
-import { ArrowUp, Square, UserRound, Sparkles, UsersRound } from "lucide-react";
+import { ArrowUp, Square, UserRound, Sparkles, UsersRound, X } from "lucide-react";
 import { companyIdFor } from "./company";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Search } from "./graph";
 import { Landing } from "./landing";
 import { PathColumns } from "./path-columns";
 import { PathMark } from "./path-mark";
-import { PersonPanel } from "./person-panel";
+import { PersonPanel, RichReply } from "./person-panel";
 import { practiceContextFor } from "@/features/practice/context";
 import { unlockAudio } from "@/features/practice/use-voice";
 import { Plaza } from "@/features/plaza/plaza";
@@ -123,6 +123,55 @@ function pendingResultFor(
     about: previous?.about,
     photos: previous?.photos,
   };
+}
+
+// Path's latest reply, or what went wrong, shown in the right-hand panel.
+type Notice = { kind: "reply" | "error"; text: string };
+
+// The right-hand panel when no one's panel is open: Path's latest reply,
+// or what went wrong, in the same place as a person's "Path says".
+function PathPanel({
+  notice,
+  names,
+  onClose,
+}: {
+  notice: Notice;
+  names: string[];
+  onClose: () => void;
+}) {
+  const error = notice.kind === "error";
+  return (
+    <aside className="ml-2 flex h-full w-[19rem] flex-col rounded-2xl bg-card">
+      <header className="flex items-center justify-between gap-3 px-5 pt-5 pb-4">
+        <div className="flex items-center gap-2.5">
+          <PathMark className="size-6" />
+          <h2 className="text-[17px] font-semibold tracking-tight">Path</h2>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
+        >
+          <X className="size-4" />
+        </button>
+      </header>
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-5 pb-5" role={error ? "alert" : undefined}>
+        <p
+          className={`text-[11px] font-medium uppercase tracking-wide ${
+            error ? "text-destructive" : "text-muted-foreground"
+          }`}
+        >
+          {error ? "Something went wrong" : "Path says"}
+        </p>
+        {error ? (
+          <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-destructive">{notice.text}</p>
+        ) : (
+          <RichReply text={notice.text} names={names} />
+        )}
+      </div>
+    </aside>
+  );
 }
 
 function BottomComposer({
@@ -354,6 +403,38 @@ export function Workspace({ me }: { me: Me }) {
     searching = true;
   }
 
+  // What the latest turn ended with: an error, a failed step, or Path's
+  // reply. It shows in the right-hand panel: in the person's panel when one
+  // is open, else in a panel of its own.
+  let notice: Notice | null = null;
+  let noticeKey = "";
+  if (agent.error) {
+    notice = { kind: "error", text: agent.error.message };
+    noticeKey = `error:${agent.messages.length}:${agent.error.message}`;
+  } else if (agent.status === "idle" && lastMessage?.role === "assistant") {
+    const text = lastMessage.parts
+      .map((part) => (part.type === "text" ? part.text : ""))
+      .filter(Boolean)
+      .join("\n\n")
+      .trim();
+    const failed = lastMessage.parts.find(
+      (part) => part.type === "tool" && part.state === "failed",
+    );
+    if (text) {
+      notice = { kind: "reply", text };
+    } else if (failed && failed.type === "tool") {
+      notice = {
+        kind: "error",
+        text: failed.error?.message ?? `${failed.label} failed. Try again.`,
+      };
+    } else {
+      notice = { kind: "error", text: "Path stopped without an answer. Try asking again." };
+    }
+    noticeKey = `${notice.kind}:${agent.messages.length}:${notice.text}`;
+  }
+  const [dismissedNotice, setDismissedNotice] = useState<string | null>(null);
+  if (notice && dismissedNotice === noticeKey) notice = null;
+
   const fromAgent = latest !== null && deals === null && local?.callId !== latest.callId;
   const search: Search = fromAgent
     ? latest!.search
@@ -459,6 +540,9 @@ export function Workspace({ me }: { me: Me }) {
     setShownId(panelId);
   }
   const contentId = panelId ?? (shownId && result.people[shownId] ? shownId : null);
+  // With no one's panel open, Path's reply or error gets the panel instead.
+  const pathNotice = !panelId ? notice : null;
+  const panelOpen = !!panelId || !!pathNotice;
 
   // Walk up to someone in the plaza and start rehearsing with them. Their
   // info panel stays open beside the conversation.
@@ -499,9 +583,10 @@ export function Workspace({ me }: { me: Me }) {
   const landingPeople = result.contacts.map((entry) => entry.person);
 
   // minmax(0,1fr), not 1fr: the stage stays inside the window, so the graph
-  // scrolls in it instead of running off the bottom.
+  // scrolls in it instead of running off the bottom. overflow-hidden: the
+  // page itself never scrolls; only the graph and the panels do.
   return (
-    <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)]">
+    <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
       <header className="flex items-center gap-4 px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <PathMark className="size-6" />
@@ -688,7 +773,7 @@ export function Workspace({ me }: { me: Me }) {
                 )
               }
             />
-          ) : justSent || searching || (search.targetId && (pendingTarget || result.routes.length === 0)) ? (
+          ) : justSent || searching || (search.targetId && (pendingTarget || (result.routes.length === 0 && agent.status !== "idle"))) ? (
             // Target search in flight: show just You with the same orbiting
             // halo the chat composer uses. Shared layoutId with the "You"
             // node in PathColumns so it morphs seamlessly when results land.
@@ -758,14 +843,29 @@ export function Workspace({ me }: { me: Me }) {
 
         {/* Slides open and shut by animating its width; the stage reflows with it. */}
         <div
-          aria-hidden={!panelId}
-          inert={!panelId}
+          aria-hidden={!panelOpen}
+          inert={!panelOpen}
           className={`hidden shrink-0 overflow-hidden transition-[width,opacity] duration-[350ms] ease-sweep motion-reduce:transition-none lg:block ${
-            panelId ? "w-[19.5rem] opacity-100" : "w-0 opacity-0"
+            panelOpen ? "w-[19.5rem] opacity-100" : "w-0 opacity-0"
           }`}
         >
         <AnimatePresence mode="wait" initial={false}>
-        {contentId ? (
+        {!panelId && pathNotice ? (
+          <motion.div
+            key="path"
+            className="h-full"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
+          >
+            <PathPanel
+              notice={pathNotice}
+              names={Object.values(result.people).map((person) => person.name)}
+              onClose={() => setDismissedNotice(noticeKey)}
+            />
+          </motion.div>
+        ) : contentId ? (
           <motion.div
             key={contentId}
             className="h-full"
@@ -778,8 +878,14 @@ export function Workspace({ me }: { me: Me }) {
             personId={contentId}
             result={result}
             route={route}
-            busy={agent.status !== "idle"}
-            reply={lastReply?.text ?? null}
+            // Routes still loading count as busy: no "No route yet" flash.
+            busy={agent.status !== "idle" || pendingTarget}
+            onAsk={(message) => {
+              setJustSent(true);
+              void agent.send(message);
+            }}
+            reply={notice?.kind === "error" ? notice.text : (lastReply?.text ?? null)}
+            replyError={notice?.kind === "error"}
             onClose={() => {
               // The target's card can't just close (the panel falls back to
               // it), so closing it clears the view, same as "Clear view".
