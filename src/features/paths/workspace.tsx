@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { BrandDeals, type BrandDealsOutput } from "./brand-deals";
 import { ChatPanel } from "./chat-panel";
-import { ArrowUp, Info, Square, UserRound, Sparkles, X } from "lucide-react";
+import { ArrowUp, Bubbles, Info, Square, UserRound, Sparkles, Waypoints, X } from "lucide-react";
 import { companyIdFor } from "./company";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Route, type Search } from "./graph";
@@ -18,6 +18,7 @@ import { PathColumns } from "./path-columns";
 import { PathAvatar } from "./path-avatar";
 import { PathMark } from "./path-mark";
 import { PersonPanel, ReplyBody, draftRecipient } from "./person-panel";
+import { StrengthChart, TOP_TIES } from "./strength-chart";
 import { practiceContextFor } from "@/features/practice/context";
 import { unlockAudio } from "@/features/practice/use-voice";
 import { Plaza } from "@/features/plaza/plaza";
@@ -463,6 +464,9 @@ export function Workspace({
   const [practice, setPractice] = useState<PracticeContext | null>(null);
   // "plaza" shows the same network as 3D people you can walk up to.
   const [view, setView] = useState<"map" | "plaza">("map");
+  // How the map draws your network: the route columns, or your strongest
+  // ties as circles sized by how close you are.
+  const [layout, setLayout] = useState<"graph" | "strength">("graph");
   const [focus, setFocus] = useState<string | null>(null);
   // Flag flipped on the exact instant the user clicks send, so the stage
   // jumps straight to the pulse without a frame of stale contacts first.
@@ -744,6 +748,8 @@ export function Workspace({
 
   function update(next: Search) {
     setLocal({ callId: newestCallId, search: next });
+    // Routes to someone draw on the graph, not the strength chart.
+    if (next.targetId) setLayout("graph");
     setPicked(null);
     setPickedConnector(null);
     setTrail([]);
@@ -772,6 +778,10 @@ export function Workspace({
     if (hasInteracted && !sawStage) setSawStage(true);
   }, [hasInteracted, sawStage]);
   const landingPeople = result.contacts.map((entry) => entry.person);
+  // The strength toggle shows on the plain network map, not over brand deals
+  // or the plaza.
+  const canChart = !showDeals && view === "map" && result.contacts.length > 0;
+  const strengthView = canChart && layout === "strength" && !result.target;
 
   // minmax(0,1fr), not 1fr: the stage stays inside the window, so the graph
   // scrolls in it instead of running off the bottom. overflow-hidden: the
@@ -888,6 +898,8 @@ export function Workspace({
             >
               {showDeals
                 ? "Your brand deals"
+                : strengthView
+                ? "Your strongest ties"
                 : search.goal
                 ? (goals()[search.goal] ?? search.goal)
                 : result.target
@@ -903,7 +915,11 @@ export function Workspace({
                 <span className="sr-only">Why these brands</span>
               </span>
             ) : null}
-            {showDeals ? null : pendingTarget ? (
+            {showDeals ? null : strengthView ? (
+              <p className="text-[14px] text-muted-foreground">
+                Top {Math.min(TOP_TIES, result.contacts.length)}, sized by how close you are
+              </p>
+            ) : pendingTarget ? (
               <p className="text-[14px] text-muted-foreground">Finding routes…</p>
             ) : result.target ? (
               <p className="text-[14px] text-muted-foreground">
@@ -914,12 +930,34 @@ export function Workspace({
                 {result.leads.length > 0 ? `, ${result.leads.length} to verify` : ""}
               </p>
             ) : null}
+            {canChart ? (
+              <div className={`ml-auto flex self-center rounded-full bg-foreground/[0.06] p-0.5 text-[13px] font-medium`}>
+                {(
+                  [
+                    { id: "graph", label: "Graph", Icon: Waypoints },
+                    { id: "strength", label: "Strength", Icon: Bubbles },
+                  ] as const
+                ).map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={layout === id}
+                    onClick={() => setLayout(id)}
+                    title={id === "strength" ? "Your strongest ties, sized by how close you are" : "Your network and routes"}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
+                  >
+                    <Icon className="size-3.5" aria-hidden />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {viewChanged && view === "map" ? (
               <button
                 type="button"
                 onClick={clearView}
                 title="Back to the people you know"
-                className="ml-auto inline-flex items-center gap-1.5 self-center rounded-full bg-foreground/[0.06] px-3 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground"
+                className={`${canChart ? "" : "ml-auto "}inline-flex items-center gap-1.5 self-center rounded-full bg-foreground/[0.06] px-3 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground`}
               >
                 <RotateCcw className="size-3.5" aria-hidden />
                 Clear view
@@ -986,6 +1024,12 @@ export function Workspace({
                 </p>
               </div>
             </div>
+          ) : strengthView ? (
+            <StrengthChart
+              result={result}
+              selected={panelId}
+              onSelect={(id) => setInspected(id)}
+            />
           ) : (
           <PathColumns
             result={result}

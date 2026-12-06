@@ -35,7 +35,9 @@ function checkedPhoto(url: string) {
 // GitHub has a stable `.png` endpoint per profile. LinkedIn photos come from
 // what Autumn saved (src/features/paths/linkedin-photos.ts) or through
 // unavatar.io. Anything else returns null.
-export function avatarUrlFor(profileUrl: string | null | undefined): string | null {
+// px: how wide the photo is drawn. GitHub serves any size, so big avatars
+// (the strength chart) ask for a bigger one instead of stretching 80px.
+export function avatarUrlFor(profileUrl: string | null | undefined, px = 80): string | null {
   if (!profileUrl) return null;
   try {
     const url = new URL(profileUrl);
@@ -46,7 +48,7 @@ export function avatarUrlFor(profileUrl: string | null | undefined): string | nu
     if (PHOTO_HOSTS.some((host) => url.hostname.endsWith(host))) return checkedPhoto(profileUrl);
     if (url.hostname.endsWith("github.com")) {
       const user = url.pathname.replace(/^\/+/, "").split("/")[0];
-      if (user) return `https://github.com/${user}.png?size=80`;
+      if (user) return `https://github.com/${user}.png?size=${px}`;
     }
     if (url.hostname.includes("linkedin.com")) {
       const match = url.pathname.match(/\/in\/([^/]+)/);
@@ -71,6 +73,7 @@ function photoCandidates(
   id: string,
   profileUrl: string | null | undefined,
   more: (string | null | undefined)[] = [],
+  px = 80,
 ): string[] {
   const links = [profileUrl, ...more, ...(extraLinks.get(id) ?? [])].filter(
     (link): link is string => Boolean(link),
@@ -85,7 +88,7 @@ function photoCandidates(
           : 3;
   const urls: string[] = [];
   for (const link of [...new Set(links)].sort((a, b) => rank(a) - rank(b))) {
-    const url = avatarUrlFor(link);
+    const url = avatarUrlFor(link, px);
     if (url && !urls.includes(url)) urls.push(url);
   }
   return urls;
@@ -109,7 +112,10 @@ type Props = {
 };
 
 export function Avatar({ id, name, profileUrl, links, className, size = 36, fill = false }: Props) {
-  const candidates = photoCandidates(id, profileUrl, links);
+  // Small avatars keep the 80px photo (the one the landing preloads);
+  // big ones ask for one sharp on a 2x screen.
+  const px = size <= 48 ? 80 : Math.min(460, Math.ceil((size * 2) / 80) * 80);
+  const candidates = photoCandidates(id, profileUrl, links, px);
   // How many sources failed to load; falls through to the next one. Starts
   // over when the sources change (e.g. a LinkedIn photo was just found).
   const sourcesKey = candidates.join("|");
