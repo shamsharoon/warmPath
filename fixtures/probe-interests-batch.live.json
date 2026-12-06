@@ -1,12 +1,12 @@
 {
-  "task_id": "81e12b3e1a7641ce",
+  "task_id": "57bb3c3f57074ff5",
   "people": [
     {
-      "profileUrl": "https://github.com/juliancruzet",
+      "profileUrl": "https://github.com/vinceklw",
       "name": null
     },
     {
-      "profileUrl": "https://github.com/shamsharoon",
+      "profileUrl": "https://github.com/juliancruzet",
       "name": null
     },
     {
@@ -14,54 +14,121 @@
       "name": null
     },
     {
+      "profileUrl": "https://github.com/shamsharoon",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/sunnypatell",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/alih7861",
+      "name": null
+    },
+    {
+      "profileUrl": "https://ca.linkedin.com/in/ethan-tzortzis",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/matt-serrano",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/matthewli-uw",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/tabishghouri",
+      "name": null
+    },
+    {
       "profileUrl": "https://github.com/shambo2",
-      "name": null
-    },
-    {
-      "profileUrl": "https://github.com/mohsin123-04",
-      "name": null
-    },
-    {
-      "profileUrl": "https://github.com/kirstensotelo",
-      "name": null
-    },
-    {
-      "profileUrl": "https://ca.linkedin.com/in/wasayaamir",
-      "name": null
-    },
-    {
-      "profileUrl": "https://ca.linkedin.com/in/jb-cheng",
-      "name": null
-    },
-    {
-      "profileUrl": "https://ca.linkedin.com/in/taha-rana-haha",
       "name": null
     }
   ],
   "output": {
-    "total": 23,
+    "total": 55,
     "rows": [
       {
         "profile_url": {
-          "value": "https://github.com/juliancruzet"
+          "value": "https://github.com/vinceklw"
         },
         "topic": {
-          "value": "client benefits escrow"
+          "value": "interactive math learning web app",
+          "source_id": "84fe6",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "summary": {
-          "value": "Built Recoup, a TypeScript app that helps clients recover the benefits they are owed through escrow."
+          "value": "Built a web app that uses camera-based hand detection to make learning elementary math fun and interactive.",
+          "source_id": "84fe6",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "evidence_type": {
-          "value": "repository"
+          "value": "repository",
+          "source_id": "84fe6"
         },
         "surface": {
-          "value": "github"
+          "value": "github",
+          "reasoning": "The page is a GitHub profile page (github.com/vinceklw), showing the evidence lives on GitHub.",
+          "source_id": "84fe6",
+          "evidence": [
+            [
+              "84fe6",
+              "<link crossorigin=\"anonymous\" media=\"all\" rel=\"stylesheet\" href=\"https://github.githubassets.com/assets/repository-ac5b3585576793ca.css\" />"
+            ]
+          ]
         },
         "topic_source_url": {
-          "value": "https://github.com/JulianCruzet/recoup"
+          "value": "https://github.com/VinceKLW/handArithmetic"
         },
         "date": {
-          "value": "2026-10"
+          "value": "2024-10",
+          "source_id": "84fe6"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw"
+        },
+        "topic": {
+          "value": "OTU webring community site",
+          "source_id": "50dc2",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Created a JavaScript webring site linking Ontario Tech University student sites.",
+          "source_id": "50dc2",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "50dc2"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (githubassets, data-color-mode), indicating the evidence lives on github.",
+          "source_id": "50dc2",
+          "evidence": [
+            [
+              "50dc2",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        },
+        "date": {
+          "value": "2026-01",
+          "source_id": "50dc2"
         }
       },
       {
@@ -69,45 +136,40 @@
           "value": "https://github.com/juliancruzet"
         },
         "topic": {
-          "value": "AI e-commerce tooling"
+          "value": "swift ios app development",
+          "source_id": "b8cea",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "summary": {
-          "value": "Built Orpheus, described as 'Cursor for E-Commerce,' an AI coding tool aimed at e-commerce work."
+          "value": "Built whispr, an original Swift iOS application.",
+          "source_id": "b8cea",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "evidence_type": {
-          "value": "repository"
+          "value": "repository",
+          "source_id": "b8cea"
         },
         "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/JulianCruzet/Orpheus"
-        },
-        "date": {
-          "value": "2026-07"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/juliancruzet"
-        },
-        "topic": {
-          "value": "Swift iOS development"
-        },
-        "summary": {
-          "value": "Built Whispr in Swift, indicating hands-on work on native iOS apps."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the entity URL, so the evidence lives on github.",
+          "source_id": "b8cea",
+          "evidence": [
+            [
+              "b8cea",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
         },
         "topic_source_url": {
           "value": "https://github.com/JulianCruzet/whispr"
         },
         "date": {
-          "value": "2026-11"
+          "value": "2026-11",
+          "source_id": "b8cea"
         }
       },
       {
@@ -115,22 +177,1851 @@
           "value": "https://github.com/juliancruzet"
         },
         "topic": {
-          "value": "sports analytics with ML"
+          "value": "client benefits management",
+          "source_id": "b1568",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "summary": {
-          "value": "Built a Scikit-Learn model analyzing how individual NBA players impact their team's success."
+          "value": "Built Recoup, a tool to help clients get the benefits they are owed.",
+          "source_id": "b1568",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "evidence_type": {
-          "value": "repository"
+          "value": "repository",
+          "source_id": "b1568"
         },
         "surface": {
-          "value": "github"
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML document (github.githubassets.com assets, GitHub markup), indicating the evidence lives on github.",
+          "source_id": "b1568",
+          "evidence": [
+            [
+              "b1568",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JulianCruzet/recoup"
+        },
+        "date": {
+          "value": "2026-10",
+          "source_id": "b1568"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/juliancruzet"
+        },
+        "topic": {
+          "value": "ai ecommerce dev tools",
+          "source_id": "632e0",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built Orpheus, described as 'Cursor for E-Commerce'.",
+          "source_id": "632e0",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "632e0"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page for the entity, indicating the evidence lives on GitHub.",
+          "source_id": "632e0",
+          "evidence": [
+            [
+              "632e0",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JulianCruzet/Orpheus"
+        },
+        "date": {
+          "value": "2026-03",
+          "source_id": "632e0"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/juliancruzet"
+        },
+        "topic": {
+          "value": "nba player contribution modeling",
+          "source_id": "845ea",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a scikit-learn model analyzing the impact of a player on their team's success.",
+          "source_id": "845ea",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "845ea"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page for the profile URL, indicating the evidence lives on GitHub.",
+          "source_id": "845ea",
+          "evidence": [
+            [
+              "845ea",
+              "<!DOCTYPE html>"
+            ]
+          ]
         },
         "topic_source_url": {
           "value": "https://github.com/JulianCruzet/NBA-Player-Contribution-Model"
         },
         "date": {
-          "value": "2024-09"
+          "value": "2024-01",
+          "source_id": "845ea"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "topic": {
+          "value": "cryptography multithreaded encryption",
+          "source_id": "fe87b",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a high-performance C++ multithreaded file encryptor (cpp17, cryptography, multithreading topics).",
+          "source_id": "fe87b",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "fe87b"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML document (github.githubassets.com assets, GitHub meta tags) for the entity URL, showing the evidence lives on github.",
+          "source_id": "fe87b",
+          "evidence": [
+            [
+              "fe87b",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JMcKesey/multithreaded-encryptor"
+        },
+        "date": {
+          "value": "2025-05",
+          "source_id": "fe87b"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "topic": {
+          "value": "parallel sorting algorithms",
+          "source_id": "17a00",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Explored sorting algorithms and the speedup gains from parallelizing them in C.",
+          "source_id": "17a00",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "17a00"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the entity, so the evidence lives on github.",
+          "source_id": "17a00",
+          "evidence": [
+            [
+              "17a00",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JMcKesey/parallel-sorting"
+        },
+        "date": {
+          "value": "2025-03",
+          "source_id": "17a00"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "topic": {
+          "value": "c++ mle study path",
+          "source_id": "7aed4",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Maintains a repo of everything being studied to become a C++ developer or MLE.",
+          "source_id": "7aed4",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "7aed4"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML document for the github.com/jmckesey profile, indicating the evidence lives on GitHub.",
+          "source_id": "7aed4",
+          "evidence": [
+            [
+              "7aed4",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JMcKesey/road-to-swe"
+        },
+        "date": {
+          "value": "2024-12",
+          "source_id": "7aed4"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "topic": {
+          "value": "black-scholes options pricing",
+          "source_id": "8e162",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a visualizer to understand the relationship between variables in Black-Scholes pricing.",
+          "source_id": "8e162",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "8e162"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML document (github.githubassets.com assets, GitHub meta tags), indicating the evidence lives on github.",
+          "source_id": "8e162",
+          "evidence": [
+            [
+              "8e162",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JMcKesey/black-scholes-visualizer"
+        },
+        "date": {
+          "value": "2024-09",
+          "source_id": "8e162"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey"
+        },
+        "topic": {
+          "value": "scientific data analysis",
+          "source_id": "1960c",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a billionaires dataset exploratory data analysis project for a scientific data analysis class.",
+          "source_id": "1960c",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "1960c"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the github.com/jmckesey profile, so the evidence lives on github.",
+          "source_id": "1960c",
+          "evidence": [
+            [
+              "1960c",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JMcKesey/billionaires-eda"
+        },
+        "date": {
+          "value": "2024-01",
+          "source_id": "1960c"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "topic": {
+          "value": "ai video editing",
+          "source_id": "37872",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built CutOS, a video editor with semantic search and AI transitions.",
+          "source_id": "37872",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "37872"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the entity URL, indicating the evidence lives on github.",
+          "source_id": "37872",
+          "evidence": [
+            [
+              "37872",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shamsharoon/CutOS"
+        },
+        "date": {
+          "value": "2026-01",
+          "source_id": "37872"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "topic": {
+          "value": "computer vision gesture controls",
+          "source_id": "40ecd",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a hand-gesture volume mixer using Python.",
+          "source_id": "40ecd",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "40ecd"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML document (github.githubassets.com assets, GitHub markup) for the entity's github.com URL, showing the evidence lives on github.",
+          "source_id": "40ecd",
+          "evidence": [
+            [
+              "40ecd",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shamsharoon/HandGestureVolumeMixer"
+        },
+        "date": {
+          "value": "2024-05",
+          "source_id": "40ecd"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "topic": {
+          "value": "data structures ruby practice",
+          "source_id": "815d9",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Practiced data structures and algorithms in Ruby (linked lists, sorting, cipher).",
+          "source_id": "815d9",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "815d9"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the entity's github.com URL, indicating the evidence lives on github.",
+          "source_id": "815d9",
+          "evidence": [
+            [
+              "815d9",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shamsharoon/LinkedList"
+        },
+        "date": {
+          "value": "2025-04",
+          "source_id": "815d9"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "topic": {
+          "value": "leetcode interview prep",
+          "source_id": "6a646",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Maintains NeetCode.io problem submissions for interview preparation.",
+          "source_id": "6a646",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "6a646"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the entity's GitHub URL, so the evidence lives on github.",
+          "source_id": "6a646",
+          "evidence": [
+            [
+              "6a646",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shamsharoon/neetcode-submissions"
+        },
+        "date": {
+          "value": "2026-10",
+          "source_id": "6a646"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/sunnypatell"
+        },
+        "topic": {
+          "value": "ats resume screening tools",
+          "source_id": "d34c8",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built an open-source resume screener simulating how 6 real enterprise ATS platforms parse resumes.",
+          "source_id": "d34c8",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d34c8"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page for the entity, indicating the evidence lives on GitHub.",
+          "source_id": "d34c8",
+          "evidence": [
+            [
+              "d34c8",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/sunnypatell/ats-screener"
+        },
+        "date": {
+          "value": "2026-02",
+          "source_id": "d34c8"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/sunnypatell"
+        },
+        "topic": {
+          "value": "gpu computing cuda",
+          "source_id": "e0b3a",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Building basalt, a hazard checker for NVIDIA Blackwell with an assembler and scheduler.",
+          "source_id": "e0b3a",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "e0b3a"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML document (github.githubassets.com assets, GitHub markup), indicating the evidence lives on github.",
+          "source_id": "e0b3a",
+          "evidence": [
+            [
+              "e0b3a",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\"\n  data-a11y-animated-images=\"system\" data-a11y-link-underlines=\"true\"\n  data-css-features=\"site_disable_smooth_scrolling\"\n  >"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/sunnypatell/basalt"
+        },
+        "date": {
+          "value": "2026-08",
+          "source_id": "e0b3a"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/sunnypatell"
+        },
+        "topic": {
+          "value": "wii homebrew game dev",
+          "source_id": "1ef19",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built an original party game for Wii homebrew from scratch in C with libogc and GX.",
+          "source_id": "1ef19",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "1ef19"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the sunnypatell profile, so the evidence lives on github.",
+          "source_id": "1ef19",
+          "evidence": [
+            [
+              "1ef19",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/sunnypatell/pebble-isle"
+        },
+        "date": {
+          "value": "2026-12",
+          "source_id": "1ef19"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/sunnypatell"
+        },
+        "topic": {
+          "value": "network engineering tools",
+          "source_id": "23e94",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a network engineering toolkit with subnet calculator, VLSM planner and VLAN manager.",
+          "source_id": "23e94",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "23e94"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the entity, indicating the evidence lives on github.",
+          "source_id": "23e94",
+          "evidence": [
+            [
+              "23e94",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/sunnypatell/netdash-toolkit"
+        },
+        "date": {
+          "value": "2025-09",
+          "source_id": "23e94"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/sunnypatell"
+        },
+        "topic": {
+          "value": "cybersecurity ctf challenges",
+          "source_id": "a6420",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a CTF challenge focused on SQL injection vulnerabilities in a simulated banking app.",
+          "source_id": "a6420",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "a6420"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML document (github.githubassets.com assets, GitHub markup), indicating the evidence lives on the github surface.",
+          "source_id": "a6420",
+          "evidence": [
+            [
+              "a6420",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/sunnypatell/securebank-ctf"
+        },
+        "date": {
+          "value": "2025-04",
+          "source_id": "a6420"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/alih7861"
+        },
+        "topic": {
+          "value": "ai garbage classification",
+          "source_id": "2acd1",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built an AI garbage classifier using a ResNet50 model to sort Durham Region waste.",
+          "source_id": "2acd1",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "2acd1"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the entity URL, indicating the evidence lives on GitHub.",
+          "source_id": "2acd1",
+          "evidence": [
+            [
+              "2acd1",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/AliH7861/garbageClassifier"
+        },
+        "date": {
+          "value": "2025-07",
+          "source_id": "2acd1"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/alih7861"
+        },
+        "topic": {
+          "value": "mortgage optimization copilot",
+          "source_id": "a2f99",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built Ontario Mortgage Optimizer, a renewal copilot for homeowners facing rate hikes.",
+          "source_id": "a2f99",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "a2f99"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the entity URL, showing the evidence lives on github.",
+          "source_id": "a2f99",
+          "evidence": [
+            [
+              "a2f99",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/AliH7861/mortgageOptimizer"
+        },
+        "date": {
+          "value": "2025-09",
+          "source_id": "a2f99"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matt-serrano"
+        },
+        "topic": {
+          "value": "brazilian jiu jitsu tools",
+          "source_id": "ee570",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a BJJ journal app and a revamped Team DNA BJJ website.",
+          "source_id": "ee570",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "ee570"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (githubassets, github.github.com assets), indicating the evidence lives on GitHub.",
+          "source_id": "ee570",
+          "evidence": [
+            [
+              "ee570",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/matt-serrano/bjj-journal-app"
+        },
+        "date": {
+          "value": "2026-04",
+          "source_id": "ee570"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matt-serrano"
+        },
+        "topic": {
+          "value": "leetcode grinding",
+          "source_id": "1fb3c",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Maintains a LeetCode solutions pipeline and NeetCode submissions for daily grinding.",
+          "source_id": "1fb3c",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "1fb3c"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (githubassets, github.github.com assets), indicating the evidence lives on GitHub.",
+          "source_id": "1fb3c",
+          "evidence": [
+            [
+              "1fb3c",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/matt-serrano/leetcode-solutions"
+        },
+        "date": {
+          "value": "2026-04",
+          "source_id": "1fb3c"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matt-serrano"
+        },
+        "topic": {
+          "value": "network security simulations",
+          "source_id": "3bf8d",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a packet sniffer, firewall simulation and DoS defense program.",
+          "source_id": "3bf8d",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "3bf8d"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (githubassets, github.github.com assets) for the entity's GitHub profile URL, so the evidence lives on github.",
+          "source_id": "3bf8d",
+          "evidence": [
+            [
+              "3bf8d",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/matt-serrano/packet-sniffer"
+        },
+        "date": {
+          "value": "2025-05",
+          "source_id": "3bf8d"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matt-serrano"
+        },
+        "topic": {
+          "value": "local llm experiments",
+          "source_id": "bf6eb",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Created a local LLM using Python and a Llama API.",
+          "source_id": "bf6eb",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "bf6eb"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page for the entity's github.com URL, showing the evidence lives on github.",
+          "source_id": "bf6eb",
+          "evidence": [
+            [
+              "bf6eb",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/matt-serrano/local-llm"
+        },
+        "date": {
+          "value": "2025-10",
+          "source_id": "bf6eb"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw"
+        },
+        "topic": {
+          "value": "ai discord voice bots",
+          "source_id": "2f06d",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a Discord bot monitoring voice and text chat for player tilt using AI speech recognition.",
+          "source_id": "2f06d",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "2f06d"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page (github.githubassets.com assets, GitHub markup) for the entity's github.com URL, so the evidence lives on github.",
+          "source_id": "2f06d",
+          "evidence": [
+            [
+              "2f06d",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/MatthewLi-UW/voice-chat-emotion-detection"
+        },
+        "date": {
+          "value": "2025-04",
+          "source_id": "2f06d"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw"
+        },
+        "topic": {
+          "value": "reinforcement learning agents",
+          "source_id": "f264a",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a reinforcement learning system where a neural network agent learns to play Snake.",
+          "source_id": "f264a",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "f264a"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page for the github.com/matthewli-uw profile, showing the evidence lives on GitHub.",
+          "source_id": "f264a",
+          "evidence": [
+            [
+              "f264a",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/MatthewLi-UW/autonomous-snake-agent"
+        },
+        "date": {
+          "value": "2025-04",
+          "source_id": "f264a"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw"
+        },
+        "topic": {
+          "value": "epidemic logistic regression modeling",
+          "source_id": "aba9e",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Wrote a report modeling the growth of COVID's Omicron variant with logistic regression.",
+          "source_id": "aba9e",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "aba9e"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page for the entity, showing the evidence lives on github.",
+          "source_id": "aba9e",
+          "evidence": [
+            [
+              "aba9e",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/MatthewLi-UW/covid-logistic-regression"
+        },
+        "date": {
+          "value": "2025-01",
+          "source_id": "aba9e"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw"
+        },
+        "topic": {
+          "value": "android travel planning app",
+          "source_id": "8ca80",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built valise, a travel planning Android app with sharing and live map features.",
+          "source_id": "8ca80",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "8ca80"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub profile page (github.com/matthewli-uw), showing the evidence lives on GitHub.",
+          "source_id": "8ca80",
+          "evidence": [
+            [
+              "8ca80",
+              "<link crossorigin=\"anonymous\" media=\"all\" rel=\"stylesheet\" href=\"https://github.githubassets.com/assets/repository-ac5b3585576793ca.css\" />"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/MatthewLi-UW/valise"
+        },
+        "date": {
+          "value": "2024-12",
+          "source_id": "8ca80"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw"
+        },
+        "topic": {
+          "value": "news aggregation search",
+          "source_id": "f5e31",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a search tool aggregating breaking headlines for over 250 countries.",
+          "source_id": "f5e31",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "f5e31"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML document (github.githubassets.com assets, GitHub markup) for the entity's GitHub URL, so the evidence lives on github.",
+          "source_id": "f5e31",
+          "evidence": [
+            [
+              "f5e31",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/MatthewLi-UW/country-news"
+        },
+        "date": {
+          "value": "2023-08",
+          "source_id": "f5e31"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/tabishghouri"
+        },
+        "topic": {
+          "value": "ufc fight prediction",
+          "source_id": "38e1e",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a UFC match predictor with a scraper and a prediction site.",
+          "source_id": "38e1e",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "38e1e"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page for the profile URL, showing the evidence lives on github.",
+          "source_id": "38e1e",
+          "evidence": [
+            [
+              "38e1e",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/tabishghouri/UFC-Match-Predictor-Site"
+        },
+        "date": {
+          "value": "2025-02",
+          "source_id": "38e1e"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/tabishghouri"
+        },
+        "topic": {
+          "value": "climate crop analysis",
+          "source_id": "862d9",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a climate-crop analysis notebook project.",
+          "source_id": "862d9",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "862d9"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub profile page (github.com/tabishghouri), so the evidence lives on GitHub.",
+          "source_id": "862d9",
+          "evidence": [
+            [
+              "862d9",
+              "<link crossorigin=\"anonymous\" media=\"all\" rel=\"stylesheet\" href=\"https://github.githubassets.com/assets/repository-ac5b3585576793ca.css\" />"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/tabishghouri/Climate-Crop-Analysis"
+        },
+        "date": {
+          "value": "2025-01",
+          "source_id": "862d9"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/tabishghouri"
+        },
+        "topic": {
+          "value": "music recommendation systems",
+          "source_id": "3c71a",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a Spotify recommendation system.",
+          "source_id": "3c71a",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "3c71a"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub profile page (github.com/tabishghouri), so the evidence lives on GitHub.",
+          "source_id": "3c71a",
+          "evidence": [
+            [
+              "3c71a",
+              "<link crossorigin=\"anonymous\" media=\"all\" rel=\"stylesheet\" href=\"https://github.githubassets.com/assets/repository-ac5b3585576793ca.css\" />"
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/tabishghouri/spotify-recom-sys"
+        },
+        "date": {
+          "value": "2024-08",
+          "source_id": "3c71a"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "topic": {
+          "value": "hackathon ai builds",
+          "source_id": "c5e1a",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built Witness for HackAI 3.0 Toronto.",
+          "source_id": "c5e1a",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "c5e1a"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML document (github.githubassets.com assets, GitHub markup), indicating the evidence lives on github.",
+          "source_id": "c5e1a",
+          "evidence": [
+            [
+              "c5e1a",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shambo2/hackai-3"
+        },
+        "date": {
+          "value": "2026-12",
+          "source_id": "c5e1a"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "topic": {
+          "value": "political bias ai",
+          "source_id": "53035",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a Poli-Bias-AI project analyzing political bias.",
+          "source_id": "53035",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "53035"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page for the profile URL, showing the evidence lives on github.",
+          "source_id": "53035",
+          "evidence": [
+            [
+              "53035",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shambo2/Poli-Bias-AI"
+        },
+        "date": {
+          "value": "2025-02",
+          "source_id": "53035"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "topic": {
+          "value": "stock sentiment analysis",
+          "source_id": "4a240",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a stock sentiment analysis notebook using VADER and SMA.",
+          "source_id": "4a240",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4a240"
+        },
+        "surface": {
+          "value": "github",
+          "reasoning": "The page is a GitHub HTML page for the entity, indicating the evidence lives on GitHub.",
+          "source_id": "4a240",
+          "evidence": [
+            [
+              "4a240",
+              "<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"auto\" data-light-theme=\"light\" data-dark-theme=\"dark\""
+            ]
+          ]
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shambo2/stock_sentiment_analysis_VANDAR_SMA"
+        },
+        "date": {
+          "value": "2024-09",
+          "source_id": "4a240"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw"
+        },
+        "topic": {
+          "value": "listening app development",
+          "source_id": "6ed31",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built ListenHacks, a TypeScript application.",
+          "source_id": "6ed31",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "6ed31"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "6ed31"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/VinceKLW/ListenHacks"
+        },
+        "date": {
+          "value": "2026-02",
+          "source_id": "6ed31"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw"
+        },
+        "topic": {
+          "value": "desktop app electron fastapi",
+          "source_id": "61592",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Worked on an Electron + FastAPI desktop app build.",
+          "source_id": "61592",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "61592"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "61592"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/VinceKLW/electron-fastapi-exe"
+        },
+        "date": {
+          "value": "2025-08",
+          "source_id": "61592"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw"
+        },
+        "topic": {
+          "value": "personal portfolio web dev",
+          "source_id": "b125c",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Maintains a personal portfolio site in JavaScript.",
+          "source_id": "b125c",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "b125c"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "b125c"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/VinceKLW/personal-portfolio"
+        },
+        "date": {
+          "value": "2025-06",
+          "source_id": "b125c"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/alih7861"
+        },
+        "topic": {
+          "value": "product demand forecasting",
+          "source_id": "246ee",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a forecasts-for-product-demand capstone project.",
+          "source_id": "246ee",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "246ee"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "246ee"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/AliH7861/ForecastsForProductDemandCapstone"
+        },
+        "date": {
+          "value": "2026-09",
+          "source_id": "246ee"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/alih7861"
+        },
+        "topic": {
+          "value": "ml bootcamp projects",
+          "source_id": "e4558",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Maintains a repo collecting projects from an ML bootcamp.",
+          "source_id": "e4558",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "e4558"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "e4558"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/AliH7861/MLBootCamp"
+        },
+        "date": {
+          "value": "2026-07",
+          "source_id": "e4558"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/alih7861"
+        },
+        "topic": {
+          "value": "leetcode interview prep",
+          "source_id": "394b3",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Maintains NeetCode.io problem submissions for interview preparation.",
+          "source_id": "394b3",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "394b3"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "394b3"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/AliH7861/neetcode-submissions"
+        },
+        "date": {
+          "value": "2026-05",
+          "source_id": "394b3"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matt-serrano"
+        },
+        "topic": {
+          "value": "ontario government tooling",
+          "source_id": "e2498",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a status tracker for business initiatives inspired by Ontario Government work.",
+          "source_id": "e2498",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "e2498"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "e2498"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/matt-serrano/status-tracker"
+        },
+        "date": {
+          "value": "2026-08",
+          "source_id": "e2498"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/tabishghouri"
+        },
+        "topic": {
+          "value": "job scraping sites",
+          "source_id": "ea96c",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a job scraper site in Java.",
+          "source_id": "ea96c",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "ea96c"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "ea96c"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/tabishghouri/job-scraper-site"
+        },
+        "date": {
+          "value": "2026-08",
+          "source_id": "ea96c"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/tabishghouri"
+        },
+        "topic": {
+          "value": "machine learning projects",
+          "source_id": "8cdaa",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a machine learning project notebook.",
+          "source_id": "8cdaa",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "8cdaa"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "8cdaa"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/tabishghouri/Machine-Learning-Project"
+        },
+        "date": {
+          "value": "2026-09",
+          "source_id": "8cdaa"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "topic": {
+          "value": "spotify tools",
+          "source_id": "8b909",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built spotup, a TypeScript Spotify tool.",
+          "source_id": "8b909",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "8b909"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "8b909"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shambo2/spotup"
+        },
+        "date": {
+          "value": "2024-09",
+          "source_id": "8b909"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2"
+        },
+        "topic": {
+          "value": "hackathon webring builds",
+          "source_id": "551e1",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Forked and contributed to the OTU webring.",
+          "source_id": "551e1",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "551e1"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "551e1"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/shambo2/otu-webring"
+        },
+        "date": {
+          "value": "2026-10",
+          "source_id": "551e1"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis"
+        },
+        "topic": {
+          "value": "arduino lcd game dev",
+          "source_id": "70d84"
+        },
+        "summary": {
+          "value": "Designed a retro jumping game on an LCD screen using Arduino, with score tracking and buzzer sound effects.",
+          "source_id": "70d84"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "70d84"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "70d84"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/ethan-tzortzis_arduino-lcd-gamedev-activity-7261059427108106240-0Pgb"
+        },
+        "date": {
+          "value": "2024-11",
+          "source_id": "70d84"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis"
+        },
+        "topic": {
+          "value": "arduino radar sensing",
+          "source_id": "2d5ca"
+        },
+        "summary": {
+          "value": "Built an ultrasonic-sensor radar scanner with a servo sweep and real-time Processing visualization.",
+          "source_id": "2d5ca"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "2d5ca"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "2d5ca"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/ethan-tzortzis_arduino-radar-project-im-excited-activity-7265806161633787906-NseQ"
+        },
+        "date": {
+          "value": "2024-11",
+          "source_id": "2d5ca"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis"
+        },
+        "topic": {
+          "value": "electrical engineering career",
+          "source_id": "93ed9"
+        },
+        "summary": {
+          "value": "Announced joining Ontario Power Generation as an Electrical Engineering co-op student.",
+          "source_id": "93ed9"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "93ed9"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "93ed9"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/ethan-tzortzis_electrifyyourcareer-opg-activity-7487961858235183104-hFmZ"
+        },
+        "date": {
+          "value": "2026-07",
+          "source_id": "93ed9"
         }
       },
       {
@@ -138,22 +2029,67 @@
           "value": "https://github.com/juliancruzet"
         },
         "topic": {
-          "value": "music recommendation"
+          "value": "x feed customization tools",
+          "source_id": "762d5",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "summary": {
-          "value": "Built a Spotify song recommender using the Spotify API to surface music listening patterns."
+          "value": "Built CleanFeed-for-X, a tool for cleaning up the X feed.",
+          "source_id": "762d5",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "evidence_type": {
-          "value": "repository"
+          "value": "repository",
+          "source_id": "762d5"
         },
         "surface": {
-          "value": "github"
+          "value": "github",
+          "source_id": "762d5"
         },
         "topic_source_url": {
-          "value": "https://github.com/JulianCruzet/Spotify-Song-Recommender"
+          "value": "https://github.com/JulianCruzet/CleanFeed-for-X"
         },
         "date": {
-          "value": "2026-02"
+          "value": "2025-08",
+          "source_id": "762d5"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/juliancruzet"
+        },
+        "topic": {
+          "value": "blockchain escrow dapps",
+          "source_id": "670df",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "summary": {
+          "value": "Built a FreelanceX Stellar escrow dApp for freelance payments.",
+          "source_id": "670df",
+          "source_ids": [
+            "7f4e1"
+          ]
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "670df"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "670df"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/JulianCruzet/FreelanceX-Stellar-Escrow-dApp"
+        },
+        "date": {
+          "value": "2025-05",
+          "source_id": "670df"
         }
       },
       {
@@ -161,22 +2097,33 @@
           "value": "https://github.com/shamsharoon"
         },
         "topic": {
-          "value": "AI video editing"
+          "value": "macos notch utilities",
+          "source_id": "8a3f1",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "summary": {
-          "value": "Built CutOS, a video editor with semantic search and AI transitions."
+          "value": "Maintains a personal boring.notch fork with a per-app volume mixer.",
+          "source_id": "8a3f1",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "evidence_type": {
-          "value": "repository"
+          "value": "repository",
+          "source_id": "8a3f1"
         },
         "surface": {
-          "value": "github"
+          "value": "github",
+          "source_id": "8a3f1"
         },
         "topic_source_url": {
-          "value": "https://github.com/shamsharoon/CutOS"
+          "value": "https://github.com/shamsharoon/notch"
         },
         "date": {
-          "value": "2026-01"
+          "value": "2026-11",
+          "source_id": "8a3f1"
         }
       },
       {
@@ -184,390 +2131,33 @@
           "value": "https://github.com/shamsharoon"
         },
         "topic": {
-          "value": "digital signal processing"
+          "value": "sentiment simulation",
+          "source_id": "e0ebc",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "summary": {
-          "value": "Built a C program that adjusts the volume of a WAV audio file by rewriting its samples."
+          "value": "Built a sentiment simulation in TypeScript.",
+          "source_id": "e0ebc",
+          "source_ids": [
+            "7f4e1"
+          ]
         },
         "evidence_type": {
-          "value": "repository"
+          "value": "repository",
+          "source_id": "e0ebc"
         },
         "surface": {
-          "value": "github"
+          "value": "github",
+          "source_id": "e0ebc"
         },
         "topic_source_url": {
-          "value": "https://github.com/shamsharoon/WAVFileVolumeAdjustment"
+          "value": "https://github.com/shamsharoon/sentiment-simulation"
         },
         "date": {
-          "value": "2024-05"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "topic": {
-          "value": "image processing"
-        },
-        "summary": {
-          "value": "Built a C bitmap image filter project working directly on pixel data."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/shamsharoon/BitMapFilter"
-        },
-        "date": {
-          "value": "2024-05"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "topic": {
-          "value": "e-waste recycling"
-        },
-        "summary": {
-          "value": "Built TrashTech, a project around e-waste recycling with a Python backend and Figma design."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/shamsharoon/TrashTech"
-        },
-        "date": {
-          "value": "2024-06"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/jmckesey"
-        },
-        "topic": {
-          "value": "options pricing and Black-Scholes"
-        },
-        "summary": {
-          "value": "Built a Python visualizer to understand the relationships between the variables in the Black-Scholes options model."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/JMcKesey/black-scholes-visualizer"
-        },
-        "date": {
-          "value": "2025-03"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/jmckesey"
-        },
-        "topic": {
-          "value": "C++ multithreading"
-        },
-        "summary": {
-          "value": "Built a high-performance multithreaded C++ file encryptor and decryptor."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/JMcKesey/multithreaded-encryptor"
-        },
-        "date": {
-          "value": "2025-05"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/jmckesey"
-        },
-        "topic": {
-          "value": "parallel algorithms"
-        },
-        "summary": {
-          "value": "Built a C project exploring sorting algorithms and the speedup from parallelization."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/JMcKesey/parallel-sorting"
-        },
-        "date": {
-          "value": "2025-04"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/jmckesey"
-        },
-        "topic": {
-          "value": "C++ and MLE learning path"
-        },
-        "summary": {
-          "value": "Maintains a C++ repo tracking everything he is studying to become a C++ developer or MLE."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/JMcKesey/road-to-swe"
-        },
-        "date": {
-          "value": "2025-03"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shambo2"
-        },
-        "topic": {
-          "value": "hackathon AI builds"
-        },
-        "summary": {
-          "value": "Built Witness, a HackAI 3.0 Toronto AI project."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/shambo2/hackai-3"
-        },
-        "date": {
-          "value": "2026-12"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shambo2"
-        },
-        "topic": {
-          "value": "stock sentiment analysis"
-        },
-        "summary": {
-          "value": "Built a Jupyter notebook analyzing stock sentiment with technical indicators."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/shambo2/stock_sentiment_analysis_VANDAR_SMA"
-        },
-        "date": {
-          "value": "2024-10"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shambo2"
-        },
-        "topic": {
-          "value": "political bias AI"
-        },
-        "summary": {
-          "value": "Built Poli-Bias-AI, a project analyzing political bias with AI."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/shambo2/Poli-Bias-AI"
-        },
-        "date": {
-          "value": "2025-02"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/mohsin123-04"
-        },
-        "topic": {
-          "value": "game development"
-        },
-        "summary": {
-          "value": "Built a semester game project in Python with raylib for his CSCI 4160U Game Development course."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/mohsin123-04/gamedev-final-assignment"
-        },
-        "date": {
-          "value": "2026-12"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/mohsin123-04"
-        },
-        "topic": {
-          "value": "AI wildlife rescue triage"
-        },
-        "summary": {
-          "value": "Built WildAssist, an AI-powered wildlife rescue assistant for Ontario that triages and routes reports of injured animals."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/mohsin123-04/wildassist"
-        },
-        "date": {
-          "value": "2026-10"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/mohsin123-04"
-        },
-        "topic": {
-          "value": "team memory platform"
-        },
-        "summary": {
-          "value": "Built Meridian, a team memory and meeting health platform with automated capture and decision tracking."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/mohsin123-04/meridian"
-        },
-        "date": {
-          "value": "2026-11"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/mohsin123-04"
-        },
-        "topic": {
-          "value": "AI music generation"
-        },
-        "summary": {
-          "value": "Built MuseAI, an AI music project in Python."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/mohsin123-04/MuseAI"
-        },
-        "date": {
-          "value": "2025-12"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/kirstensotelo"
-        },
-        "topic": {
-          "value": "Spotify listening analysis"
-        },
-        "summary": {
-          "value": "Built Spotistics, which uses Spotify's Developer API to analyze personalized music listening habits."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/KirstenSotelo/Spotistics"
-        },
-        "date": {
-          "value": "2025-01"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/kirstensotelo"
-        },
-        "topic": {
-          "value": "personal budgeting apps"
-        },
-        "summary": {
-          "value": "Built Budget Buddy, a personal budgeting app."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/KirstenSotelo/budget-buddy"
-        },
-        "date": {
-          "value": "2026-07"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/kirstensotelo"
-        },
-        "topic": {
-          "value": "chatbot and GPT apps"
-        },
-        "summary": {
-          "value": "Built QuickGPT, a GPT-based quick-chat application."
-        },
-        "evidence_type": {
-          "value": "repository"
-        },
-        "surface": {
-          "value": "github"
-        },
-        "topic_source_url": {
-          "value": "https://github.com/KirstenSotelo/QuickGPT"
-        },
-        "date": {
-          "value": "2025-04"
+          "value": "2026-03",
+          "source_id": "e0ebc"
         }
       }
     ],
@@ -615,9 +2205,9 @@
         "topic_source_url",
         "date"
       ],
-      "target_count": 45,
-      "created_at": "2026-12-05T21:47:20.525753+00:00",
-      "updated_at": "2026-12-05T21:47:37.662726+00:00"
+      "target_count": 55,
+      "created_at": "2026-12-06T01:00:29.427482+00:00",
+      "updated_at": "2026-12-06T01:01:14.973423+00:00"
     },
     "offset": 0
   }

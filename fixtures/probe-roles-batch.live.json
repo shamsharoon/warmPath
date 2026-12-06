@@ -1,12 +1,12 @@
 {
-  "task_id": "9985f54193a64e8f",
+  "task_id": "d6847a1ad329410c",
   "people": [
     {
-      "profileUrl": "https://github.com/juliancruzet",
+      "profileUrl": "https://github.com/vinceklw",
       "name": null
     },
     {
-      "profileUrl": "https://github.com/shamsharoon",
+      "profileUrl": "https://github.com/juliancruzet",
       "name": null
     },
     {
@@ -14,392 +14,69 @@
       "name": null
     },
     {
+      "profileUrl": "https://github.com/shamsharoon",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/sunnypatell",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/alih7861",
+      "name": null
+    },
+    {
+      "profileUrl": "https://ca.linkedin.com/in/ethan-tzortzis",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/matt-serrano",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/matthewli-uw",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/tabishghouri",
+      "name": null
+    },
+    {
       "profileUrl": "https://github.com/shambo2",
-      "name": null
-    },
-    {
-      "profileUrl": "https://github.com/mohsin123-04",
-      "name": null
-    },
-    {
-      "profileUrl": "https://github.com/kirstensotelo",
-      "name": null
-    },
-    {
-      "profileUrl": "https://ca.linkedin.com/in/wasayaamir",
-      "name": null
-    },
-    {
-      "profileUrl": "https://ca.linkedin.com/in/jb-cheng",
-      "name": null
-    },
-    {
-      "profileUrl": "https://ca.linkedin.com/in/taha-rana-haha",
       "name": null
     }
   ],
   "output": {
-    "total": 62,
+    "total": 58,
     "rows": [
       {
         "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
+          "value": "https://github.com/vinceklw",
+          "source_id": "27f77"
         },
         "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
+          "value": "Vincent Wong",
+          "source_id": "27f77"
         },
         "company": {
-          "value": "TD",
-          "reasoning": "The page lists TD as the current company and headline employer for Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
+          "value": "Shopify",
+          "source_id": "27f77"
         },
         "role": {
-          "value": "Software Quality Engineer",
-          "reasoning": "The page lists Wasay Aamir's current title at TD as Software Quality Engineer.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Software Quality Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-09-01",
-          "reasoning": "The page lists the TD Software Quality Engineer role with start_date 2026-09-01.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"title\": \"Software Quality Engineer\", \"company_name\": \"TD\", \"company_linkedin_id\": 3199335, \"company_domain\": \"td.com\", \"start_date\": \"2026-09-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": "Mobile Software Eng Team",
-          "reasoning": "The TD Software Quality Engineer role description lists the team as \"Mobile Software Eng Team\".",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Mobile Software Eng Team 📱"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists TD as the current company and headline employer for Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Quality Engineer",
-          "reasoning": "The page lists Wasay Aamir's current title at TD as Software Quality Engineer.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Software Quality Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-09-01",
-          "reasoning": "The page lists a TD role (Software Quality Engineer) with start_date 2026-09-01; a second TD role (Campus Ambassador) shares the same start date.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "{\"title\": \"Software Quality Engineer\", \"company_name\": \"TD\", \"company_linkedin_id\": 3199335, \"company_domain\": \"td.com\", \"start_date\": \"2026-09-01\", \"description\": \"Mobile Software Eng Team \\ud83d\\udcf1\"}"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists TD as the current company and headline employer, with HackHive as a co-founder role.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Co-Founder",
-          "reasoning": "The page lists Wasay Aamir's headline as including 'Co-Founder of HackHive' and a current role titled 'Co-Founder' at HackHive.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Co-Founder of HackHive"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-09-01",
-          "reasoning": "The page lists Wasay Aamir's Co-Founder role at HackHive with a start_date of 2025-09-01.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"title\": \"Co-Founder\", \"company_name\": \"HackHive\", \"start_date\": \"2025-09-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists Wasay Aamir's current company as TD, with the headline showing SQE @ TD.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Director of Speakers",
-          "reasoning": "The page lists a current role titled 'Director of Speakers' at CUSEC: Canadian University Software Engineering Conference.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Director of Speakers"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-03-01",
-          "reasoning": "The page lists Wasay Aamir's Director of Speakers role at CUSEC with a start_date of 2026-03-01.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Director of Speakers\", \"company_name\": \"CUSEC: Canadian University Software Engineering Conference\", \"start_date\": \"2026-03-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": "Speakers Team",
-          "reasoning": "The page lists his CUSEC role with description \"Speakers Team\", indicating the team within CUSEC.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Director of Speakers\", \"company_name\": \"CUSEC: Canadian University Software Engineering Conference\", \"start_date\": \"2026-03-01\", \"description\": \"Speakers Team\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists Wasay Aamir's current company as TD, with the headline and current_company field both showing TD.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Executive Advisor",
-          "reasoning": "The page lists Wasay Aamir's current role at OTU Computer Science Club as Executive Advisor (started 2026-08-01), with prior roles of President and Communications Coordinator.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "{\"title\": \"Executive Advisor\", \"company_name\": \"OTU Computer Science Club\", \"start_date\": \"2026-08-01\", \"location\": \"Oshawa, ON\"}"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024-08-01",
-          "reasoning": "The page lists Wasay Aamir's President role at OTU Computer Science Club with a start_date of 2024-08-01; this is the earliest start date for that entity, though a later Executive Advisor role starts 2026-08-01.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"title\": \"President\", \"company_name\": \"OTU Computer Science Club\", \"start_date\": \"2024-08-01\", \"end_date\": \"2026-08-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists Wasay Aamir's current company as TD, with the headline showing SQE @ TD.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Content Growth Strategist",
-          "reasoning": "The page lists Wasay Aamir's role at Rezzy as Content Growth Strategist.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "{\"title\": \"Content Growth Strategist\", \"company_name\": \"Rezzy\", \"start_date\": \"2026-05-01\", \"description\": \"Working on the world\\u2019s best AI resume builder for engineers \\ud83e\\udd16\"}"
-            ]
-          ]
+          "value": "Software Engineer",
+          "source_id": "27f77"
         },
         "start_date": {
           "value": "2026-05-01",
-          "reasoning": "The page lists Wasay Aamir's Rezzy role with a start_date of 2026-05-01.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"title\": \"Content Growth Strategist\", \"company_name\": \"Rezzy\", \"start_date\": \"2026-05-01\""
-            ]
-          ]
+          "source_id": "27f77"
         },
         "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
+          "value": "https://linkedin.com/in/vinceklwong",
+          "source_id": "27f77"
         },
         "team": {
-          "value": null
+          "value": "Payments Ecosystem & Pricing",
+          "source_id": "27f77"
         },
         "end_date": {
           "value": null
@@ -407,857 +84,32 @@
       },
       {
         "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
+          "value": "https://github.com/vinceklw",
+          "source_id": "27f77"
         },
         "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
+          "value": "Vincent Wong",
+          "source_id": "27f77"
         },
         "company": {
-          "value": "SOTI",
-          "reasoning": "The page lists SOTI as a current employer (Quality Assurance Specialist), though the entity's headline marks it as previous; the page states SOTI as an employer.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Quality Assurance Specialist at SOTI (2025)"
-            ]
-          ]
+          "value": "Fidelity Investments",
+          "source_id": "27f77"
         },
         "role": {
-          "value": "Quality Assurance Specialist",
-          "reasoning": "The page lists Wasay Aamir's role at SOTI as Quality Assurance Specialist in current_roles.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Quality Assurance Specialist"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-09-01",
-          "reasoning": "The page lists Wasay Aamir's SOTI role as Quality Assurance Specialist with a start_date of 2025-09-01.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"title\": \"Quality Assurance Specialist\", \"company_name\": \"SOTI\", \"company_linkedin_id\": 600561, \"start_date\": \"2025-09-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": "Team Nexus",
-          "reasoning": "The SOTI role's description lists \"Team Nexus\" as the team within SOTI.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Quality Assurance Specialist\", \"company_name\": \"SOTI\", \"company_linkedin_id\": 600561, \"start_date\": \"2025-09-01\", \"description\": \"Team Nexus 🚀\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists Wasay Aamir's current company as TD, with the headline showing SQE @ TD.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Executive Advisor",
-          "reasoning": "The page lists Wasay Aamir's current role at OTU Computer Science Club as Executive Advisor (started 2026-08-01), with a prior President role ending 2026-08-01.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "{\"title\": \"Executive Advisor\", \"company_name\": \"OTU Computer Science Club\", \"start_date\": \"2026-08-01\", \"location\": \"Oshawa, ON\"}"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-08-01",
-          "reasoning": "The page lists Wasay Aamir's Executive Advisor role at OTU Computer Science Club with a start_date of 2026-08-01; earlier roles at the same club have different start dates.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "{\"title\": \"Executive Advisor\", \"company_name\": \"OTU Computer Science Club\", \"start_date\": \"2026-08-01\", \"location\": \"Oshawa, ON\"}"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-08",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists Wasay Aamir's current company as TD, with the headline stating SQE @ TD.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Executive Advisor",
-          "reasoning": "The page lists Wasay Aamir's current role at OTU Computer Science Club as Executive Advisor (started 2026-08-01), with a prior role of President ending 2026-08-01.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "{\"title\": \"Executive Advisor\", \"company_name\": \"OTU Computer Science Club\", \"start_date\": \"2026-08-01\", \"location\": \"Oshawa, ON\"}"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-08-01",
-          "reasoning": "The page lists Wasay Aamir's Executive Advisor role at OTU Computer Science Club with a start_date of 2026-08-01; earlier roles (President, Communications Coordinator) have different start dates.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "{\"title\": \"Executive Advisor\", \"company_name\": \"OTU Computer Science Club\", \"start_date\": \"2026-08-01\", \"location\": \"Oshawa, ON\"}"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2024-08",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "{\"url\": \"https://ca.linkedin.com/in/wasayaamir\", \"name\": \"Wasay Aamir\", \"title\": \"Software Quality Engineer\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists Wasay Aamir's current company as TD, with the headline showing SQE @ TD.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Director of Speakers",
-          "reasoning": "The page lists a current role titled 'Director of Speakers' at CUSEC: Canadian University Software Engineering Conference.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Director of Speakers"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-03-01",
-          "reasoning": "The page lists Wasay Aamir's Director of Speakers role at CUSEC with a start_date of 2026-03-01.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"title\": \"Director of Speakers\", \"company_name\": \"CUSEC: Canadian University Software Engineering Conference\", \"start_date\": \"2026-03-01\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-01",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field and summary identify the person as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Hi, I’m Wasay! Welcome to my profile."
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists TD as the current company and Software Quality Engineer at TD as the current role.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Quality Engineer",
-          "reasoning": "The page lists Wasay Aamir's current title as Software Quality Engineer at TD.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Software Quality Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024-09",
-          "source_id": "fdd90"
-        },
-        "end_date": {
-          "value": "2025-09",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field and summary identify the person as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Hi, I’m Wasay! Welcome to my profile."
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists TD as the current company and Software Quality Engineer as the current title, so TD is the employer.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Quality Engineer",
-          "reasoning": "The page lists Wasay Aamir's current title as Software Quality Engineer at TD.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Software Quality Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024-05",
-          "source_id": "fdd90"
-        },
-        "end_date": {
-          "value": "2024-09",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists TD as the current company and headline employer, though the entity name references Academic Oasis, which is not mentioned.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Quality Engineer",
-          "reasoning": "The page lists Wasay Aamir's current title as Software Quality Engineer at TD.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "Software Quality Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2023-12",
-          "source_id": "fdd90"
-        },
-        "end_date": {
-          "value": "2024-08",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists Wasay Aamir's current company as TD, with the headline showing SQE @ TD.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Esports Communications Administrator",
-          "source_id": "fdd90"
-        },
-        "start_date": {
-          "value": "2023-07",
-          "source_id": "fdd90"
-        },
-        "end_date": {
-          "value": "2024-08",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "Sportball Coaching Kids'​ Sports",
-          "source_id": "fdd90"
-        },
-        "role": {
-          "value": "Lead Coach",
-          "source_id": "fdd90"
-        },
-        "start_date": {
-          "value": "2023-04",
-          "source_id": "fdd90"
-        },
-        "end_date": {
-          "value": "2023-09",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "Sportball Coaching Kids'​ Sports",
-          "source_id": "fdd90"
-        },
-        "role": {
-          "value": "Rookie Coach",
-          "source_id": "fdd90"
-        },
-        "start_date": {
-          "value": "2022-08",
-          "source_id": "fdd90"
-        },
-        "end_date": {
-          "value": "2023-04",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists Wasay Aamir's current company as TD, though the entity also references MGCI Student Council, which is not mentioned in the page.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "SQE @ TD | Prev @ SOTI | | Co-Founder of HackHive | Director of Speakers @ CUSEC"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Athletic Representative",
-          "source_id": "fdd90"
-        },
-        "start_date": {
-          "value": "2021-09",
-          "source_id": "fdd90"
-        },
-        "end_date": {
-          "value": "2022-06",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/wasayaamir"
-        },
-        "name": {
-          "value": "Wasay Aamir",
-          "reasoning": "The page's name field states the person's full name as Wasay Aamir.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"name\": \"Wasay Aamir\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "TD",
-          "reasoning": "The page lists Wasay Aamir's current company as TD, though the entity also references Go Green Youth Centre, which is not mentioned in the page.",
-          "source_id": "fdd90",
-          "evidence": [
-            [
-              "fdd90",
-              "\"company\": \"TD\", \"current_company\": \"TD\""
-            ]
-          ]
-        },
-        "role": {
-          "value": "Senior Basketball Coach",
-          "source_id": "fdd90"
-        },
-        "start_date": {
-          "value": "2019-06",
-          "source_id": "fdd90"
-        },
-        "end_date": {
-          "value": "2022-05",
-          "source_id": "fdd90"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/wasayaamir"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/jb-cheng"
-        },
-        "name": {
-          "value": "Jun Bin Cheng",
-          "reasoning": "The page lists the name as \"Jun Bin Cheng\" and the summary confirms he goes by Jun Bin.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "Hi there, I'm Jun Bin or JB for short!"
-            ]
-          ]
-        },
-        "company": {
-          "value": "H.H. Angus & Associates Ltd.",
-          "reasoning": "The page lists Jun Bin Cheng's company as H.H. Angus & Associates Ltd.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"company\": \"H.H. Angus & Associates Ltd.\""
-            ]
-          ]
-        },
-        "role": {
-          "value": "AI Engineer",
-          "reasoning": "The page lists the current title at H.H. Angus & Associates Ltd. as AI Engineer.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "AI Engineer"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jb-cheng"
-        },
-        "team": {
-          "value": null
-        },
-        "start_date": {
-          "value": null
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/jb-cheng"
-        },
-        "name": {
-          "value": "Jun Bin Cheng",
-          "reasoning": "The page lists the name as \"Jun Bin Cheng\" and the summary confirms the person goes by Jun Bin.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "Hi there, I'm Jun Bin or JB for short!"
-            ]
-          ]
-        },
-        "company": {
-          "value": "H.H. Angus & Associates Ltd.",
-          "reasoning": "The page lists Jun Bin Cheng's company as H.H. Angus & Associates Ltd.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"company\": \"H.H. Angus & Associates Ltd.\""
-            ]
-          ]
-        },
-        "role": {
-          "value": "AI Engineer",
-          "reasoning": "The page lists the current title at H.H. Angus & Associates Ltd. as AI Engineer.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "AI Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-09-01",
-          "reasoning": "The earliest start date at H.H. Angus & Associates Ltd. is 2025-09-01 for the Software Development Engineer role; a later AI Engineer role starts 2026-05-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "Software Development Engineer\", \"company_name\": \"H.H. Angus & Associates Ltd.\", \"start_date\": \"2025-09-01\", \"end_date\": \"2026-08-01\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-08-01",
-          "reasoning": "The page lists an AI Engineer role at H.H. Angus & Associates Ltd. with end_date 2026-08-01, though the same page also lists a current AI Engineer role at that company without an end date.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"AI Engineer\", \"company_name\": \"H.H. Angus & Associates Ltd.\", \"start_date\": \"2026-05-01\", \"end_date\": \"2026-08-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jb-cheng"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/jb-cheng"
-        },
-        "name": {
-          "value": "Jun Bin Cheng",
-          "reasoning": "The page's name field and summary identify the person as Jun Bin Cheng (JB).",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "Hi there, I'm Jun Bin or JB for short!"
-            ]
-          ]
-        },
-        "company": {
-          "value": "H.H. Angus & Associates Ltd.",
-          "reasoning": "The page lists Jun Bin Cheng's company as H.H. Angus & Associates Ltd.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"company\": \"H.H. Angus & Associates Ltd.\""
-            ]
-          ]
-        },
-        "role": {
-          "value": "AI Engineer",
-          "reasoning": "The page lists the current title as AI Engineer at H.H. Angus & Associates Ltd.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "AI Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-09-01",
-          "reasoning": "The page lists a Software Development Engineer role at H.H. Angus & Associates Ltd. starting 2025-09-01; the AI Engineer role at the same company starts 2026-05-01, so the earliest start date for the entity is 2025-09-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Software Development Engineer\", \"company_name\": \"H.H. Angus & Associates Ltd.\", \"start_date\": \"2025-09-01\", \"end_date\": \"2026-08-01\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-08-01",
-          "reasoning": "The page lists an AI Engineer role at H.H. Angus & Associates Ltd. with end_date 2026-08-01, though the same page also lists a current AI Engineer role at that company.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"AI Engineer\", \"company_name\": \"H.H. Angus & Associates Ltd.\", \"start_date\": \"2026-05-01\", \"end_date\": \"2026-08-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jb-cheng"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/jb-cheng"
-        },
-        "name": {
-          "value": "Jun Bin Cheng",
-          "reasoning": "The page's name field and summary identify the person as Jun Bin Cheng.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "Hi there, I'm Jun Bin or JB for short!"
-            ]
-          ]
-        },
-        "company": {
-          "value": "H.H. Angus & Associates Ltd.",
-          "reasoning": "The page lists H.H. Angus & Associates Ltd. as the current company, though the entity also has a past role at Hack Canada.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"current_company\": \"H.H. Angus & Associates Ltd.\""
-            ]
-          ]
-        },
-        "role": {
-          "value": "Logistics Organizer",
-          "reasoning": "The page lists Jun Bin Cheng's role at Hack Canada as Logistics Organizer.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "{\"title\": \"Logistics Organizer\", \"company_name\": \"Hack Canada\", \"start_date\": \"2026-01-01\", \"end_date\": \"2026-03-01\", \"description\": \"\\ud83d\\udca1 700 hackers + VC investment = Innovation\", \"location\": \"Waterloo, ON\"}"
-            ]
-          ]
+          "value": "Campus Ambassador",
+          "source_id": "27f77"
         },
         "start_date": {
           "value": "2026-01-01",
-          "reasoning": "The page lists Jun Bin Cheng's Logistics Organizer role at Hack Canada with a start_date of 2026-01-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Logistics Organizer\", \"company_name\": \"Hack Canada\", \"start_date\": \"2026-01-01\", \"end_date\": \"2026-03-01\""
-            ]
-          ]
+          "source_id": "27f77"
         },
         "end_date": {
-          "value": "2026-03-01",
-          "reasoning": "The page lists Jun Bin Cheng's Logistics Organizer role at Hack Canada with an end_date of 2026-03-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Logistics Organizer\", \"company_name\": \"Hack Canada\", \"start_date\": \"2026-01-01\", \"end_date\": \"2026-03-01\""
-            ]
-          ]
+          "value": "2026-04-01",
+          "source_id": "27f77"
         },
         "role_source_url": {
-          "value": "https://linkedin.com/in/jb-cheng"
+          "value": "https://linkedin.com/in/vinceklwong",
+          "source_id": "27f77"
         },
         "team": {
           "value": null
@@ -1265,65 +117,100 @@
       },
       {
         "profile_url": {
-          "value": "https://ca.linkedin.com/in/jb-cheng"
+          "value": "https://github.com/vinceklw",
+          "source_id": "27f77"
         },
         "name": {
-          "value": "Jun Bin Cheng",
-          "reasoning": "The page's name field states the person's full name as Jun Bin Cheng.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"name\": \"Jun Bin Cheng\""
-            ]
-          ]
+          "value": "Vincent Wong",
+          "source_id": "27f77"
         },
         "company": {
-          "value": "H.H. Angus & Associates Ltd.",
-          "reasoning": "The page lists H.H. Angus & Associates Ltd. as the current company; HackHive appears only as a past role.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"current_company\": \"H.H. Angus & Associates Ltd.\""
-            ]
-          ]
+          "value": "Fidelity Investments",
+          "source_id": "27f77"
         },
         "role": {
-          "value": "Hackathon Specialist",
-          "reasoning": "The page lists Jun Bin Cheng's role at HackHive as Hackathon Specialist in his past roles.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Hackathon Specialist\", \"company_name\": \"HackHive\", \"start_date\": \"2025-09-01\", \"end_date\": \"2026-02-01\""
-            ]
-          ]
+          "value": "IT Architect",
+          "source_id": "27f77"
+        },
+        "start_date": {
+          "value": "2025-07-01",
+          "source_id": "27f77"
+        },
+        "end_date": {
+          "value": "2025-12-01",
+          "source_id": "27f77"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/vinceklwong",
+          "source_id": "27f77"
+        },
+        "team": {
+          "value": "FCC Architecture",
+          "source_id": "27f77"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw",
+          "source_id": "27f77"
+        },
+        "name": {
+          "value": "Vincent Wong",
+          "source_id": "27f77"
+        },
+        "company": {
+          "value": "Fidelity Investments",
+          "source_id": "27f77"
+        },
+        "role": {
+          "value": "Data Engineer",
+          "source_id": "27f77"
+        },
+        "start_date": {
+          "value": "2025-01-01",
+          "source_id": "27f77"
+        },
+        "end_date": {
+          "value": "2025-07-01",
+          "source_id": "27f77"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/vinceklwong",
+          "source_id": "27f77"
+        },
+        "team": {
+          "value": "ML DevOps",
+          "source_id": "27f77"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/vinceklw",
+          "source_id": "27f77"
+        },
+        "name": {
+          "value": "Vincent Wong",
+          "source_id": "27f77"
+        },
+        "company": {
+          "value": "Ontario Tech Racing",
+          "source_id": "27f77"
+        },
+        "role": {
+          "value": "Software Engineer",
+          "source_id": "27f77"
         },
         "start_date": {
           "value": "2025-09-01",
-          "reasoning": "The page lists Jun Bin Cheng's HackHive role with start_date 2025-09-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "{\"title\": \"Hackathon Specialist\", \"company_name\": \"HackHive\", \"start_date\": \"2025-09-01\", \"end_date\": \"2026-02-01\", \"description\": \"\\ud83d\\udcbb Durham region's largest hackathon\"}"
-            ]
-          ]
+          "source_id": "27f77"
         },
         "end_date": {
           "value": "2026-02-01",
-          "reasoning": "The page lists Jun Bin Cheng's HackHive Hackathon Specialist role with an end_date of 2026-02-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "{\"title\": \"Hackathon Specialist\", \"company_name\": \"HackHive\", \"start_date\": \"2025-09-01\", \"end_date\": \"2026-02-01\", \"description\": \"\\ud83d\\udcbb Durham region's largest hackathon\"}"
-            ]
-          ]
+          "source_id": "27f77"
         },
         "role_source_url": {
-          "value": "https://linkedin.com/in/jb-cheng"
+          "value": "https://linkedin.com/in/vinceklwong",
+          "source_id": "27f77"
         },
         "team": {
           "value": null
@@ -1331,861 +218,65 @@
       },
       {
         "profile_url": {
-          "value": "https://ca.linkedin.com/in/jb-cheng"
+          "value": "https://github.com/vinceklw",
+          "source_id": "27f77"
         },
         "name": {
-          "value": "Jun Bin Cheng",
-          "reasoning": "The page lists the name as \"Jun Bin Cheng\" and the summary confirms he goes by Jun Bin.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "Hi there, I'm Jun Bin or JB for short!"
-            ]
-          ]
+          "value": "Vincent Wong",
+          "source_id": "27f77"
         },
         "company": {
-          "value": "H.H. Angus & Associates Ltd.",
-          "reasoning": "The page lists H.H. Angus & Associates Ltd. as the current company for Jun Bin Cheng.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"current_company\": \"H.H. Angus & Associates Ltd.\""
-            ]
-          ]
+          "value": "Archive Clothing",
+          "source_id": "27f77"
         },
         "role": {
-          "value": "AI Engineer",
-          "reasoning": "The page lists Jun Bin Cheng's current title as AI Engineer at H.H. Angus & Associates Ltd.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "AI Engineer"
-            ]
-          ]
+          "value": "Founder",
+          "source_id": "27f77"
         },
         "start_date": {
-          "value": "2025-05",
-          "source_id": "cff0d"
-        },
-        "end_date": {
-          "value": "2025-08-01",
-          "reasoning": "The page lists Jun Bin Cheng's University of Toronto NLP Researcher role with an end date of 2025-08-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"NLP Researcher (NSERC USRA)\", \"company_name\": \"University of Toronto\", \"company_linkedin_id\": 3660, \"start_date\": \"2025-05-01\", \"end_date\": \"2025-08-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jb-cheng"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/jb-cheng"
-        },
-        "name": {
-          "value": "Jun Bin Cheng",
-          "reasoning": "The page's name field lists \"Jun Bin Cheng\" and the summary confirms the first name Jun Bin.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "Hi there, I'm Jun Bin or JB for short!"
-            ]
-          ]
-        },
-        "company": {
-          "value": "H.H. Angus & Associates Ltd.",
-          "reasoning": "The page lists Jun Bin Cheng's current company as H.H. Angus & Associates Ltd., though OTU Blueprint appears only as a past role (President and Founder).",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"current_company\": \"H.H. Angus & Associates Ltd.\""
-            ]
-          ]
-        },
-        "role": {
-          "value": "President and Founder",
-          "reasoning": "The page lists Jun Bin Cheng's role at OTU Blueprint as President and Founder (2024-2025).",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"President and Founder\", \"company_name\": \"OTU Blueprint\", \"start_date\": \"2024-09-01\", \"end_date\": \"2025-04-01\""
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024-09-01",
-          "reasoning": "The page lists Jun Bin Cheng's role as President and Founder at OTU Blueprint with a start_date of 2024-09-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"President and Founder\", \"company_name\": \"OTU Blueprint\", \"start_date\": \"2024-09-01\", \"end_date\": \"2025-04-01\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-04-01",
-          "reasoning": "The page lists the OTU Blueprint President and Founder role with an end_date of 2025-04-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"President and Founder\", \"company_name\": \"OTU Blueprint\", \"start_date\": \"2024-09-01\", \"end_date\": \"2025-04-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jb-cheng"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/jb-cheng"
-        },
-        "name": {
-          "value": "Jun Bin Cheng",
-          "reasoning": "The page's name field states the person's full name as Jun Bin Cheng.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"name\": \"Jun Bin Cheng\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "Natural Sciences and Engineering Research Council of Canada (NSERC)",
-          "reasoning": "The page lists a past role as Quantitative Developer (NSERC USRA) at Natural Sciences and Engineering Research Council of Canada (NSERC).",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Quantitative Developer (NSERC USRA)\", \"company_name\": \"Natural Sciences and Engineering Research Council of Canada (NSERC)\""
-            ]
-          ]
-        },
-        "role": {
-          "value": "Quantitative Developer (NSERC USRA)",
-          "reasoning": "The page lists Jun Bin Cheng's role at NSERC as Quantitative Developer (NSERC USRA).",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Quantitative Developer (NSERC USRA)\", \"company_name\": \"Natural Sciences and Engineering Research Council of Canada (NSERC)\""
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024-05-01",
-          "reasoning": "The page lists Jun Bin Cheng's NSERC USRA Quantitative Developer role with a start_date of 2024-05-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Quantitative Developer (NSERC USRA)\", \"company_name\": \"Natural Sciences and Engineering Research Council of Canada (NSERC)\", \"start_date\": \"2024-05-01\", \"end_date\": \"2024-08-01\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2024-08-01",
-          "reasoning": "The page lists the NSERC USRA Quantitative Developer role with an end_date of 2024-08-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Quantitative Developer (NSERC USRA)\", \"company_name\": \"Natural Sciences and Engineering Research Council of Canada (NSERC)\", \"start_date\": \"2024-05-01\", \"end_date\": \"2024-08-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jb-cheng"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/jb-cheng"
-        },
-        "name": {
-          "value": "Jun Bin Cheng",
-          "reasoning": "The page's name field lists \"Jun Bin Cheng\" and the summary confirms he goes by Jun Bin.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "Hi there, I'm Jun Bin or JB for short!"
-            ]
-          ]
-        },
-        "company": {
-          "value": "Cym Graphics",
-          "reasoning": "The page lists a past role as Software Engineering Intern at Cym Graphics, so the employer name is Cym Graphics.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Software Engineering Intern\", \"company_name\": \"Cym Graphics\", \"start_date\": \"2023-05-01\", \"end_date\": \"2023-08-01\""
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineering Intern",
-          "reasoning": "The page lists Jun Bin Cheng's role at Cym Graphics as Software Engineering Intern (2023).",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Software Engineering Intern\", \"company_name\": \"Cym Graphics\", \"start_date\": \"2023-05-01\", \"end_date\": \"2023-08-01\""
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2023-05-01",
-          "reasoning": "The page lists Jun Bin Cheng's Software Engineering Intern role at Cym Graphics with a start_date of 2023-05-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Software Engineering Intern\", \"company_name\": \"Cym Graphics\", \"start_date\": \"2023-05-01\", \"end_date\": \"2023-08-01\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2023-08-01",
-          "reasoning": "The page lists the Cym Graphics Software Engineering Intern role with an end_date of 2023-08-01.",
-          "source_id": "cff0d",
-          "evidence": [
-            [
-              "cff0d",
-              "\"title\": \"Software Engineering Intern\", \"company_name\": \"Cym Graphics\", \"start_date\": \"2023-05-01\", \"end_date\": \"2023-08-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jb-cheng"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/taha-rana-haha"
-        },
-        "name": {
-          "value": "Taha Rana",
-          "reasoning": "The page's name field states the person's full name as Taha Rana.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"name\": \"Taha Rana\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "Meta",
-          "reasoning": "The page lists Taha Rana's current company as Meta and headline as SWE Intern @Meta.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "SWE Intern @Meta and Co-President of CS Club"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer Intern",
-          "reasoning": "The page lists Taha Rana's title at Meta as Software Engineer Intern.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineer Intern"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/taha-rana-haha"
-        },
-        "team": {
-          "value": null
-        },
-        "start_date": {
-          "value": null
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/taha-rana-haha"
-        },
-        "name": {
-          "value": "Taha Rana",
-          "reasoning": "The page's name field states the person's full name as Taha Rana.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"name\": \"Taha Rana\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "Meta",
-          "reasoning": "The page lists Taha Rana's company and current employer as Meta, with headline stating SWE Intern @Meta.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "SWE Intern @Meta and Co-President of CS Club"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer Intern",
-          "reasoning": "The page lists Taha Rana's current role at Meta as Software Engineer Intern.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineer Intern"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-05-01",
-          "reasoning": "The page lists a Meta Software Engineer Intern role with start_date 2025-05-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"title\": \"Software Engineer Intern\", \"company_name\": \"Meta\", \"company_linkedin_id\": 10667, \"start_date\": \"2025-05-01\", \"end_date\": \"2025-08-01\", \"description\": \"Security Frameworks team\", \"location\": \"San Francisco Bay Area\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-08-01",
-          "reasoning": "The page lists a past Meta Software Engineer Intern role with end_date 2025-08-01, though it also lists a current Meta role without an end date.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"title\": \"Software Engineer Intern\", \"company_name\": \"Meta\", \"company_linkedin_id\": 10667, \"start_date\": \"2025-05-01\", \"end_date\": \"2025-08-01\", \"description\": \"Security Frameworks team\", \"location\": \"San Francisco Bay Area\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/taha-rana-haha"
-        },
-        "team": {
-          "value": "Security Frameworks team",
-          "reasoning": "The Meta internship entry lists its description as \"Security Frameworks team\", identifying the team within Meta.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Security Frameworks team"
-            ]
-          ]
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/taha-rana-haha"
-        },
-        "name": {
-          "value": "Taha Rana",
-          "reasoning": "The page's name field states the person's full name as Taha Rana.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"name\": \"Taha Rana\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "Meta",
-          "reasoning": "The page lists Meta as the current company, though Rippling appears only as a past role.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "SWE Intern @Meta and Co-President of CS Club"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer Intern",
-          "reasoning": "The page lists Taha Rana's Rippling role as \"Software Engineer Intern\" (Jan–Apr 2025, Scheduling Team).",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineer Intern"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-01-01",
-          "reasoning": "The page lists Taha Rana's Rippling Software Engineer Intern role with start_date 2025-01-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"title\": \"Software Engineer Intern\", \"company_name\": \"Rippling\", \"company_linkedin_id\": 17988315, \"start_date\": \"2025-01-01\", \"end_date\": \"2025-04-01\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-04-01",
-          "reasoning": "The page lists Taha Rana's Rippling Software Engineer Intern role with an end_date of 2025-04-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "{\"title\": \"Software Engineer Intern\", \"company_name\": \"Rippling\", \"company_linkedin_id\": 17988315, \"start_date\": \"2025-01-01\", \"end_date\": \"2025-04-01\", \"description\": \"Scheduling Team\", \"location\": \"Manhattan, New York, United States\"}"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/taha-rana-haha"
-        },
-        "team": {
-          "value": "Scheduling Team",
-          "reasoning": "The page lists Taha Rana's Rippling internship with description 'Scheduling Team', indicating the team within Rippling.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineer Intern\", \"company_name\": \"Rippling\", \"company_linkedin_id\": 17988315, \"start_date\": \"2025-01-01\", \"end_date\": \"2025-04-01\", \"description\": \"Scheduling Team\""
-            ]
-          ]
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/taha-rana-haha"
-        },
-        "name": {
-          "value": "Taha Rana",
-          "reasoning": "The page's name field states the person's full name as Taha Rana.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"name\": \"Taha Rana\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "Meta",
-          "reasoning": "The page lists Taha Rana's current company as Meta and headline states SWE Intern @Meta.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "SWE Intern @Meta and Co-President of CS Club"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer Intern",
-          "reasoning": "The page lists Taha Rana's current title as Software Engineer Intern at Meta.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineer Intern"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2023-09",
-          "source_id": "ad836"
-        },
-        "end_date": {
-          "value": "2025-01",
-          "source_id": "ad836"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/taha-rana-haha"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/taha-rana-haha"
-        },
-        "name": {
-          "value": "Taha Rana",
-          "reasoning": "The page's name field states the person's full name as Taha Rana.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"name\": \"Taha Rana\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "Ceridian",
-          "reasoning": "The page lists Ceridian as a past employer where Taha Rana was a Software Engineer Intern in 2024.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineer Intern at Ceridian (2024)"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer Intern",
-          "reasoning": "The page lists Taha Rana's Ceridian role as Software Engineer Intern (2024).",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "{\"title\": \"Software Engineer Intern\", \"company_name\": \"Ceridian\", \"company_linkedin_id\": 3169, \"start_date\": \"2024-01-01\", \"end_date\": \"2024-04-01\", \"description\": \"Platform Architecture Core Services Team\", \"location\": \"Toronto, Ontario, Canada\"}"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024-01-01",
-          "reasoning": "The page lists Taha Rana's Ceridian Software Engineer Intern role with start_date 2024-01-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"title\": \"Software Engineer Intern\", \"company_name\": \"Ceridian\", \"company_linkedin_id\": 3169, \"start_date\": \"2024-01-01\", \"end_date\": \"2024-04-01\""
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2024-04-01",
-          "reasoning": "The page lists Taha Rana's Ceridian Software Engineer Intern role with an end_date of 2024-04-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"title\": \"Software Engineer Intern\", \"company_name\": \"Ceridian\", \"company_linkedin_id\": 3169, \"start_date\": \"2024-01-01\", \"end_date\": \"2024-04-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/taha-rana-haha"
-        },
-        "team": {
-          "value": "Platform Architecture Core Services Team",
-          "reasoning": "The page lists Taha Rana's Ceridian internship with description 'Platform Architecture Core Services Team', indicating the team.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineer Intern\", \"company_name\": \"Ceridian\", \"company_linkedin_id\": 3169, \"start_date\": \"2024-01-01\", \"end_date\": \"2024-04-01\", \"description\": \"Platform Architecture Core Services Team\""
-            ]
-          ]
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/taha-rana-haha"
-        },
-        "name": {
-          "value": "Taha Rana",
-          "reasoning": "The page's name field states the person's full name as Taha Rana.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"name\": \"Taha Rana\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "Equinix",
-          "reasoning": "The page lists Equinix as a past employer where Taha Rana was a Software Engineer Intern in 2023.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineer Intern at Equinix (2023)"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer Intern",
-          "reasoning": "The page lists Taha Rana's role at Equinix as Software Engineer Intern in his past roles.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineer Intern"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2023-05-01",
-          "reasoning": "The page lists Taha Rana's Equinix Software Engineer Intern role with start_date 2023-05-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "{\"title\": \"Software Engineer Intern\", \"company_name\": \"Equinix\", \"company_linkedin_id\": 8221, \"start_date\": \"2023-05-01\", \"end_date\": \"2023-08-01\", \"description\": \"Managed Services Team\", \"location\": \"Toronto, Ontario, Canada\"}"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2023-08-01",
-          "reasoning": "The page lists Taha Rana's Equinix Software Engineer Intern role with an end_date of 2023-08-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"title\": \"Software Engineer Intern\", \"company_name\": \"Equinix\", \"company_linkedin_id\": 8221, \"start_date\": \"2023-05-01\", \"end_date\": \"2023-08-01\", \"description\": \"Managed Services Team\", \"location\": \"Toronto, Ontario, Canada\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/taha-rana-haha"
-        },
-        "team": {
-          "value": "Managed Services Team",
-          "reasoning": "The page lists Taha Rana's Equinix internship description as \"Managed Services Team\".",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineer Intern\", \"company_name\": \"Equinix\", \"company_linkedin_id\": 8221, \"start_date\": \"2023-05-01\", \"end_date\": \"2023-08-01\", \"description\": \"Managed Services Team\", \"location\": \"Toronto, Ontario, Canada\""
-            ]
-          ]
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/taha-rana-haha"
-        },
-        "name": {
-          "value": "Taha Rana",
-          "reasoning": "The page's name field states the person's full name as Taha Rana.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"name\": \"Taha Rana\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "FreshBooks",
-          "reasoning": "The page lists a past role of Software Engineering Intern at FreshBooks, so FreshBooks is an employer, though not the current one.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineering Intern at FreshBooks (2022)"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineering Intern",
-          "reasoning": "The page lists Taha Rana's FreshBooks role as \"Software Engineering Intern\" (2022-09-01 to 2022-12-01).",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "{\"title\": \"Software Engineering Intern\", \"company_name\": \"FreshBooks\", \"company_linkedin_id\": 116468, \"start_date\": \"2022-09-01\", \"end_date\": \"2022-12-01\", \"description\": \"Developer Experience Team\", \"location\": \"Ontario, Canada\"}"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2022-09-01",
-          "reasoning": "The page lists Taha Rana's FreshBooks internship with start_date 2022-09-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"title\": \"Software Engineering Intern\", \"company_name\": \"FreshBooks\", \"company_linkedin_id\": 116468, \"start_date\": \"2022-09-01\", \"end_date\": \"2022-12-01\""
-            ]
-          ]
-        },
-        "end_date": {
           "value": "2022-12-01",
-          "reasoning": "The page lists the FreshBooks Software Engineering Intern role with an end_date of 2022-12-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"title\": \"Software Engineering Intern\", \"company_name\": \"FreshBooks\", \"company_linkedin_id\": 116468, \"start_date\": \"2022-09-01\", \"end_date\": \"2022-12-01\""
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/taha-rana-haha"
-        },
-        "team": {
-          "value": "Developer Experience Team",
-          "reasoning": "The page lists Taha Rana's FreshBooks internship with description 'Developer Experience Team', indicating the team within FreshBooks.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Software Engineering Intern\", \"company_name\": \"FreshBooks\", \"company_linkedin_id\": 116468, \"start_date\": \"2022-09-01\", \"end_date\": \"2022-12-01\", \"description\": \"Developer Experience Team"
-            ]
-          ]
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://ca.linkedin.com/in/taha-rana-haha"
-        },
-        "name": {
-          "value": "Taha Rana",
-          "reasoning": "The page's name field states the person's full name as Taha Rana.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"name\": \"Taha Rana\""
-            ]
-          ]
-        },
-        "company": {
-          "value": "Meta",
-          "reasoning": "The page lists Taha Rana's current company as Meta; Microsoft appears only as a past 2022 Explore Intern role.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "SWE Intern @Meta and Co-President of CS Club"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Explore Intern",
-          "reasoning": "The page lists a past role at Microsoft as Explore Intern (2022), which is the only Microsoft role stated.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Explore Intern at Microsoft (2022)"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2022-05-01",
-          "reasoning": "The page lists a Microsoft Explore Intern role with start_date 2022-05-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"title\": \"Explore Intern\", \"company_name\": \"Microsoft\", \"company_linkedin_id\": 1035, \"start_date\": \"2022-05-01\", \"end_date\": \"2022-08-01\", \"description\": \"Azure\", \"location\": \"Toronto, Ontario, Canada\""
-            ]
-          ]
+          "source_id": "27f77"
         },
         "end_date": {
-          "value": "2022-08-01",
-          "reasoning": "The page lists Taha Rana's Microsoft Explore Intern role with an end_date of 2022-08-01.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "\"title\": \"Explore Intern\", \"company_name\": \"Microsoft\", \"company_linkedin_id\": 1035, \"start_date\": \"2022-05-01\", \"end_date\": \"2022-08-01\""
-            ]
-          ]
+          "value": "2024-07-01",
+          "source_id": "27f77"
         },
         "role_source_url": {
-          "value": "https://linkedin.com/in/taha-rana-haha"
+          "value": "https://linkedin.com/in/vinceklwong",
+          "source_id": "27f77"
         },
         "team": {
-          "value": "Azure",
-          "reasoning": "The page lists Taha Rana's Microsoft Explore Intern role with description \"Azure\", indicating the Azure product area.",
-          "source_id": "ad836",
-          "evidence": [
-            [
-              "ad836",
-              "Explore Intern\", \"company_name\": \"Microsoft\", \"company_linkedin_id\": 1035, \"start_date\": \"2022-05-01\", \"end_date\": \"2022-08-01\", \"description\": \"Azure\", \"location\": \"Toronto, Ontario, Canada\""
-            ]
-          ]
+          "value": null
         }
       },
       {
         "profile_url": {
-          "value": "https://github.com/juliancruzet"
+          "value": "https://github.com/juliancruzet",
+          "source_id": "95a1b"
         },
         "name": {
           "value": "Julian Cruzet",
-          "reasoning": "The LinkedIn profile page states the person's full name as Julian Cruzet.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "Julian Cruzet. swe intern @ shopify | otu cs."
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "company": {
           "value": "Shopify",
-          "reasoning": "The page lists Shopify as his current employer with a software engineer intern role starting 2026-05-01.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "### [Shopify](https://www.linkedin.com/company/shopify)\n\n- 2026-05-01 - now: software engineer intern, fullstack"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "role": {
           "value": "software engineer intern, fullstack",
-          "reasoning": "The page lists his current Shopify role as software engineer intern, fullstack.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "2026-05-01 - now: software engineer intern, fullstack"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "start_date": {
           "value": "2026-05-01",
-          "reasoning": "The page lists Julian Cruzet's Shopify role starting 2026-05-01.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "2026-05-01 - now: software engineer intern, fullstack"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "role_source_url": {
-          "value": "https://linkedin.com/in/juliancruzet"
+          "value": "https://linkedin.com/in/juliancruzet",
+          "source_id": "95a1b"
         },
         "team": {
-          "value": "Shopify Admin (merchant-facing tools)",
-          "source_id": "e6c38"
+          "value": "Shipping admin",
+          "source_id": "95a1b"
         },
         "end_date": {
           "value": null
@@ -2193,1669 +284,1686 @@
       },
       {
         "profile_url": {
-          "value": "https://github.com/juliancruzet"
+          "value": "https://github.com/juliancruzet",
+          "source_id": "95a1b"
         },
         "name": {
           "value": "Julian Cruzet",
-          "reasoning": "The page's title and enrich data both give the person's full name as Julian Cruzet.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "Julian Cruzet. swe intern @ shopify | otu cs."
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "company": {
-          "value": "Shopify",
-          "reasoning": "The page lists Shopify as his current organization and current employer, while Nous Research appears only as a past role (2026-09-01 to 2026-10-01).",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "Current Organization: [Shopify](https://www.linkedin.com/company/shopify)"
-            ]
-          ]
+          "value": "Nous Research",
+          "source_id": "95a1b"
         },
         "role": {
           "value": "software engineer, open source contributor",
-          "reasoning": "The page lists his Nous Research role as 'software engineer, open source contributor' (a past role, Sep–Oct 2026), while his current title is 'software engineer intern, fullstack' at Shopify.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "2026-09-01 - 2026-10-01: software engineer, open source contributor"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "start_date": {
           "value": "2026-09-01",
-          "reasoning": "The page lists Julian Cruzet's Nous Research role starting 2026-09-01.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "2026-09-01 - 2026-10-01: software engineer, open source contributor"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "end_date": {
           "value": "2026-10-01",
-          "reasoning": "The page lists Julian Cruzet's Nous Research role as ending 2026-10-01.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "2026-09-01 - 2026-10-01: software engineer, open source contributor"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "role_source_url": {
-          "value": "https://linkedin.com/in/juliancruzet"
+          "value": "https://linkedin.com/in/juliancruzet",
+          "source_id": "95a1b"
         },
         "team": {
-          "value": "Shopify Admin (merchant-facing tools)",
-          "source_id": "e6c38"
+          "value": null
         }
       },
       {
         "profile_url": {
-          "value": "https://github.com/juliancruzet"
+          "value": "https://github.com/juliancruzet",
+          "source_id": "95a1b"
         },
         "name": {
           "value": "Julian Cruzet",
-          "reasoning": "The page heading and enrich data both give the person's full name as Julian Cruzet.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "# Julian Cruzet"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "company": {
           "value": "RBC Wealth Management",
-          "reasoning": "The page lists RBC Wealth Management as a past employer (2025 internship), while Shopify is the current employer.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "### [RBC Wealth Management](https://www.linkedin.com/company/rbc-wealth-management)\n\n- 2025-09-01 - 2025-12-01: software engineer intern, full stack"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "role": {
           "value": "software engineer intern, full stack",
-          "reasoning": "The page lists Julian Cruzet's role at RBC Wealth Management as 'software engineer intern, full stack' from 2025-09-01 to 2025-12-01.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "2025-09-01 - 2025-12-01: software engineer intern, full stack"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "start_date": {
           "value": "2025-09-01",
-          "reasoning": "The page lists Julian Cruzet's RBC Wealth Management role starting 2025-09-01.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "- 2025-09-01 - 2025-12-01: software engineer intern, full stack"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "end_date": {
           "value": "2025-12-01",
-          "reasoning": "The page lists the RBC Wealth Management role as ending 2025-12-01.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "- 2025-09-01 - 2025-12-01: software engineer intern, full stack"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "role_source_url": {
-          "value": "https://linkedin.com/in/juliancruzet"
+          "value": "https://linkedin.com/in/juliancruzet",
+          "source_id": "95a1b"
         },
         "team": {
-          "value": null
+          "value": "Salesforce development",
+          "source_id": "95a1b"
         }
       },
       {
         "profile_url": {
-          "value": "https://github.com/juliancruzet"
+          "value": "https://github.com/juliancruzet",
+          "source_id": "95a1b"
         },
         "name": {
           "value": "Julian Cruzet",
-          "reasoning": "The LinkedIn page title and profile heading both state the person's full name as Julian Cruzet.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "Julian Cruzet. swe intern @ shopify | otu cs."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Shopify",
-          "reasoning": "The page lists Shopify as his current employer (software engineer intern, fullstack, 2026-05-01 - now); Riipen appears only as a past role.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "### [Shopify](https://www.linkedin.com/company/shopify)\n\n- 2026-05-01 - now: software engineer intern, fullstack"
-            ]
-          ]
-        },
-        "role": {
-          "value": "ai automation engineer, full stack",
-          "reasoning": "The page lists Julian Cruzet's role at Riipen as 'ai automation engineer, full stack' from 2025-03-01 to 2025-05-01.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "2025-03-01 - 2025-05-01: ai automation engineer, full stack"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-03-01",
-          "reasoning": "The page lists Julian Cruzet's Riipen role starting 2025-03-01.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "- 2025-03-01 - 2025-05-01: ai automation engineer, full stack"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-05-01",
-          "reasoning": "The page lists Julian Cruzet's Riipen role as ending 2025-05-01.",
-          "source_id": "e6c38",
-          "evidence": [
-            [
-              "e6c38",
-              "- 2025-03-01 - 2025-05-01: ai automation engineer, full stack"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/juliancruzet"
-        },
-        "team": {
-          "value": "Shopify Admin (merchant-facing tools)",
-          "source_id": "e6c38"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "name": {
-          "value": "Shams Haroon",
-          "reasoning": "The page's title and profile heading identify the person as Shams Haroon.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "Shams Haroon. OTU CS | Prev. Composio, Shopify, Wealthsimple, Boardy."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Composio",
-          "reasoning": "The page lists Composio as the current employer (Member of Technical Staff), with Shopify, Wealthsimple, and Boardy as previous roles.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "**member of technical staff @ composio, prev. shopify, wealthsimple, boardy**"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Member of Technical Staff",
-          "reasoning": "The page lists his current Composio role as Member of Technical Staff.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "2026-01-01 - now: Member of Technical Staff"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/shams-haroon"
-        },
-        "team": {
-          "value": "Agents Infrastructure",
-          "source_id": "6e24b"
-        },
-        "start_date": {
-          "value": null
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "name": {
-          "value": "Shams Haroon",
-          "reasoning": "The page's title and enrich data both give the person's full name as Shams Haroon.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "Shams Haroon. OTU CS | Prev. Composio, Shopify, Wealthsimple, Boardy."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Composio",
-          "reasoning": "The page lists Composio as the current employer (Member of Technical Staff), with Shopify, Wealthsimple, and Boardy as previous.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "**member of technical staff @ composio, prev. shopify, wealthsimple, boardy**"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Member of Technical Staff",
-          "reasoning": "The page lists his current Composio role as Member of Technical Staff.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "2026-01-01 - now: Member of Technical Staff"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-01-01",
-          "reasoning": "The page lists Shams Haroon's Composio role as starting 2026-01-01, though the headline also says 'Prev. Composio', creating some inconsistency.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "2026-01-01 - now: Member of Technical Staff"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-11",
-          "source_id": "6e24b"
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/shams-haroon"
-        },
-        "team": {
-          "value": "Agents Infrastructure",
-          "source_id": "6e24b"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "name": {
-          "value": "Shams Haroon",
-          "reasoning": "The LinkedIn profile page names the person as Shams Haroon.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "Shams Haroon. OTU CS | Prev. Composio, Shopify, Wealthsimple, Boardy."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Composio",
-          "reasoning": "The page lists Composio as the current employer (Member of Technical Staff), with Boardy, Wealthsimple, and Shopify as previous roles.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "**member of technical staff @ composio, prev. shopify, wealthsimple, boardy**"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Member of Technical Staff",
-          "reasoning": "The page lists Shams Haroon's Boardy role as Member of Technical Staff, though his current role is at Composio.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [Boardy](https://www.linkedin.com/company/boardy)\n\n- 2026-01-01 - 2026-01-01: Member of Technical Staff"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-01-01",
-          "reasoning": "The page lists Boardy employment starting 2026-01-01, though the same date is also given as the end date.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "- 2026-01-01 - 2026-01-01: Member of Technical Staff"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-01-01",
-          "reasoning": "The page lists Boardy as a Member of Technical Staff role ending 2026-01-01.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "- 2026-01-01 - 2026-01-01: Member of Technical Staff"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/shams-haroon"
-        },
-        "team": {
-          "value": "Agents Infrastructure",
-          "source_id": "6e24b"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "name": {
-          "value": "Shams Haroon",
-          "reasoning": "The page's title and enrich data both give the person's full name as Shams Haroon.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "Shams Haroon. OTU CS | Prev. Composio, Shopify, Wealthsimple, Boardy."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Composio",
-          "reasoning": "The page lists Composio as his current employer, with Wealthsimple only as a previous company.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "**member of technical staff @ composio, prev. shopify, wealthsimple, boardy**"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineering",
-          "reasoning": "The page lists Shams Haroon's Wealthsimple role as 'Software Engineering', which is a function label rather than a specific job title.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [Wealthsimple](https://www.linkedin.com/company/wealthsimple)\n\n- 2026-01-01 - 2026-01-01: Software Engineering"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-01-01",
-          "reasoning": "The page lists Wealthsimple employment with a start date of 2026-01-01, though the same date is also given as the end date.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "- 2026-01-01 - 2026-01-01: Software Engineering"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-01-01",
-          "reasoning": "The page lists the Wealthsimple role as ending 2026-01-01, though the same date is also given as its start.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "2026-01-01 - 2026-01-01: Software Engineering"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/shams-haroon"
-        },
-        "team": {
-          "value": "Agents Infrastructure",
-          "source_id": "6e24b"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "name": {
-          "value": "Shams Haroon",
-          "reasoning": "The page's title and profile heading identify the person as Shams Haroon.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "Shams Haroon. OTU CS | Prev. Composio, Shopify, Wealthsimple, Boardy. Ontario Tech University. San Francisco, California, United States. 2K ..."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Shopify",
-          "reasoning": "The page lists Shopify as a past employer (2025) in Shams Haroon's employment history, though his current employer is Composio.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [Shopify](https://www.linkedin.com/company/shopify)\n\n- 2025-01-01 - 2025-01-01: Software Engineering"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineering",
-          "reasoning": "The page lists Shams Haroon's Shopify role as \"Software Engineering\" (a function/role label, not a formal title like 'Software Engineer').",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [Shopify](https://www.linkedin.com/company/shopify)\n\n- 2025-01-01 - 2025-01-01: Software Engineering"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-01-01",
-          "reasoning": "The page lists Shopify employment starting 2025-01-01, though the same date is also given as the end date.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "2025-01-01 - 2025-01-01: Software Engineering"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-01-01",
-          "reasoning": "The page lists Shams Haroon's Shopify role as ending 2025-01-01, though the same date is also given as the start date.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [Shopify](https://www.linkedin.com/company/shopify)\n\n- 2025-01-01 - 2025-01-01: Software Engineering"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/shams-haroon"
-        },
-        "team": {
-          "value": "Financial Services > Billing",
-          "source_id": "6e24b"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "name": {
-          "value": "Shams Haroon",
-          "reasoning": "The page heading and profile name field both give the person's full name as Shams Haroon.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "# Shams Haroon"
-            ]
-          ]
-        },
-        "company": {
-          "value": "Composio",
-          "reasoning": "The page lists Composio as the current employer (Member of Technical Staff, 2026-01-01 - now).",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "**member of technical staff @ composio, prev. shopify, wealthsimple, boardy**"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Member of Technical Staff",
-          "reasoning": "The page lists his current role as Member of Technical Staff at Composio; the University of Toronto entry is a past AI/ML Research Assistant position.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "**member of technical staff @ composio, prev. shopify, wealthsimple, boardy**"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024-01-01",
-          "reasoning": "The page lists his University of Toronto AI/ML Research Assistant role starting 2024-01-01, though this is an employment start date rather than a stated university enrollment start.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [University of Toronto](https://www.linkedin.com/school/university-of-toronto)\n\n- 2024-01-01 - 2025-01-01: AI/ML Research Assistant"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-01-01",
-          "reasoning": "The page lists the University of Toronto AI/ML Research Assistant role as ending 2025-01-01.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "- 2024-01-01 - 2025-01-01: AI/ML Research Assistant"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/shams-haroon"
-        },
-        "team": {
-          "value": "Agents Infrastructure",
-          "source_id": "6e24b"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "name": {
-          "value": "Shams Haroon",
-          "reasoning": "The page heading and profile name identify the person as Shams Haroon, who worked at Ontario Tech Racing.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "# Shams Haroon"
-            ]
-          ]
-        },
-        "company": {
-          "value": "Composio",
-          "reasoning": "The page lists Composio as the current employer (Member of Technical Staff), with Shopify, Wealthsimple, and Boardy as previous employers.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "**member of technical staff @ composio, prev. shopify, wealthsimple, boardy**"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Developer",
-          "reasoning": "The page lists Shams Haroon's role at Ontario Tech Racing as Software Developer (2024-2025).",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [Ontario Tech Racing](https://www.linkedin.com/company/ontariotechracing)\n\n- 2024-01-01 - 2025-01-01: Software Developer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024-01-01",
-          "reasoning": "The page lists Shams Haroon's Ontario Tech Racing Software Developer role starting 2024-01-01.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [Ontario Tech Racing](https://www.linkedin.com/company/ontariotechracing)\n\n- 2024-01-01 - 2025-01-01: Software Developer"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-01-01",
-          "reasoning": "The page lists Shams Haroon's Ontario Tech Racing role as Software Developer from 2024-01-01 to 2025-01-01.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "- 2024-01-01 - 2025-01-01: Software Developer"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/shams-haroon"
-        },
-        "team": {
-          "value": "Agents Infrastructure",
-          "source_id": "6e24b"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "name": {
-          "value": "Shams Haroon",
-          "reasoning": "The LinkedIn profile page heading gives the person's full name as Shams Haroon.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "# Shams Haroon"
-            ]
-          ]
-        },
-        "company": {
-          "value": "Composio",
-          "reasoning": "The page lists Composio as his current employer (Member of Technical Staff), with Headstarter only as a past fellowship.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "**member of technical staff @ composio, prev. shopify, wealthsimple, boardy**"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Sotware Engineer Fellow",
-          "reasoning": "The page lists Shams Haroon's Headstarter role as 'Sotware Engineer Fellow' (typo as written); his current title elsewhere is Member of Technical Staff at Composio.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [Headstarter](https://www.linkedin.com/company/headstarter-official)\n\n- 2024-01-01 - 2024-01-01: Sotware Engineer Fellow"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024",
-          "reasoning": "The page lists the Headstarter role starting 2024-01-01, so the start date is 2024.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [Headstarter](https://www.linkedin.com/company/headstarter-official)\n\n- 2024-01-01 - 2024-01-01: Sotware Engineer Fellow"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2024-01-01",
-          "reasoning": "The page lists the Headstarter role as ending 2024-01-01, though the same date is also given as the start.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "- 2024-01-01 - 2024-01-01: Sotware Engineer Fellow"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/shams-haroon"
-        },
-        "team": {
-          "value": "Agents Infrastructure",
-          "source_id": "6e24b"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shamsharoon"
-        },
-        "name": {
-          "value": "Shams Haroon",
-          "reasoning": "The page's title and enrich data identify the person as Shams Haroon.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "Shams Haroon. OTU CS | Prev. Composio, Shopify, Wealthsimple, Boardy."
-            ]
-          ]
-        },
-        "company": {
-          "value": "The Pamoja Institute For Community Engagement And Action",
-          "reasoning": "The page lists Shams Haroon's role as Cloud and Application Developer at The Pamoja Institute For Community Engagement And Action in 2024, though his current employer is Composio.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [The Pamoja Institute For Community Engagement And Action](https://www.linkedin.com/company/the-pamoja-institute)\n\n- 2024-01-01 - 2024-01-01: Cloud and Application Developer"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Cloud and Application Developer",
-          "reasoning": "The page lists Shams Haroon's role at The Pamoja Institute For Community Engagement And Action as Cloud and Application Developer.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "### [The Pamoja Institute For Community Engagement And Action](https://www.linkedin.com/company/the-pamoja-institute)\n\n- 2024-01-01 - 2024-01-01: Cloud and Application Developer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024-01-01",
-          "reasoning": "The page lists Shams Haroon's role at The Pamoja Institute For Community Engagement And Action starting 2024-01-01, though the date is only year-month-day granularity as given.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "- 2024-01-01 - 2024-01-01: Cloud and Application Developer"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2024-01-01",
-          "reasoning": "The page lists the Pamoja Institute role as ending 2024-01-01, though the same date is also given as the start.",
-          "source_id": "6e24b",
-          "evidence": [
-            [
-              "6e24b",
-              "2024-01-01 - 2024-01-01: Cloud and Application Developer"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/shams-haroon"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/jmckesey"
-        },
-        "name": {
-          "value": "Jonathan McKesey",
-          "reasoning": "The page's title and snippet identify the person as Jonathan McKesey.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "Jonathan McKesey. Engineering @ Notion | CS @ OTU. Notion Ontario Tech University. Greater Toronto Area, Canada."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Notion",
-          "reasoning": "The page lists Notion as Jonathan McKesey's current employer (Software Engineer, 2026-09-01 - now).",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "### [Notion](https://www.linkedin.com/company/notionhq)\n\n- 2026-09-01 - now: Software Engineer"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer",
-          "reasoning": "The page lists his current Notion role as Software Engineer starting 2026-09-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "2026-09-01 - now: Software Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-09-01",
-          "reasoning": "The page lists Jonathan McKesey's Notion role starting 2026-09-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "2026-09-01 - now: Software Engineer"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jmckesey"
-        },
-        "team": {
-          "value": "Desktop Infrastructure",
-          "source_id": "1314f"
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/jmckesey"
-        },
-        "name": {
-          "value": "Jonathan McKesey",
-          "reasoning": "The page's title and enrich data both give the person's full name as Jonathan McKesey.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "Jonathan McKesey. Engineering @ Notion | CS @ OTU. Notion Ontario Tech University. Greater Toronto Area, Canada."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Lyft",
-          "reasoning": "The page lists Lyft as a past employer (Software Engineer, 2026-06-01 to 2026-09-01); his current employer is Notion.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "### [Lyft](https://www.linkedin.com/company/lyft)\n\n- 2026-06-01 - 2026-09-01: Software Engineer"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer",
-          "reasoning": "The page lists Jonathan McKesey's Lyft role as Software Engineer from 2026-06-01 to 2026-09-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "2026-06-01 - 2026-09-01: Software Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-06-01",
-          "reasoning": "The page lists Jonathan McKesey's Lyft role as starting 2026-06-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "- 2026-06-01 - 2026-09-01: Software Engineer"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-09-01",
-          "reasoning": "The page lists the Lyft Software Engineer role as ending 2026-09-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "- 2026-06-01 - 2026-09-01: Software Engineer"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jmckesey"
-        },
-        "team": {
-          "value": "Forecasting and Real-Time Optimization Platform",
-          "source_id": "1314f"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/jmckesey"
-        },
-        "name": {
-          "value": "Jonathan McKesey",
-          "reasoning": "The page's title and snippet give the person's full name as Jonathan McKesey.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "Jonathan McKesey. Engineering @ Notion | CS @ OTU. Notion Ontario Tech University. Greater Toronto Area, Canada."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Verily Health",
-          "reasoning": "The page lists Verily Health as a past employer (Software Engineer, 2026-01-01 to 2026-05-01); his current employer is Notion.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "### [Verily Health](https://www.linkedin.com/company/verilyhealth)\n\n- 2026-01-01 - 2026-05-01: Software Engineer"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer",
-          "reasoning": "The page lists his Verily Health role as Software Engineer (Jan–May 2026).",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "### [Verily Health](https://www.linkedin.com/company/verilyhealth)\n\n- 2026-01-01 - 2026-05-01: Software Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-01-01",
-          "reasoning": "The page lists Jonathan McKesey's Verily Health role as starting 2026-01-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "- 2026-01-01 - 2026-05-01: Software Engineer"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-05-01",
-          "reasoning": "The page lists the Verily Health Software Engineer role as ending 2026-05-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "2026-01-01 - 2026-05-01: Software Engineer"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jmckesey"
-        },
-        "team": {
-          "value": "Data Infrastructure",
-          "source_id": "1314f"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/jmckesey"
-        },
-        "name": {
-          "value": "Jonathan McKesey",
-          "reasoning": "The page's title and enrich data identify the person as Jonathan McKesey, who held a Software Engineer role at Intuit.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "Jonathan McKesey. Engineering @ Notion | CS @ OTU. Notion Ontario Tech University. Greater Toronto Area, Canada."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Intuit",
-          "reasoning": "The page lists Intuit as a past employer for Jonathan McKesey (Software Engineer, 2025-09-01 to 2025-12-01); his current employer is Notion.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "### [Intuit](https://www.linkedin.com/company/intuit)\n\n- 2025-09-01 - 2025-12-01: Software Engineer"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer",
-          "reasoning": "The page lists Jonathan McKesey's Intuit role as Software Engineer from 2025-09-01 to 2025-12-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "### [Intuit](https://www.linkedin.com/company/intuit)\n\n- 2025-09-01 - 2025-12-01: Software Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-09-01",
-          "reasoning": "The page lists Jonathan McKesey's Intuit Software Engineer role starting 2025-09-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "- 2025-09-01 - 2025-12-01: Software Engineer"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-12-01",
-          "reasoning": "The page lists Jonathan McKesey's Intuit Software Engineer role as ending 2025-12-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "2025-09-01 - 2025-12-01: Software Engineer"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jmckesey"
-        },
-        "team": {
-          "value": "Virtual Expert Platform",
-          "source_id": "1314f"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/jmckesey"
-        },
-        "name": {
-          "value": "Jonathan McKesey",
-          "reasoning": "The page's title and enrich data identify the person as Jonathan McKesey, who worked at 42 Macro LLC.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "Jonathan McKesey. Engineering @ Notion | CS @ OTU. Notion Ontario Tech University. Greater Toronto Area, Canada."
-            ]
-          ]
-        },
-        "company": {
-          "value": "42 Macro LLC",
-          "reasoning": "The page lists 42 Macro LLC as a past employer (Research Engineer, 2024), while Notion is the current employer.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "### [42 Macro](https://www.linkedin.com/company/42-macro-llc)\n\n- 2024-06-01 - 2024-08-01: Research Engineer"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Research Engineer",
-          "reasoning": "The page lists Jonathan McKesey's role at 42 Macro LLC as Research Engineer (2024-06-01 to 2024-08-01).",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "### [42 Macro](https://www.linkedin.com/company/42-macro-llc)\n\n- 2024-06-01 - 2024-08-01: Research Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2024-06-01",
-          "reasoning": "The page lists Jonathan McKesey's Research Engineer role at 42 Macro LLC starting 2024-06-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "### [42 Macro](https://www.linkedin.com/company/42-macro-llc)\n\n- 2024-06-01 - 2024-08-01: Research Engineer"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2024-08-01",
-          "reasoning": "The page lists Jonathan McKesey's Research Engineer role at 42 Macro LLC as ending 2024-08-01.",
-          "source_id": "1314f",
-          "evidence": [
-            [
-              "1314f",
-              "- 2024-06-01 - 2024-08-01: Research Engineer"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/jmckesey"
-        },
-        "team": {
-          "value": "Fixed Income",
-          "source_id": "1314f"
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shambo2"
-        },
-        "name": {
-          "value": "Ali Shamsi",
-          "reasoning": "The page heading and enrich data both give the person's full name as Ali Shamsi.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "# Ali Shamsi"
-            ]
-          ]
-        },
-        "company": {
-          "value": "Scotiabank",
-          "reasoning": "The page lists Scotiabank as an employer with a Software Engineer Intern role, and the enrich data gives company as Scotiabank.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "### [Scotiabank](https://www.linkedin.com/company/scotiabank)\n\n- 2026-09-01 - now: Software Engineer Intern"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer Intern",
-          "reasoning": "The page lists Ali Shamsi's current Scotiabank role as Software Engineer Intern, though the headline abbreviates it as 'swe intern'.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "2026-09-01 - now: Software Engineer Intern"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-09-01",
-          "reasoning": "The page lists Ali Shamsi's current Scotiabank Software Engineer Intern role starting 2026-09-01, though an earlier Scotiabank internship began 2025-09-01.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "2026-09-01 - now: Software Engineer Intern"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://www.linkedin.com/in/alishamsi1"
-        },
-        "team": {
-          "value": null
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shambo2"
-        },
-        "name": {
-          "value": "Ali Shamsi",
-          "reasoning": "The LinkedIn page title and enrich data both give the person's full name as Ali Shamsi.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "Ali Shamsi. swe intern @ scotiabank | prev. ey, sportsforce | otu cs."
-            ]
-          ]
-        },
-        "company": {
-          "value": "SportsForce Baseball",
-          "reasoning": "The page lists SportsForce Baseball as a current employer (Software Engineer, 2026-09-01 - now), though Scotiabank is also listed as a concurrent current employer.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "### [SportsForce Baseball](https://www.linkedin.com/company/sportsforce)\n\n- 2026-09-01 - now: Software Engineer"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer",
-          "reasoning": "The page lists Ali Shamsi's current SportsForce Baseball role as Software Engineer (2026-09-01 - now), distinct from his earlier Software Engineer Intern role there.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "### [SportsForce Baseball](https://www.linkedin.com/company/sportsforce)\n\n- 2026-09-01 - now: Software Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-09-01",
-          "reasoning": "The page lists Ali Shamsi's SportsForce Baseball Software Engineer role starting 2026-09-01, though an earlier SportsForce internship began 2026-05-01.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "2026-09-01 - now: Software Engineer"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-08",
-          "source_id": "025ea"
-        },
-        "role_source_url": {
-          "value": "https://www.linkedin.com/in/alishamsi1"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shambo2"
-        },
-        "name": {
-          "value": "Ali Shamsi",
-          "reasoning": "The page heading and enrich data both give the person's full name as Ali Shamsi.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "# Ali Shamsi"
-            ]
-          ]
-        },
-        "company": {
-          "value": "Scotiabank",
-          "reasoning": "The page lists Scotiabank as his current employer (Software Engineer Intern) and the enrichment sets company to Scotiabank, though he also has roles at SportsForce Baseball and Riipen.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "swe intern @ scotiabank | prev. ey, sportsforce | otu cs"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer",
-          "reasoning": "The page lists Ali Shamsi's Riipen role as Software Engineer (Nov 2025–Jan 2026), though his current title elsewhere is Software Engineer Intern at Scotiabank.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "### [Riipen](https://www.linkedin.com/company/riipen-networks-inc)\n\n- 2025-11-01 - 2026-01-01: Software Engineer"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-11-01",
-          "reasoning": "The page lists Ali Shamsi's Riipen Software Engineer role starting 2025-11-01.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "### [Riipen](https://www.linkedin.com/company/riipen-networks-inc)\n\n- 2025-11-01 - 2026-01-01: Software Engineer"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-01-01",
-          "reasoning": "The page lists Ali Shamsi's Riipen Software Engineer role as ending 2026-01-01.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "2025-11-01 - 2026-01-01: Software Engineer"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://www.linkedin.com/in/alishamsi1"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shambo2"
-        },
-        "name": {
-          "value": "Ali Shamsi",
-          "reasoning": "The page heading and enrich data both give the person's full name as Ali Shamsi.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "# Ali Shamsi"
-            ]
-          ]
-        },
-        "company": {
-          "value": "Scotiabank",
-          "reasoning": "The page lists Scotiabank as an employer with Ali Shamsi as a Software Engineer Intern, and the enrich data gives current_company as Scotiabank.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "### [Scotiabank](https://www.linkedin.com/company/scotiabank)\n\n- 2026-09-01 - now: Software Engineer Intern"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer Intern",
-          "reasoning": "The page lists Ali Shamsi's current Scotiabank role as Software Engineer Intern, though the headline abbreviates it as 'swe intern'.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "2026-09-01 - now: Software Engineer Intern"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2026-09-01",
-          "reasoning": "The page lists Ali Shamsi's current Scotiabank Software Engineer Intern role starting 2026-09-01, though an earlier Scotiabank internship began 2025-09-01.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "- 2026-09-01 - now: Software Engineer Intern"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-12",
-          "source_id": "025ea"
-        },
-        "role_source_url": {
-          "value": "https://www.linkedin.com/in/alishamsi1"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/shambo2"
-        },
-        "name": {
-          "value": "Ali Shamsi",
-          "reasoning": "The page heading and enrich data both give the person's full name as Ali Shamsi.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "# Ali Shamsi"
-            ]
-          ]
-        },
-        "company": {
-          "value": "Scotiabank",
-          "reasoning": "The page lists Scotiabank as his current employer (Software Engineer Intern), with EY only a previous employer.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "swe intern @ scotiabank | prev. ey, sportsforce | otu cs"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Software Engineer Intern",
-          "reasoning": "The page lists Ali Shamsi's EY role as Software Engineer Intern (May–Aug 2025); his current title is Software Engineer Intern at Scotiabank.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "### [EY](https://www.linkedin.com/company/ernstandyoung)\n\n- 2025-05-01 - 2025-08-01: Software Engineer Intern"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-05-01",
-          "reasoning": "The page lists Ali Shamsi's EY Software Engineer Intern role starting 2025-05-01.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "- 2025-05-01 - 2025-08-01: Software Engineer Intern"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-08-01",
-          "reasoning": "The page lists Ali Shamsi's EY Software Engineer Intern role ending 2025-08-01.",
-          "source_id": "025ea",
-          "evidence": [
-            [
-              "025ea",
-              "2025-05-01 - 2025-08-01: Software Engineer Intern"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://www.linkedin.com/in/alishamsi1"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/kirstensotelo"
-        },
-        "name": {
-          "value": "Kirsten Sotelo",
-          "reasoning": "The page's title and heading identify the person as Kirsten Sotelo.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "Kirsten Sotelo. prev Data @ Sanofi | CS @ TMU '27."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Toronto Metropolitan University",
-          "reasoning": "The page lists Toronto Metropolitan University as her current organization, where she is a Student; her most recent paid role was Sanofi (ended 2026-08).",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "Current Organization: [Toronto Metropolitan University](https://www.linkedin.com/school/torontometropolitanuniversity)"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Student",
-          "reasoning": "The page lists her current role at Toronto Metropolitan University as Student; her most recent past role was Data Analyst Intern at Sanofi.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "2022-09-01 - now: Student"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2022-09-01",
-          "reasoning": "The page lists her Toronto Metropolitan University education starting 2022-09-01, matching the Student role start date.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "Toronto Metropolitan University: Bachelor's degree (2022-09-01 - 2027-05-01)"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/kirstensotelo"
-        },
-        "team": {
-          "value": null
-        },
-        "end_date": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/kirstensotelo"
-        },
-        "name": {
-          "value": "Kirsten Sotelo",
-          "reasoning": "The page's title and profile heading give the person's full name as Kirsten Sotelo.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "Kirsten Sotelo. prev Data @ Sanofi | CS @ TMU '27."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Sanofi",
-          "reasoning": "The page lists Sanofi as a past employer (Data Analyst Intern, 2025-2026), while her current organization is Toronto Metropolitan University as a student.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "### [Sanofi](https://www.linkedin.com/company/sanofi)\n\n- 2025-09-01 - 2026-08-01: Data Analyst Intern"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Data Analyst Intern",
-          "reasoning": "The page lists her Sanofi role as Data Analyst Intern (Sep 2025–Aug 2026), a past role since her current role is Student at TMU.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "2025-09-01 - 2026-08-01: Data Analyst Intern"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-09-01",
-          "reasoning": "The page lists Kirsten Sotelo's Sanofi Data Analyst Intern role starting 2025-09-01.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "2025-09-01 - 2026-08-01: Data Analyst Intern"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2026-08-01",
-          "reasoning": "The page lists the Sanofi Data Analyst Intern role with an end date of 2026-08-01.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "2025-09-01 - 2026-08-01: Data Analyst Intern"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/kirstensotelo"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/kirstensotelo"
-        },
-        "name": {
-          "value": "Kirsten Sotelo",
-          "reasoning": "The page's title and profile name identify the person as Kirsten Sotelo.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "Kirsten Sotelo. prev Data @ Sanofi | CS @ TMU '27."
-            ]
-          ]
-        },
-        "company": {
-          "value": "Creation Technologies",
-          "reasoning": "The page lists Creation Technologies as a past employer where she was a Data Analyst Intern; her current employer is Toronto Metropolitan University.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "### [Creation Technologies](https://www.linkedin.com/company/creation-technologies)\n\n- 2025-05-01 - 2025-08-01: Data Analyst Intern"
-            ]
-          ]
-        },
-        "role": {
-          "value": "Data Analyst Intern",
-          "reasoning": "The page lists her Creation Technologies role as Data Analyst Intern (May–Aug 2025).",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "2025-05-01 - 2025-08-01: Data Analyst Intern"
-            ]
-          ]
-        },
-        "start_date": {
-          "value": "2025-05-01",
-          "reasoning": "The page lists Kirsten Sotelo's Creation Technologies Data Analyst Intern role starting 2025-05-01.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "- 2025-05-01 - 2025-08-01: Data Analyst Intern"
-            ]
-          ]
-        },
-        "end_date": {
-          "value": "2025-08-01",
-          "reasoning": "The page lists Kirsten Sotelo's Creation Technologies Data Analyst Intern role as ending 2025-08-01.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "2025-05-01 - 2025-08-01: Data Analyst Intern"
-            ]
-          ]
-        },
-        "role_source_url": {
-          "value": "https://linkedin.com/in/kirstensotelo"
-        },
-        "team": {
-          "value": null
-        }
-      },
-      {
-        "profile_url": {
-          "value": "https://github.com/kirstensotelo"
-        },
-        "name": {
-          "value": "Kirsten Sotelo",
-          "reasoning": "The page heading and profile data give the person's full name as Kirsten Sotelo.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "# Kirsten Sotelo"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "company": {
           "value": "Riipen",
-          "reasoning": "The page lists Riipen as an employer where Kirsten Sotelo held a Developer Internship, though it is a past role rather than current.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "### [Riipen](https://www.linkedin.com/company/riipen-networks-inc)\n\n- 2025-01-01 - 2025-04-01: Developer Internship"
-            ]
-          ]
+          "source_id": "95a1b"
         },
         "role": {
-          "value": "Developer Internship",
-          "reasoning": "The page lists Kirsten Sotelo's role at Riipen as 'Developer Internship' (an internship, not a full-time title).",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "2025-01-01 - 2025-04-01: Developer Internship"
-            ]
-          ]
+          "value": "ai automation engineer, full stack",
+          "source_id": "95a1b"
+        },
+        "start_date": {
+          "value": "2025-03-01",
+          "source_id": "95a1b"
+        },
+        "end_date": {
+          "value": "2025-05-01",
+          "source_id": "95a1b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/juliancruzet",
+          "source_id": "95a1b"
+        },
+        "team": {
+          "value": "Real estate platform",
+          "source_id": "95a1b"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey",
+          "source_id": "75b6a"
+        },
+        "name": {
+          "value": "Jonathan McKesey",
+          "source_id": "75b6a"
+        },
+        "company": {
+          "value": "Notion",
+          "source_id": "75b6a"
+        },
+        "role": {
+          "value": "Software Engineer",
+          "source_id": "75b6a"
+        },
+        "start_date": {
+          "value": "2026-09-01",
+          "source_id": "75b6a"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/jmckesey",
+          "source_id": "75b6a"
+        },
+        "team": {
+          "value": "Desktop Infrastructure",
+          "source_id": "75b6a"
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey",
+          "source_id": "75b6a"
+        },
+        "name": {
+          "value": "Jonathan McKesey",
+          "source_id": "75b6a"
+        },
+        "company": {
+          "value": "Lyft",
+          "source_id": "75b6a"
+        },
+        "role": {
+          "value": "Software Engineer",
+          "source_id": "75b6a"
+        },
+        "start_date": {
+          "value": "2026-06-01",
+          "source_id": "75b6a"
+        },
+        "end_date": {
+          "value": "2026-09-01",
+          "source_id": "75b6a"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/jmckesey",
+          "source_id": "75b6a"
+        },
+        "team": {
+          "value": "Forecasting and Real-Time Optimization Platform",
+          "source_id": "75b6a"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey",
+          "source_id": "75b6a"
+        },
+        "name": {
+          "value": "Jonathan McKesey",
+          "source_id": "75b6a"
+        },
+        "company": {
+          "value": "Verily Health",
+          "source_id": "75b6a"
+        },
+        "role": {
+          "value": "Software Engineer",
+          "source_id": "75b6a"
+        },
+        "start_date": {
+          "value": "2026-01-01",
+          "source_id": "75b6a"
+        },
+        "end_date": {
+          "value": "2026-05-01",
+          "source_id": "75b6a"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/jmckesey",
+          "source_id": "75b6a"
+        },
+        "team": {
+          "value": "Data Infrastructure",
+          "source_id": "75b6a"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey",
+          "source_id": "75b6a"
+        },
+        "name": {
+          "value": "Jonathan McKesey",
+          "source_id": "75b6a"
+        },
+        "company": {
+          "value": "Intuit",
+          "source_id": "75b6a"
+        },
+        "role": {
+          "value": "Software Engineer",
+          "source_id": "75b6a"
+        },
+        "start_date": {
+          "value": "2025-09-01",
+          "source_id": "75b6a"
+        },
+        "end_date": {
+          "value": "2025-12-01",
+          "source_id": "75b6a"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/jmckesey",
+          "source_id": "75b6a"
+        },
+        "team": {
+          "value": "Virtual Expert Platform",
+          "source_id": "75b6a"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jmckesey",
+          "source_id": "75b6a"
+        },
+        "name": {
+          "value": "Jonathan McKesey",
+          "source_id": "75b6a"
+        },
+        "company": {
+          "value": "42 Macro LLC",
+          "source_id": "75b6a"
+        },
+        "role": {
+          "value": "Research Engineer",
+          "source_id": "75b6a"
+        },
+        "start_date": {
+          "value": "2024-06-01",
+          "source_id": "75b6a"
+        },
+        "end_date": {
+          "value": "2024-08-01",
+          "source_id": "75b6a"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/jmckesey",
+          "source_id": "75b6a"
+        },
+        "team": {
+          "value": "Fixed Income",
+          "source_id": "75b6a"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon",
+          "source_id": "007b3"
+        },
+        "name": {
+          "value": "Shams Haroon",
+          "source_id": "007b3"
+        },
+        "company": {
+          "value": "Composio",
+          "source_id": "007b3"
+        },
+        "role": {
+          "value": "Member of Technical Staff",
+          "source_id": "007b3"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/shams-haroon",
+          "source_id": "007b3"
+        },
+        "team": {
+          "value": null
+        },
+        "start_date": {
+          "value": null
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon",
+          "source_id": "007b3"
+        },
+        "name": {
+          "value": "Shams Haroon",
+          "source_id": "007b3"
+        },
+        "company": {
+          "value": "Composio",
+          "source_id": "007b3"
+        },
+        "role": {
+          "value": "Member of Technical Staff",
+          "source_id": "007b3"
+        },
+        "start_date": {
+          "value": "2026-05-01",
+          "source_id": "007b3"
+        },
+        "end_date": {
+          "value": "2026-11-01",
+          "source_id": "007b3"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/shams-haroon",
+          "source_id": "007b3"
+        },
+        "team": {
+          "value": "Product engineering, agents infrastructure",
+          "source_id": "007b3"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon",
+          "source_id": "007b3"
+        },
+        "name": {
+          "value": "Shams Haroon",
+          "source_id": "007b3"
+        },
+        "company": {
+          "value": "Boardy",
+          "source_id": "007b3"
+        },
+        "role": {
+          "value": "Member of Technical Staff",
+          "source_id": "007b3"
+        },
+        "start_date": {
+          "value": "2026-04-01",
+          "source_id": "007b3"
+        },
+        "end_date": {
+          "value": "2026-05-01",
+          "source_id": "007b3"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/shams-haroon",
+          "source_id": "007b3"
+        },
+        "team": {
+          "value": "Agents",
+          "source_id": "007b3"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon",
+          "source_id": "007b3"
+        },
+        "name": {
+          "value": "Shams Haroon",
+          "source_id": "007b3"
+        },
+        "company": {
+          "value": "Wealthsimple",
+          "source_id": "007b3"
+        },
+        "role": {
+          "value": "Software Engineering",
+          "source_id": "007b3"
+        },
+        "start_date": {
+          "value": "2026-01-01",
+          "source_id": "007b3"
+        },
+        "end_date": {
+          "value": "2026-04-01",
+          "source_id": "007b3"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/shams-haroon",
+          "source_id": "007b3"
+        },
+        "team": {
+          "value": "Banking, money movements",
+          "source_id": "007b3"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon",
+          "source_id": "007b3"
+        },
+        "name": {
+          "value": "Shams Haroon",
+          "source_id": "007b3"
+        },
+        "company": {
+          "value": "Shopify",
+          "source_id": "007b3"
+        },
+        "role": {
+          "value": "Software Engineering",
+          "source_id": "007b3"
+        },
+        "start_date": {
+          "value": "2025-05-01",
+          "source_id": "007b3"
+        },
+        "end_date": {
+          "value": "2025-12-01",
+          "source_id": "007b3"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/shams-haroon",
+          "source_id": "007b3"
+        },
+        "team": {
+          "value": "Financial services, billing",
+          "source_id": "007b3"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon",
+          "source_id": "007b3"
+        },
+        "name": {
+          "value": "Shams Haroon",
+          "source_id": "007b3"
+        },
+        "company": {
+          "value": "University of Toronto",
+          "source_id": "007b3"
+        },
+        "role": {
+          "value": "AI/ML Research Assistant",
+          "source_id": "007b3"
+        },
+        "start_date": {
+          "value": "2024-09-01",
+          "source_id": "007b3"
+        },
+        "end_date": {
+          "value": "2025-01-01",
+          "source_id": "007b3"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/shams-haroon",
+          "source_id": "007b3"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon",
+          "source_id": "007b3"
+        },
+        "name": {
+          "value": "Shams Haroon",
+          "source_id": "007b3"
+        },
+        "company": {
+          "value": "Ontario Tech Racing",
+          "source_id": "007b3"
+        },
+        "role": {
+          "value": "Software Developer",
+          "source_id": "007b3"
+        },
+        "start_date": {
+          "value": "2024-09-01",
+          "source_id": "007b3"
+        },
+        "end_date": {
+          "value": "2024-12-01",
+          "source_id": "007b3"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/shams-haroon",
+          "source_id": "007b3"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon",
+          "source_id": "007b3"
+        },
+        "name": {
+          "value": "Shams Haroon",
+          "source_id": "007b3"
+        },
+        "company": {
+          "value": "Headstarter AI",
+          "source_id": "007b3"
+        },
+        "role": {
+          "value": "Sotware Engineer Fellow",
+          "source_id": "007b3"
+        },
+        "start_date": {
+          "value": "2024-05-01",
+          "source_id": "007b3"
+        },
+        "end_date": {
+          "value": "2024-08-01",
+          "source_id": "007b3"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/shams-haroon",
+          "source_id": "007b3"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shamsharoon",
+          "source_id": "007b3"
+        },
+        "name": {
+          "value": "Shams Haroon",
+          "source_id": "007b3"
+        },
+        "company": {
+          "value": "The Pamoja Institute For Community Engagement And Action",
+          "source_id": "007b3"
+        },
+        "role": {
+          "value": "Cloud and Application Developer",
+          "source_id": "007b3"
+        },
+        "start_date": {
+          "value": "2024-05-01",
+          "source_id": "007b3"
+        },
+        "end_date": {
+          "value": "2024-08-01",
+          "source_id": "007b3"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/shams-haroon",
+          "source_id": "007b3"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/sunnypatell",
+          "source_id": "450e8"
+        },
+        "name": {
+          "value": "Sunny Patel",
+          "source_id": "450e8"
+        },
+        "company": {
+          "value": "IBM",
+          "source_id": "450e8"
+        },
+        "role": {
+          "value": "Software Developer",
+          "source_id": "450e8"
+        },
+        "start_date": {
+          "value": "2026-01-01",
+          "source_id": "450e8"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/sunny-patel-30b460204",
+          "source_id": "450e8"
+        },
+        "team": {
+          "value": "Watsonx Workshop",
+          "source_id": "450e8"
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/sunnypatell",
+          "source_id": "450e8"
+        },
+        "name": {
+          "value": "Sunny Patel",
+          "source_id": "450e8"
+        },
+        "company": {
+          "value": "Canada's Wonderland",
+          "source_id": "450e8"
+        },
+        "role": {
+          "value": "IT Technician",
+          "source_id": "450e8"
+        },
+        "start_date": {
+          "value": "2023-06-01",
+          "source_id": "450e8"
+        },
+        "end_date": {
+          "value": "2026-01-01",
+          "source_id": "450e8"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/sunny-patel-30b460204",
+          "source_id": "450e8"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/sunnypatell",
+          "source_id": "450e8"
+        },
+        "name": {
+          "value": "Sunny Patel",
+          "source_id": "450e8"
+        },
+        "company": {
+          "value": "Mackenzie Health",
+          "source_id": "450e8"
+        },
+        "role": {
+          "value": "System Support Specialist",
+          "source_id": "450e8"
+        },
+        "start_date": {
+          "value": "2023-01-01",
+          "source_id": "450e8"
+        },
+        "end_date": {
+          "value": "2023-08-01",
+          "source_id": "450e8"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/sunny-patel-30b460204",
+          "source_id": "450e8"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/sunnypatell",
+          "source_id": "450e8"
+        },
+        "name": {
+          "value": "Sunny Patel",
+          "source_id": "450e8"
+        },
+        "company": {
+          "value": "Staples Canada",
+          "source_id": "450e8"
+        },
+        "role": {
+          "value": "Tech Sales Associate",
+          "source_id": "450e8"
+        },
+        "start_date": {
+          "value": "2020-09-01",
+          "source_id": "450e8"
+        },
+        "end_date": {
+          "value": "2021-02-01",
+          "source_id": "450e8"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/sunny-patel-30b460204",
+          "source_id": "450e8"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "name": {
+          "value": "Ethan Tzortzis",
+          "source_id": "d1530"
+        },
+        "company": {
+          "value": "Ontario Power Generation",
+          "source_id": "d1530"
+        },
+        "role": {
+          "value": "Electrical Engineering Co-op",
+          "source_id": "d1530"
+        },
+        "start_date": {
+          "value": "Sep 2026",
+          "source_id": "d1530"
+        },
+        "role_source_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "team": {
+          "value": null
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "name": {
+          "value": "Ethan Tzortzis",
+          "source_id": "d1530"
+        },
+        "company": {
+          "value": "Ontario Tech Racing",
+          "source_id": "d1530"
+        },
+        "role": {
+          "value": "FSAE Hardware Engineer",
+          "source_id": "d1530"
+        },
+        "start_date": {
+          "value": "Sep 2025",
+          "source_id": "d1530"
+        },
+        "role_source_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "team": {
+          "value": null
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "name": {
+          "value": "Ethan Tzortzis",
+          "source_id": "d1530"
+        },
+        "company": {
+          "value": "The Corporation of the Town of Ajax",
+          "source_id": "d1530"
+        },
+        "role": {
+          "value": "Lifeguard and Swim Instructor",
+          "source_id": "d1530"
+        },
+        "start_date": {
+          "value": "Aug 2025",
+          "source_id": "d1530"
+        },
+        "role_source_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "team": {
+          "value": null
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "name": {
+          "value": "Ethan Tzortzis",
+          "source_id": "d1530"
+        },
+        "company": {
+          "value": "Ontario Tech Racing",
+          "source_id": "d1530"
+        },
+        "role": {
+          "value": "FSAE Embedded Engineer",
+          "source_id": "d1530"
+        },
+        "start_date": {
+          "value": "Mar 2025",
+          "source_id": "d1530"
+        },
+        "end_date": {
+          "value": "Sep 2025",
+          "source_id": "d1530"
+        },
+        "role_source_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "name": {
+          "value": "Ethan Tzortzis",
+          "source_id": "d1530"
+        },
+        "company": {
+          "value": "The Corporation of the Town of Ajax",
+          "source_id": "d1530"
+        },
+        "role": {
+          "value": "Camp Counselor and Program Instructor",
+          "source_id": "d1530"
+        },
+        "start_date": {
+          "value": "Jun 2022",
+          "source_id": "d1530"
+        },
+        "end_date": {
+          "value": "Aug 2025",
+          "source_id": "d1530"
+        },
+        "role_source_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "name": {
+          "value": "Ethan Tzortzis",
+          "source_id": "d1530"
+        },
+        "company": {
+          "value": "The Corporation of the Town of Ajax",
+          "source_id": "d1530"
+        },
+        "role": {
+          "value": "Camp Supervisor",
+          "source_id": "d1530"
+        },
+        "start_date": {
+          "value": "May 2024",
+          "source_id": "d1530"
+        },
+        "end_date": {
+          "value": "Aug 2024",
+          "source_id": "d1530"
+        },
+        "role_source_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "name": {
+          "value": "Ethan Tzortzis",
+          "source_id": "d1530"
+        },
+        "company": {
+          "value": "Ontario Tech Space and Rocketry",
+          "source_id": "d1530"
+        },
+        "role": {
+          "value": "Tech Dev Hardware Engineer",
+          "source_id": "d1530"
+        },
+        "start_date": {
+          "value": "Apr 2025",
+          "source_id": "d1530"
+        },
+        "end_date": {
+          "value": "Sep 2025",
+          "source_id": "d1530"
+        },
+        "role_source_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "name": {
+          "value": "Ethan Tzortzis",
+          "source_id": "d1530"
+        },
+        "company": {
+          "value": "Élections Canada | Elections Canada",
+          "source_id": "d1530"
+        },
+        "role": {
+          "value": "Central Poll Supervisor",
+          "source_id": "d1530"
+        },
+        "start_date": {
+          "value": "Apr 2025",
+          "source_id": "d1530"
+        },
+        "end_date": {
+          "value": "Apr 2025",
+          "source_id": "d1530"
+        },
+        "role_source_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "name": {
+          "value": "Ethan Tzortzis",
+          "source_id": "d1530"
+        },
+        "company": {
+          "value": "K2 Media Inc",
+          "source_id": "d1530"
+        },
+        "role": {
+          "value": "Marketing Agent",
+          "source_id": "d1530"
+        },
+        "start_date": {
+          "value": "Apr 2024",
+          "source_id": "d1530"
+        },
+        "end_date": {
+          "value": "Sep 2024",
+          "source_id": "d1530"
+        },
+        "role_source_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis",
+          "source_id": "d1530"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matt-serrano",
+          "source_id": "c1089"
+        },
+        "name": {
+          "value": "Matthew Serrano",
+          "source_id": "c1089"
+        },
+        "company": {
+          "value": "Ontario Government | Gouvernement de l’Ontario",
+          "source_id": "c1089"
+        },
+        "role": {
+          "value": "IT Systems Analyst",
+          "source_id": "c1089"
+        },
+        "start_date": {
+          "value": "2026-05-01",
+          "source_id": "c1089"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-serrano-13a11b312",
+          "source_id": "c1089"
+        },
+        "team": {
+          "value": null
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matt-serrano",
+          "source_id": "c1089"
+        },
+        "name": {
+          "value": "Matthew Serrano",
+          "source_id": "c1089"
+        },
+        "company": {
+          "value": "Purchs",
+          "source_id": "c1089"
+        },
+        "role": {
+          "value": "Software Engineer",
+          "source_id": "c1089"
+        },
+        "start_date": {
+          "value": "2025-11-01",
+          "source_id": "c1089"
+        },
+        "end_date": {
+          "value": "2026-03-01",
+          "source_id": "c1089"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-serrano-13a11b312",
+          "source_id": "c1089"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw",
+          "source_id": "2c78b"
+        },
+        "name": {
+          "value": "Matthew Li",
+          "source_id": "2c78b"
+        },
+        "company": {
+          "value": "Microsoft",
+          "source_id": "2c78b"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "2c78b"
+        },
+        "start_date": {
+          "value": "2026-08-01",
+          "source_id": "2c78b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-li-mfl",
+          "source_id": "2c78b"
+        },
+        "team": {
+          "value": "Agentic security investigations for MS Teams",
+          "source_id": "2c78b"
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw",
+          "source_id": "2c78b"
+        },
+        "name": {
+          "value": "Matthew Li",
+          "source_id": "2c78b"
+        },
+        "company": {
+          "value": "Chord",
+          "source_id": "2c78b"
+        },
+        "role": {
+          "value": "Founder",
+          "source_id": "2c78b"
+        },
+        "start_date": {
+          "value": "2026-06-01",
+          "source_id": "2c78b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-li-mfl",
+          "source_id": "2c78b"
+        },
+        "team": {
+          "value": null
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw",
+          "source_id": "2c78b"
+        },
+        "name": {
+          "value": "Matthew Li",
+          "source_id": "2c78b"
+        },
+        "company": {
+          "value": "Veridocx",
+          "source_id": "2c78b"
+        },
+        "role": {
+          "value": "Founding Software Engineer",
+          "source_id": "2c78b"
+        },
+        "start_date": {
+          "value": "2025-05-01",
+          "source_id": "2c78b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-li-mfl",
+          "source_id": "2c78b"
+        },
+        "team": {
+          "value": "ML models for FDA 510(k) submissions",
+          "source_id": "2c78b"
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw",
+          "source_id": "2c78b"
+        },
+        "name": {
+          "value": "Matthew Li",
+          "source_id": "2c78b"
+        },
+        "company": {
+          "value": "BitGo",
+          "source_id": "2c78b"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "2c78b"
+        },
+        "start_date": {
+          "value": "2026-05-01",
+          "source_id": "2c78b"
+        },
+        "end_date": {
+          "value": "2026-08-01",
+          "source_id": "2c78b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-li-mfl",
+          "source_id": "2c78b"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw",
+          "source_id": "2c78b"
+        },
+        "name": {
+          "value": "Matthew Li",
+          "source_id": "2c78b"
+        },
+        "company": {
+          "value": "Google",
+          "source_id": "2c78b"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "2c78b"
+        },
+        "start_date": {
+          "value": "2026-01-01",
+          "source_id": "2c78b"
+        },
+        "end_date": {
+          "value": "2026-04-01",
+          "source_id": "2c78b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-li-mfl",
+          "source_id": "2c78b"
+        },
+        "team": {
+          "value": "Code generation models for healthcare languages",
+          "source_id": "2c78b"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw",
+          "source_id": "2c78b"
+        },
+        "name": {
+          "value": "Matthew Li",
+          "source_id": "2c78b"
+        },
+        "company": {
+          "value": "Verily Health",
+          "source_id": "2c78b"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "2c78b"
+        },
+        "start_date": {
+          "value": "2026-01-01",
+          "source_id": "2c78b"
+        },
+        "end_date": {
+          "value": "2026-04-01",
+          "source_id": "2c78b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-li-mfl",
+          "source_id": "2c78b"
+        },
+        "team": {
+          "value": "Google Life Sciences",
+          "source_id": "2c78b"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw",
+          "source_id": "2c78b"
+        },
+        "name": {
+          "value": "Matthew Li",
+          "source_id": "2c78b"
+        },
+        "company": {
+          "value": "Stakky AI",
+          "source_id": "2c78b"
+        },
+        "role": {
+          "value": "Founder",
+          "source_id": "2c78b"
         },
         "start_date": {
           "value": "2025-01-01",
-          "reasoning": "The page lists Kirsten Sotelo's Riipen Developer Internship with a start date of 2025-01-01.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "2025-01-01 - 2025-04-01: Developer Internship"
-            ]
-          ]
+          "source_id": "2c78b"
+        },
+        "end_date": {
+          "value": "2026-02-01",
+          "source_id": "2c78b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-li-mfl",
+          "source_id": "2c78b"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw",
+          "source_id": "2c78b"
+        },
+        "name": {
+          "value": "Matthew Li",
+          "source_id": "2c78b"
+        },
+        "company": {
+          "value": "Ontario Government | Gouvernement de l’Ontario",
+          "source_id": "2c78b"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "2c78b"
+        },
+        "start_date": {
+          "value": "2025-01-01",
+          "source_id": "2c78b"
         },
         "end_date": {
           "value": "2025-04-01",
-          "reasoning": "The page lists Kirsten Sotelo's Riipen Developer Internship with an end date of 2025-04-01.",
-          "source_id": "e437c",
-          "evidence": [
-            [
-              "e437c",
-              "2025-01-01 - 2025-04-01: Developer Internship"
-            ]
-          ]
+          "source_id": "2c78b"
         },
         "role_source_url": {
-          "value": "https://linkedin.com/in/kirstensotelo"
+          "value": "https://linkedin.com/in/matthew-li-mfl",
+          "source_id": "2c78b"
+        },
+        "team": {
+          "value": "ML for cyber security",
+          "source_id": "2c78b"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw",
+          "source_id": "2c78b"
+        },
+        "name": {
+          "value": "Matthew Li",
+          "source_id": "2c78b"
+        },
+        "company": {
+          "value": "Questrade Financial Group",
+          "source_id": "2c78b"
+        },
+        "role": {
+          "value": "Data Analyst Intern",
+          "source_id": "2c78b"
+        },
+        "start_date": {
+          "value": "2024-01-01",
+          "source_id": "2c78b"
+        },
+        "end_date": {
+          "value": "2024-04-01",
+          "source_id": "2c78b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-li-mfl",
+          "source_id": "2c78b"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/matthewli-uw",
+          "source_id": "2c78b"
+        },
+        "name": {
+          "value": "Matthew Li",
+          "source_id": "2c78b"
+        },
+        "company": {
+          "value": "Office of the Superintendent of Financial Institutions Canada",
+          "source_id": "2c78b"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "2c78b"
+        },
+        "start_date": {
+          "value": "2023-05-01",
+          "source_id": "2c78b"
+        },
+        "end_date": {
+          "value": "2023-08-01",
+          "source_id": "2c78b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/matthew-li-mfl",
+          "source_id": "2c78b"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/tabishghouri",
+          "source_id": "4047b"
+        },
+        "name": {
+          "value": "Tabish Ghouri",
+          "source_id": "4047b"
+        },
+        "company": {
+          "value": "OTU Computer Science Club",
+          "source_id": "4047b"
+        },
+        "role": {
+          "value": "Technology Coordinator",
+          "source_id": "4047b"
+        },
+        "start_date": {
+          "value": "Jul 2025",
+          "source_id": "4047b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/tabish-ghouri",
+          "source_id": "4047b"
+        },
+        "team": {
+          "value": null
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/tabishghouri",
+          "source_id": "4047b"
+        },
+        "name": {
+          "value": "Tabish Ghouri",
+          "source_id": "4047b"
+        },
+        "company": {
+          "value": "RBC Borealis",
+          "source_id": "4047b"
+        },
+        "role": {
+          "value": "Technical System Analyst",
+          "source_id": "4047b"
+        },
+        "start_date": {
+          "value": "Sep 2025",
+          "source_id": "4047b"
+        },
+        "end_date": {
+          "value": "Apr 2026",
+          "source_id": "4047b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/tabish-ghouri",
+          "source_id": "4047b"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/tabishghouri",
+          "source_id": "4047b"
+        },
+        "name": {
+          "value": "Tabish Ghouri",
+          "source_id": "4047b"
+        },
+        "company": {
+          "value": "Bug Mars",
+          "source_id": "4047b"
+        },
+        "role": {
+          "value": "Software Testing Intern",
+          "source_id": "4047b"
+        },
+        "start_date": {
+          "value": "Feb 2025",
+          "source_id": "4047b"
+        },
+        "end_date": {
+          "value": "Apr 2025",
+          "source_id": "4047b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/tabish-ghouri",
+          "source_id": "4047b"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/tabishghouri",
+          "source_id": "4047b"
+        },
+        "name": {
+          "value": "Tabish Ghouri",
+          "source_id": "4047b"
+        },
+        "company": {
+          "value": "Workflo",
+          "source_id": "4047b"
+        },
+        "role": {
+          "value": "Frontend Development Intern",
+          "source_id": "4047b"
+        },
+        "start_date": {
+          "value": "Apr 2024",
+          "source_id": "4047b"
+        },
+        "end_date": {
+          "value": "Aug 2024",
+          "source_id": "4047b"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/tabish-ghouri",
+          "source_id": "4047b"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2",
+          "source_id": "3f953"
+        },
+        "name": {
+          "value": "Ali Shamsi",
+          "source_id": "3f953"
+        },
+        "company": {
+          "value": "Scotiabank",
+          "source_id": "3f953"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "3f953"
+        },
+        "start_date": {
+          "value": "Sep 2026",
+          "source_id": "3f953"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alishamsi1",
+          "source_id": "3f953"
+        },
+        "team": {
+          "value": null
+        },
+        "end_date": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2",
+          "source_id": "3f953"
+        },
+        "name": {
+          "value": "Ali Shamsi",
+          "source_id": "3f953"
+        },
+        "company": {
+          "value": "SportsForce Baseball",
+          "source_id": "3f953"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "3f953"
+        },
+        "start_date": {
+          "value": "May 2026",
+          "source_id": "3f953"
+        },
+        "end_date": {
+          "value": "Aug 2026",
+          "source_id": "3f953"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alishamsi1",
+          "source_id": "3f953"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2",
+          "source_id": "3f953"
+        },
+        "name": {
+          "value": "Ali Shamsi",
+          "source_id": "3f953"
+        },
+        "company": {
+          "value": "Riipen",
+          "source_id": "3f953"
+        },
+        "role": {
+          "value": "Software Engineer",
+          "source_id": "3f953"
+        },
+        "start_date": {
+          "value": "Nov 2025",
+          "source_id": "3f953"
+        },
+        "end_date": {
+          "value": "Jan 2026",
+          "source_id": "3f953"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alishamsi1",
+          "source_id": "3f953"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2",
+          "source_id": "3f953"
+        },
+        "name": {
+          "value": "Ali Shamsi",
+          "source_id": "3f953"
+        },
+        "company": {
+          "value": "Scotiabank",
+          "source_id": "3f953"
+        },
+        "role": {
+          "value": "Software Developer Intern",
+          "source_id": "3f953"
+        },
+        "start_date": {
+          "value": "Sep 2025",
+          "source_id": "3f953"
+        },
+        "end_date": {
+          "value": "Dec 2025",
+          "source_id": "3f953"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alishamsi1",
+          "source_id": "3f953"
+        },
+        "team": {
+          "value": null
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/shambo2",
+          "source_id": "3f953"
+        },
+        "name": {
+          "value": "Ali Shamsi",
+          "source_id": "3f953"
+        },
+        "company": {
+          "value": "EY",
+          "source_id": "3f953"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "3f953"
+        },
+        "start_date": {
+          "value": "May 2025",
+          "source_id": "3f953"
+        },
+        "end_date": {
+          "value": "Aug 2025",
+          "source_id": "3f953"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alishamsi1",
+          "source_id": "3f953"
         },
         "team": {
           "value": null
@@ -3911,9 +2019,9 @@
         "end_date",
         "role_source_url"
       ],
-      "target_count": 27,
-      "created_at": "2026-12-05T21:47:18.498529+00:00",
-      "updated_at": "2026-12-05T21:48:05.607161+00:00"
+      "target_count": 33,
+      "created_at": "2026-12-06T00:59:56.597091+00:00",
+      "updated_at": "2026-12-06T00:59:56.597091+00:00"
     },
     "offset": 0
   }
