@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: Warm ways in come first (Shams): people you know (or a friend of a friend) who work or worked at a brand, or creators you know who did a sponsored post. Built from saved job histories and people.info.sponsored_post only, no research (`src/features/paths/brand-routes.ts`). First real hit: Jonathan McKesey works at Notion. Research on whether network companies pay creators (step 2) is on hold.
+
 - 2026-12-05: Layout D, creator list (Shams, from 5 mockups: brand rows, video wall, list + detail, creator list, shelves). One row per paid creator with video, brand that paid and Ask for an intro; brand chips filter; brand contacts in a short list below. Replaces the brand cards.
 
 - 2026-12-05: No Meta developer token, so no Branded Content Library for now (Shams). For design work, `NEXT_PUBLIC_MOCK_BRAND_DEALS=true` makes "Find brand deals for me" show hardcoded deals (`src/features/paths/brand-deals-mock.json`) with no agent or credits.

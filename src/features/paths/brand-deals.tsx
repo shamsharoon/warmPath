@@ -2,10 +2,12 @@
 
 import { ArrowUpRight, PenLine, Play, Route as RouteIcon } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { BrandDeal, SponsoredPost } from "@/features/autumn/brand-deals-brief";
 import { youTubeVideoId } from "@/features/autumn/youtube-videos";
+import { fetchBrandRoutes } from "./actions";
 import { Avatar } from "./avatar";
+import type { BrandRoute } from "./brand-routes";
 
 // The stage for the user's brand deals: one card per brand, with real
 // sponsored posts and the creators who made them. Asking one of those
@@ -41,7 +43,7 @@ function instagramPostPath(url: string | null): string | null {
   return `${kind}/${match[2]}`;
 }
 
-function BrandLogo({ brand, url }: { brand: string; url: string | null }) {
+function BrandLogo({ brand, url, small }: { brand: string; url: string | null; small?: boolean }) {
   const host = hostOf(url);
   const [failed, setFailed] = useState(false);
   if (host && !failed) {
@@ -51,14 +53,14 @@ function BrandLogo({ brand, url }: { brand: string; url: string | null }) {
         src={`https://www.google.com/s2/favicons?domain=${host}&sz=64`}
         alt=""
         aria-hidden
-        className="size-7 shrink-0 rounded-md object-contain"
+        className={`${small ? "size-4 rounded-sm" : "size-7 rounded-md"} shrink-0 object-contain`}
         onError={() => setFailed(true)}
         referrerPolicy="no-referrer"
       />
     );
   }
   return (
-    <span className="grid size-7 shrink-0 place-items-center rounded-md bg-foreground/[0.06] text-[12px] font-semibold">
+    <span className={`grid shrink-0 place-items-center bg-foreground/[0.06] font-semibold ${small ? "size-4 rounded-sm text-[9px]" : "size-7 rounded-md text-[12px]"}`}>
       {brand[0]?.toUpperCase() ?? "?"}
     </span>
   );
@@ -290,6 +292,64 @@ function PitchRow({ deal, busy, onPitch }: { deal: BrandDeal; busy: boolean; onP
   );
 }
 
+const ROUTE_VERB: Record<BrandRoute["kind"], string> = {
+  works_there: "works at",
+  worked_there: "worked at",
+  creator: "made a sponsored post for",
+};
+
+// One warm way in: someone you know who knows the brand.
+function WarmRouteRow({ route, busy, onAsk }: { route: BrandRoute; busy: boolean; onAsk: () => void }) {
+  const first = route.through ?? route.via;
+  return (
+    <li className="flex items-center gap-4 py-3">
+      <div className="flex shrink-0 items-center">
+        {route.through ? (
+          <Avatar id={route.through.profileUrl} name={route.through.name} profileUrl={route.through.profileUrl} size={32} />
+        ) : null}
+        <span className={route.through ? "-ml-2 rounded-full ring-2 ring-card" : ""}>
+          <Avatar id={route.via.profileUrl} name={route.via.name} profileUrl={route.via.profileUrl} size={32} />
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="text-[14px] leading-snug">
+          <span className="font-medium">{route.via.name}</span>{" "}
+          <span className="text-foreground/55">{ROUTE_VERB[route.kind]}</span>{" "}
+          <span className="inline-flex items-baseline gap-1 font-medium">
+            <span className="self-center">
+              <BrandLogo brand={route.brand} url={route.brandUrl} small />
+            </span>
+            {route.brand}
+          </span>
+        </p>
+        <p className="truncate text-[12px] text-foreground/45">
+          {route.through ? `Through ${route.through.name}` : "You know them"}
+          {route.detail ? ` · ${route.detail}` : ""}
+          {route.target ? ` · can reach ${route.target.name}` : ""}
+        </p>
+      </div>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onAsk}
+        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[12px] font-medium text-brand-foreground transition-[opacity,transform] duration-150 hover:bg-brand/90 active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
+      >
+        <RouteIcon className="size-3.5" />
+        Ask {first.name.split(" ")[0]}
+      </button>
+    </li>
+  );
+}
+
+function askForRoute(route: BrandRoute): string {
+  const target = route.target
+    ? `${route.target.name}${route.target.role ? `, ${route.target.role}` : ""}${route.target.profileUrl ? ` (${route.target.profileUrl})` : ""}`
+    : `whoever runs creator partnerships at ${route.brand}`;
+  const how = `${route.via.name} ${ROUTE_VERB[route.kind]} ${route.brand}${route.detail ? ` (${route.detail})` : ""}`;
+  const through = route.through ? ` I'd reach ${route.via.name} through ${route.through.name} (${route.through.profileUrl}).` : "";
+  return `${how} (${route.via.profileUrl}).${through} Draft my ask to ${route.through?.name ?? route.via.name} for an intro to ${target}, for a brand deal with ${route.brand}.`;
+}
+
 function BrandChip({
   label,
   deal,
@@ -337,6 +397,25 @@ export function BrandDeals({
   // null shows every brand.
   const [brandFilter, setBrandFilter] = useState<number | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const [routes, setRoutes] = useState<BrandRoute[] | null>(null);
+  const brandsKey = JSON.stringify(output.brands.map((deal) => deal.brand));
+  useEffect(() => {
+    let cancelled = false;
+    const brands = output.brands.map((deal) => ({
+      brand: deal.brand,
+      brandUrl: deal.brandUrl,
+      contact: deal.contact,
+    }));
+    fetchBrandRoutes(brands).then((found) => {
+      if (!cancelled) setRoutes(found);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brandsKey]);
+  const filterBrand = brandFilter === null ? null : output.brands[brandFilter]?.brand;
+  const shownRoutes = (routes ?? []).filter((route) => filterBrand == null || route.brand === filterBrand);
 
   const rows: Row[] = [];
   output.brands.forEach((deal, brandIndex) => {
@@ -375,6 +454,28 @@ export function BrandDeals({
           />
         ))}
       </div>
+
+      <section className="flex shrink-0 flex-col rounded-[10px] bg-card px-5 pt-4 pb-2">
+        <SectionLabel>Warm ways in</SectionLabel>
+        {routes === null ? (
+          <p className="py-3 text-[13px] text-foreground/40">Checking who you know at these brands…</p>
+        ) : shownRoutes.length > 0 ? (
+          <ul className="flex flex-col divide-y divide-foreground/[0.07]">
+            {shownRoutes.map((route) => (
+              <WarmRouteRow
+                key={`${route.brand}-${route.via.profileUrl}-${route.kind}`}
+                route={route}
+                busy={busy}
+                onAsk={() => onSend(askForRoute(route))}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="py-3 text-[13px] text-foreground/40">
+            No one you know works at {filterBrand ?? "these brands"} or has made content for {filterBrand ? "it" : "them"} yet.
+          </p>
+        )}
+      </section>
 
       <motion.section
         initial={{ opacity: 0, y: 6 }}
