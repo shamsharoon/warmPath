@@ -23,6 +23,9 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: Instagram reels play on the card through instagram.com/<path>/embed/ (no key). Real Meta Branded Content Library data needs Meta's `branded_content_search` API with a token and an ID check; findings in `docs/research/meta-branded-content.md` (Shams chose A and C).
+- 2026-12-05: Cards restyled to the shams-design defaults: 2 wide columns, mono section labels with hairlines, fit line clamped to 2 lines, the long paid quote dropped, quieter Draft pitch.
+
 - 2026-12-05: Brand deals move from auth app_metadata to a `user_brand_deals` table. app_metadata is copied into the session cookie, and the deals with video titles made requests fail with HTTP 431 (headers too large).
 
 - 2026-12-05: One big video per brand card, with small thumbnails of the other sponsored posts underneath to switch (Shams). Keeps cards short.
@@ -44,6 +47,9 @@ Help creators get brand deals. A creator says what they make ("running content, 
 - 2026-12-05: Reuse `get_warm_lead` for the route to the partnerships contact instead of a new route search.
 
 ## Surprises
+
+- The eve agent in `pnpm dev` keeps the tool code it started with. After moving deals to the table, it still read and wrote app_metadata, found nothing, and ran fresh research (task `8175c16d94fd4476`, 62 credits) that bloated the cookie again. Restart `pnpm dev` after changing agent tools or what they import.
+- One Instagram reel Autumn found (`DeUURhjtTQr`) shows "may have been removed" in the embed; another reel plays fine.
 
 - Run for Shams Haroon (task `f959d7dec33a4bb1`, 119 credits): 4 brands (Replit, Notion, Xano, CodeRabbit), 12 sponsored posts, all YouTube or Instagram, but only 1 named brand contact. Autumn's checker blanks a creator name when the page doesn't state it, even with the channel link, so the mapper now fills names from @handles, platform from the post link, and brand from its website.
 
