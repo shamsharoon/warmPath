@@ -7,6 +7,7 @@ import {
   buildBrandDealPrompt,
   buildNamedBrandPrompt,
   buildNetworkBrandPrompt,
+  NAMED_POSTS_PER_BRAND,
   NETWORK_POSTS_PER_BRAND,
   POSTS_PER_BRAND,
   upgradeSavedDeals,
@@ -29,9 +30,13 @@ import { personInputSchema } from "../lib/schemas";
 // shared between users (table brand_research): a brand anyone researched
 // before is not researched again.
 
-const MAX_NETWORK_BRANDS = 8;
-// Brand research stops here and keeps what it found, so the chat never
-// waits much longer than this.
+// Five brands with one post each keeps network research near a minute.
+// Later searches reuse the shared research, so they are instant.
+const MAX_NETWORK_BRANDS = 5;
+// Research stops at these caps and keeps what it found. A named brand
+// usually has its rows in 20-40s.
+const NAMED_MAX_MS = 60_000;
+const NETWORK_MAX_MS = 90_000;
 const MAX_RESEARCH_MS = 3 * 60_000;
 
 // The chat's live list while research runs: one line per brand found so
@@ -247,21 +252,15 @@ export default defineWorkflowTool({
 
 type TaskContext = Parameters<typeof meOrSignedIn>[0] & { abortSignal: AbortSignal };
 
-type Shared = Record<string, BrandDeal | null>;
+type Shared = Record<string, BrandDeal>;
 
-// Names with no saved research: not on the user's list and, unless
-// refreshing, not in the shared table either.
-function stillMissing(names: string[], own: BrandDeal[], shared: Shared, refresh: boolean): string[] {
+// Names with nothing saved, so Autumn has to research them.
+function stillMissing(names: string[], shared: Shared): string[] {
   const missing: string[] = [];
   for (const name of names) {
-    if (refresh) {
+    if (!(brandKeyOf(name) in shared)) {
       missing.push(name);
-      continue;
     }
-    if (hasBrand(own, name) || brandKeyOf(name) in shared) {
-      continue;
-    }
-    missing.push(name);
   }
   return missing;
 }
@@ -270,12 +269,12 @@ function brandKeyOf(name: string): string {
   return name.trim().toLowerCase();
 }
 
-// Shared research for these names that the user doesn't have yet.
-function fromShared(names: string[], own: BrandDeal[], shared: Shared): BrandDeal[] {
+// Saved deals for these names, in the order they were named.
+function fromShared(names: string[], shared: Shared): BrandDeal[] {
   const deals: BrandDeal[] = [];
   for (const name of names) {
     const deal = shared[brandKeyOf(name)];
-    if (deal && !hasBrand(own, name)) {
+    if (deal) {
       deals.push(deal);
     }
   }
@@ -294,9 +293,14 @@ const NOT_RESEARCHED: Researched = { taskId: null, creditsUsed: 0, niche: null, 
 
 // Researches the names with Autumn and saves each to the shared table,
 // including the ones that came back empty, so no one pays for them twice.
-// A run cut off by the time cap is not saved to the shared table: brands
-// it missed may have deals, and saving them empty would hide that.
-async function* research(names: string[], prompt: string, postsPerBrand: number, ctx: TaskContext) {
+// Only brands research found are saved to the shared table.
+async function* research(
+  names: string[],
+  prompt: string,
+  postsPerBrand: number,
+  maxMs: number,
+  ctx: TaskContext,
+) {
   if (names.length === 0) {
     return NOT_RESEARCHED;
   }
@@ -308,23 +312,16 @@ async function* research(names: string[], prompt: string, postsPerBrand: number,
         schemaOrder: BRAND_DEAL_COLUMN_NAMES,
         targetCount: names.length * postsPerBrand,
       },
-      maxMs: MAX_RESEARCH_MS,
+      // Return once every brand has its rows; the last ones are the slowest.
+      enough: names.length * postsPerBrand,
+      maxMs,
     },
     ctx.abortSignal,
     brandPreview,
   );
   const found = brandDealsFromRawRows(run.rows.map((row) => row.raw));
   const brands = await withYouTubeDetails(found.brands);
-  let pairs = pairFound(names, brands);
-  if (run.timedOut) {
-    const complete: { name: string; deal: BrandDeal | null }[] = [];
-    for (const pair of pairs) {
-      if (pair.deal !== null) {
-        complete.push(pair);
-      }
-    }
-    pairs = complete;
-  }
+  const pairs = pairFound(names, brands);
   await saveShared(pairs, run.taskId);
   const kept: BrandDeal[] = [];
   for (const pair of pairs) {
@@ -342,10 +339,9 @@ async function* research(names: string[], prompt: string, postsPerBrand: number,
   return researched;
 }
 
-// Brands the user named in chat. The user's own list, then the shared
-// table, answer for free. Only brands no one researched go to Autumn.
-// Everything found is added to the user's list, so the brand deals page
-// keeps it too.
+// Brands the user named in chat. One database query answers every brand
+// anyone researched before, free and instant. Only brands with nothing
+// saved go to Autumn, and only then is the user's list updated.
 async function* findNamedBrands(
   userId: string,
   named: string[],
@@ -354,46 +350,51 @@ async function* findNamedBrands(
   ctx: TaskContext,
 ) {
   yield researching("Checking saved brand research");
-  const saved = await loadSaved(userId);
-  const own = saved === null || refresh ? [] : upgradeSavedDeals(saved).brands;
   const shared = refresh ? {} : await loadShared(named);
-  const missing = stillMissing(named, own, shared, refresh);
-  const cached = fromShared(named, own, shared);
-
-  let resolved: ResolvedPerson | null = null;
-  let researched = NOT_RESEARCHED;
-  if (missing.length > 0) {
-    resolved = await resolvePerson(meOrSignedIn(ctx, me), ctx.abortSignal);
-    researched = yield* research(
-      missing,
-      buildNamedBrandPrompt({ creator: resolved, brands: missing }),
-      POSTS_PER_BRAND,
-      ctx,
-    );
+  const missing = stillMissing(named, shared);
+  const cached = fromShared(named, shared);
+  if (missing.length === 0) {
+    return { fromSaved: true, creditsUsed: 0, niche: null, brands: cached, notFound: [], timedOut: false };
   }
 
+  const resolved = await resolvePerson(meOrSignedIn(ctx, me), ctx.abortSignal);
+  const researched = yield* research(
+    missing,
+    buildNamedBrandPrompt({ creator: resolved, brands: missing }),
+    NAMED_POSTS_PER_BRAND,
+    NAMED_MAX_MS,
+    ctx,
+  );
+
   const added = [...cached, ...researched.brands];
-  const savedBrands = saved === null ? [] : upgradeSavedDeals(saved).brands;
-  const merged = mergeBrands(savedBrands, added);
   let saveErrors: string[] = [];
-  if (added.length > 0) {
+  if (researched.brands.length > 0) {
+    // New brands go on the user's list too, so the brand deals page keeps
+    // them. A first save has no source, so "find brand deals for me" still
+    // researches the user's network later and keeps these.
+    const saved = await loadSaved(userId);
+    const savedBrands = saved === null ? [] : upgradeSavedDeals(saved).brands;
     const deals: SavedBrandDeals = {
-      // A first save has no source, so "find brand deals for me" still
-      // researches the user's network later and keeps these.
       source: saved?.source,
       niche: saved?.niche ?? researched.niche,
       autumnTaskId: researched.taskId ?? saved?.autumnTaskId ?? "shared",
-      brands: merged,
+      brands: mergeBrands(savedBrands, added),
     };
     saveErrors = await saveDeals(userId, resolved, deals);
   }
-  const brands = pickBrands(merged, named);
+  const brands = pickBrands(added, named);
+  const notFound: string[] = [];
+  for (const name of named) {
+    if (!hasBrand(brands, name)) {
+      notFound.push(name);
+    }
+  }
   return {
-    fromSaved: missing.length === 0,
+    fromSaved: false,
     creditsUsed: researched.creditsUsed,
-    niche: saved?.niche ?? researched.niche,
+    niche: researched.niche,
     brands,
-    notFound: brands.length === 0 ? named : [],
+    notFound,
     timedOut: researched.timedOut,
     saveErrors,
   };
@@ -410,12 +411,13 @@ async function* findNetworkBrands(
   ctx: TaskContext,
 ) {
   const shared = refresh ? {} : await loadShared(companies);
-  const missing = stillMissing(companies, [], shared, refresh);
-  const cached = fromShared(companies, [], shared);
+  const missing = stillMissing(companies, shared);
+  const cached = fromShared(companies, shared);
   const researched = yield* research(
     missing,
     buildNetworkBrandPrompt({ creator: resolved, companies: missing }),
     NETWORK_POSTS_PER_BRAND,
+    NETWORK_MAX_MS,
     ctx,
   );
   const deals: SavedBrandDeals = {
@@ -440,8 +442,8 @@ async function* findNetworkBrands(
 
 async function loadShared(names: string[]): Promise<Shared> {
   "use step";
-  const { getBrandResearch } = await import("@/features/autumn/brand-research");
-  const found = await getBrandResearch(names);
+  const { lookupBrandDeals } = await import("@/features/autumn/brand-research");
+  const found = await lookupBrandDeals(names);
   const shared: Shared = {};
   if (found.err) {
     return shared;

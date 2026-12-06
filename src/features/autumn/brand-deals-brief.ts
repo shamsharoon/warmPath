@@ -6,12 +6,9 @@
 // is a warmer way in than a cold message to the brand's marketing team,
 // so each post names its creator and their profile.
 
+// Only what the page and the agent use. Every extra column is one more
+// thing Autumn has to find a source for, so it slows the whole task.
 export const BRAND_DEAL_COLUMNS = {
-  creator_niche: {
-    type: "str",
-    description:
-      "What the user (the creator looking for deals) makes, in a few words, from their public content. Same value on every row.",
-  },
   brand_name: { type: "str", description: "Brand name. Spell it the same way on every row for that brand." },
   brand_url: { type: "url", description: "The brand's official homepage, not a tracking or campaign link." },
   post_url: {
@@ -21,7 +18,6 @@ export const BRAND_DEAL_COLUMNS = {
   },
   post_title: { type: "str", description: "Title or first line of that post." },
   platform: { type: "str", description: "YouTube, TikTok, Instagram, Facebook, X, LinkedIn, or newsletter." },
-  post_date: { type: "str", description: "When it was posted: YYYY-MM-DD or YYYY-MM." },
   disclosure: {
     type: "str",
     description:
@@ -31,10 +27,6 @@ export const BRAND_DEAL_COLUMNS = {
   paid_creator_profile_url: {
     type: "url",
     description: "That creator's main profile or channel URL.",
-  },
-  paid_creator_audience: {
-    type: "str",
-    description: "That creator's follower or subscriber count on that platform, e.g. '48K subscribers'.",
   },
   creator_program_url: {
     type: "url",
@@ -51,11 +43,6 @@ export const BRAND_DEAL_COLUMNS = {
     description: "That person's public profile URL: LinkedIn, then X, then personal site.",
   },
   contact_role: { type: "str", description: "That person's job title at the brand." },
-  fit_reason: {
-    type: "str",
-    description:
-      "One sentence on why the user fits this brand, using the user's actual content and this brand's sponsored posts.",
-  },
 } as const;
 
 export const BRAND_DEAL_COLUMN_NAMES = Object.keys(BRAND_DEAL_COLUMNS);
@@ -104,7 +91,7 @@ export function buildBrandDealPrompt(input: BrandDealBriefInput): string {
 // Brands from the user's own network: the companies people they know work
 // or worked at. Research only checks which of these pay creators, so every
 // brand found comes with someone the user can ask.
-export const NETWORK_POSTS_PER_BRAND = 2;
+export const NETWORK_POSTS_PER_BRAND = 1;
 
 export function buildNetworkBrandPrompt(input: {
   creator: { name: string | null; profileUrl: string | null };
@@ -116,15 +103,16 @@ export function buildNetworkBrandPrompt(input: {
     who = `${creator.name} (${creator.profileUrl})`;
   }
   return [
-    `The user is a creator: ${who}. First work out what content they make from their public profiles and posts.`,
+    `The user is a creator: ${who}.`,
     `Only consider these companies, where people the user knows work or worked: ${companies.join("; ")}.`,
-    "For each one that has paid creators or influencers for sponsored content in the last two years (YouTube, TikTok, Instagram, X, LinkedIn, newsletters, podcasts), find its creator, ambassador, affiliate or influencer program and the person who runs creator or influencer partnerships there.",
-    `For each such company, find up to ${NETWORK_POSTS_PER_BRAND} real sponsored posts by different creators, one row per post. Prefer creators in or near the user's niche.`,
-    "Look for disclosed paid posts: Instagram and TikTok 'Paid partnership' labels, YouTube 'Includes paid promotion' and 'sponsored by' mentions, and #ad.",
+    "For each one that has paid creators or influencers for sponsored content in the last two years, find one real disclosed sponsored post (YouTube 'Includes paid promotion' or 'sponsored by', Instagram or TikTok 'Paid partnership', #ad), its creator, the company's creator or affiliate program page, and the person who runs creator or influencer partnerships there (LinkedIn).",
+    "One row per company. Save each row as soon as it is filled, with one source per cell. Do not re-check saved rows.",
     "Skip companies with no evidence of paying creators. Put the company name in brand_name exactly as written in the list above.",
     "Do not rank anything.",
   ].join("\n");
 }
+
+export const NAMED_POSTS_PER_BRAND = 2;
 
 // Brands the user named in chat ("who do I talk to at Wealthsimple").
 // Unlike network brands, a named brand is kept even with no paid posts:
@@ -139,11 +127,11 @@ export function buildNamedBrandPrompt(input: {
     who = `${creator.name} (${creator.profileUrl})`;
   }
   return [
-    `The user is a creator: ${who}. First work out what content they make from their public profiles and posts.`,
+    `The user is a creator: ${who}.`,
     `They want a brand deal with: ${brands.join("; ")}. Only research these companies.`,
-    "For each one, find the person who runs creator, influencer or partnership marketing there, and its creator, ambassador, affiliate or influencer program.",
-    `Then find up to ${POSTS_PER_BRAND} real sponsored posts for it by different creators in the last two years, one row per post. Prefer creators in or near the user's niche.`,
-    "Look for disclosed paid posts: Instagram and TikTok 'Paid partnership' labels, YouTube 'Includes paid promotion' and 'sponsored by' mentions, and #ad.",
+    "For each one, find the person who runs creator, influencer or partnership marketing there (search LinkedIn), and its creator, ambassador or affiliate program page.",
+    `Then find up to ${NAMED_POSTS_PER_BRAND} real disclosed sponsored posts for it by different creators in the last two years (YouTube 'Includes paid promotion' or 'sponsored by', Instagram or TikTok 'Paid partnership', #ad), one row per post.`,
+    "Save each row as soon as it is filled, with one source per cell. Do not re-check saved rows.",
     "If a company has no paid posts, still return one row for it with the contact and program, and leave the post columns empty.",
     "Put the company name in brand_name exactly as written above.",
     "Do not rank anything.",
