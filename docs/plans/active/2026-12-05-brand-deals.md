@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: A cheap model pass (`likelySponsors`) picks up to 8 of the network's companies that plausibly pay creators before paid research. For Shams's 28 companies it picked Notion, Shopify, Google, Microsoft, Lyft, Intuit, Staples Canada, Questrade.
+
 - 2026-12-05: Brands come from the user's network (Shams): the companies people they know (or friends of friends) work or worked at, minus schools, government and clubs, current colleagues first, up to 10. Research only checks which pay creators. Saves are marked `source: network`; older saves research again. With no network, it falls back to niche discovery.
 
 - 2026-12-05: Removed the hardcoded brand deals and `NEXT_PUBLIC_MOCK_BRAND_DEALS` (Shams). The button runs find_brand_deals again, which reuses saved deals for free.

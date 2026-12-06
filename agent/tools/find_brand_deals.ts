@@ -25,7 +25,7 @@ import { personInputSchema } from "../lib/schemas";
 // back to brands that sponsor the user's niche.
 // Saved deals are reused, so asking again costs nothing.
 
-const MAX_NETWORK_BRANDS = 10;
+const MAX_NETWORK_BRANDS = 8;
 
 export default defineWorkflowTool({
   description:
@@ -75,11 +75,11 @@ export default defineWorkflowTool({
     // Who the user is comes from their /profile, like route search.
     const resolved = await resolvePerson(meOrSignedIn(ctx, me), ctx.abortSignal);
     const requesterUrl = signedInUser(ctx)?.profileUrl ?? resolved.profileUrl;
-    const companies = (await loadNetworkCompanies(requesterUrl)).slice(0, MAX_NETWORK_BRANDS);
+    const companies = await pickNetworkBrands(requesterUrl);
 
     const fromNetwork = companies.length > 0;
     const prompt = fromNetwork
-      ? buildNetworkBrandPrompt({ creator: resolved, companies: companies.map((entry) => entry.company) })
+      ? buildNetworkBrandPrompt({ creator: resolved, companies })
       : buildBrandDealPrompt({
           creator: { ...resolved, hint: me?.hint ?? null },
           niche: niche ?? null,
@@ -122,10 +122,17 @@ async function withYouTubeDetails(brands: BrandDeal[]) {
   return addYouTubeDetails(brands);
 }
 
-async function loadNetworkCompanies(requesterUrl: string) {
+// Companies people the user knows work at, narrowed by a cheap model pass
+// to the ones that plausibly pay creators, so research skips the rest.
+async function pickNetworkBrands(requesterUrl: string): Promise<string[]> {
   "use step";
   const { networkCompanies } = await import("@/features/paths/brand-routes");
-  return networkCompanies(requesterUrl);
+  const { likelySponsors } = await import("@/features/autumn/likely-sponsors");
+  const companies = await networkCompanies(requesterUrl);
+  return likelySponsors(
+    companies.map((entry) => entry.company),
+    MAX_NETWORK_BRANDS,
+  );
 }
 
 async function loadSaved(userId: string): Promise<SavedBrandDeals | null> {
