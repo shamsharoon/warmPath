@@ -145,14 +145,21 @@ function resolveUrlByQuery(graph: Graph, query: string): PersonId | null {
     if (alias === wanted || idOf(alias) === wanted) return kept;
   }
   const exact: PersonId[] = [];
+  const handles: PersonId[] = [];
   const partial: PersonId[] = [];
   for (const url of Object.keys(graph.people)) {
-    if (url === wanted || idOf(url) === wanted) return url;
+    // A full link is unambiguous.
+    if (url === wanted) return url;
     const name = (graph.people[url].name ?? "").toLowerCase();
     if (name === wanted) exact.push(url);
-    else if (name.includes(wanted) || idOf(url).includes(wanted)) partial.push(url);
+    // A username ("vinceklw") only counts for someone with links: a stray
+    // profile like github.com/boardy (Chris Board) must not answer for the
+    // company Boardy.
+    else if (idOf(url) === wanted) {
+      if (edgesTouching(graph, url).some((edge) => edge.strength > 0 || edge.isLead)) handles.push(url);
+    } else if (name.includes(wanted) || idOf(url).includes(wanted)) partial.push(url);
   }
-  const pool = exact.length ? exact : partial;
+  const pool = exact.length ? exact : handles.length ? handles : partial;
   if (pool.length <= 1) return pool[0] ?? null;
   const score = (url: PersonId) => {
     let tie = 0;
@@ -167,6 +174,16 @@ function resolveUrlByQuery(graph: Graph, query: string): PersonId | null {
     return tie * 1000 + links;
   };
   return [...pool].sort((a, b) => score(b) - score(a))[0];
+}
+
+// A person by the id this module gave them (their URL's last segment).
+// Search ids come from our own results, so no name guessing here.
+function urlForId(graph: Graph, id: string): PersonId | null {
+  const wanted = id.trim().toLowerCase();
+  for (const url of Object.keys(graph.people)) {
+    if (idOf(url) === wanted) return url;
+  }
+  return null;
 }
 
 function contactsOf(graph: Graph, requester: PersonId): PathResult["contacts"] {
@@ -575,7 +592,9 @@ export async function findPaths(
       ? search.company
       : null;
   const targetUrl =
-    search.targetId && !company ? resolveUrlByQuery(graph, search.targetId) : null;
+    search.targetId && !company
+      ? (urlForId(graph, search.targetId) ?? resolveUrlByQuery(graph, search.targetId))
+      : null;
   if (search.targetId && !company && !targetUrl) {
     notes.push(`No one matching "${search.targetId}" in the graph.`);
   }

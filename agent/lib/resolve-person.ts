@@ -61,7 +61,20 @@ export async function resolvePerson(
       `Could not find a public profile for ${person.name}. Ask the user for a link.`,
     );
   }
-  return { name: cellText(row, "name") ?? person.name, profileUrl };
+  // Web research returns its closest match, which can be someone else
+  // entirely ("Boardy" found "Chris Board"). Every word the user gave must
+  // be in the found name.
+  const foundName = cellText(row, "name");
+  if (foundName) {
+    const have = words(foundName);
+    const missing = words(person.name).filter((word) => !have.includes(word));
+    if (missing.length > 0) {
+      throw new Error(
+        `Web research found ${foundName}, whose name does not match "${person.name}". Do not use them. If "${person.name}" is a company, product or brand, use find_warm_path with company. Otherwise ask the user for a link or a hint.`,
+      );
+    }
+  }
+  return { name: foundName ?? person.name, profileUrl };
 }
 
 // A saved person whose name has every word the user said, as whole words:

@@ -70,16 +70,22 @@ export default defineTool({
     }
 
     let targetId: string | undefined;
+    // No saved person by that name: it may be a company ("Boardy"), so try
+    // it as one before sending the agent to research a person.
+    let asCompany: string | undefined;
+    const notFound = `No one named "${target}" in the saved graph, and no one in it has worked at a company by that name. If "${target}" is a company, product or brand, say so: do not research it as a person. If it is a person outside the user's network, call get_warm_lead with them as the target to research a route.`;
     if (target && !company) {
       const found = await findPerson(target);
-      if (!found) {
-        throw new Error(
-          `No one named "${target}" in the saved graph. They are outside the user's saved network: call get_warm_lead with them as the target to research a route.`,
-        );
+      if (found) {
+        targetId = found.id;
+      } else if (usesMockData(ctx)) {
+        throw new Error(notFound);
+      } else {
+        asCompany = target;
       }
-      targetId = found.id;
     }
-    if (!targetId && !goal && !company) {
+    const companyName = company ?? asCompany;
+    if (!targetId && !goal && !companyName) {
       throw new Error("Pass a target, a company or a goal.");
     }
 
@@ -97,15 +103,18 @@ export default defineTool({
       goal,
       topic,
       excluded,
-      company: company
+      company: companyName
         ? {
-            name: company,
+            name: companyName,
             domain: companyDomain ?? null,
             aliases: companyAliases,
             throughOthers: companyThroughOthers,
           }
         : undefined,
     });
+    if (asCompany && result.routes.length === 0) {
+      throw new Error(notFound);
+    }
     // The UI has the people lookup already; keep the model's copy small.
     const { contacts: _contacts, ...rest } = result;
     // Every route starts with the user. Say so in words, or the model reads
