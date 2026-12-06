@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useRef, useState } from "react";
-import { fetchPathResult } from "./actions";
+import { fetchPathResult, setTieCorrection } from "./actions";
 import { BrandDeals, type BrandDealsOutput } from "./brand-deals";
 import { BrandSide } from "./brand-side";
 import { ChatPanel } from "./chat-panel";
@@ -1161,6 +1161,20 @@ export function Workspace({
               setInspected(id);
             }}
             onSelect={setPicked}
+            // Save how well you know them, then reload: routes rerank from
+            // saved data with no new research.
+            onCorrect={
+              useLive
+                ? async (person, closeness) => {
+                    const saved = await setTieCorrection({ personUrl: person.profileUrl, closeness });
+                    if ("error" in saved) return saved.error;
+                    setPicked(null);
+                    setPickedConnector(null);
+                    setLiveResult(await fetchPathResult(search));
+                    return null;
+                  }
+                : undefined
+            }
             // Practice happens in the plaza: walk up to them there.
             onPractice={PLAZA ? startPractice : undefined}
             talking={practice?.person.id === contentId}

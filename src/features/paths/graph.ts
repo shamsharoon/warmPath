@@ -4,6 +4,7 @@
 // the mock fixture instead (graph-mock.ts); with it off, nothing here invents
 // people.
 
+import type { Closeness } from "@/features/graph/types";
 import type { CompanyQuery } from "./company";
 import { isMockData } from "./data-mode";
 import * as mock from "./graph-mock";
@@ -25,6 +26,8 @@ export type Hop = {
   // True when Autumn cited a source but Path could not resolve the URL. The
   // claim is still shown, but the UI marks it as unverified.
   hasUnresolvedSource?: boolean;
+  // Set when the user said how well they know this person.
+  correction?: Closeness;
 };
 
 export type Route = {
@@ -66,7 +69,7 @@ export type PersonAbout = {
 export type PathResult = {
   search: Search;
   owner: Person;
-  contacts: { person: Person; label: string; strength: number }[];
+  contacts: { person: Person; label: string; strength: number; correction?: Closeness }[];
   target: Person | null;
   candidates: Candidate[];
   routes: Route[];

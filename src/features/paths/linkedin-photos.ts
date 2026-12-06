@@ -73,8 +73,13 @@ export async function savedPhotoLinks(profileUrls: string[]): Promise<PhotoLinks
     .select("profile_url, name, info")
     .in("profile_url", profileUrls)
     .returns<PersonRow[]>();
+  return photoLinksFromRows(data ?? []);
+}
+
+// Same as savedPhotoLinks, from people rows already read.
+export function photoLinksFromRows(rows: PersonRow[]): PhotoLinks {
   const out: PhotoLinks = {};
-  for (const person of data ?? []) {
+  for (const person of rows) {
     const photoUrl = text(person.info, "stored_photo_url");
     // Once we know there's no LinkedIn photo, don't ask unavatar again.
     const linkedinUrl = person.info?.photo_checked_at ? null : linkedInOf(person);

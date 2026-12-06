@@ -130,6 +130,11 @@ export function eligibleAsDefault(path: Path): boolean {
 
 export function eligibleAsClosestToTarget(path: Path): boolean {
   if (path.hops.length === 0) return false;
+  // This view tolerates a thin early hop, but not one the user said they
+  // barely know: they've told us they won't ask that person.
+  for (const hop of path.hops) {
+    if (hop.edge.correction === "barely") return false;
+  }
   const last = path.hops[path.hops.length - 1].edge.strength;
   if (last < 2) return false;
   for (let i = 0; i < path.hops.length - 1; i += 1) {

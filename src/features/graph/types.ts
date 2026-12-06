@@ -43,6 +43,9 @@ export type OwnerOverride = {
   relationship: "do_not_ask" | "confirmed_strong" | "confirmed_weak";
 };
 
+// How well the user says they know someone (src/features/graph/corrections.ts).
+export type Closeness = "close" | "barely";
+
 export type Edge = {
   a: PersonId;
   b: PersonId;
@@ -52,6 +55,8 @@ export type Edge = {
   observations: Observation[];
   // True when every supporting observation has no resolved source URL.
   isLead: boolean;
+  // Set on the user's own tie when they corrected it; strength follows it.
+  correction?: Closeness;
 };
 
 export type Hop = {

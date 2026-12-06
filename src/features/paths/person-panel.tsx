@@ -3,7 +3,8 @@
 import { ArrowUpRight, Briefcase, Check, Copy, GraduationCap, Info, Mic, PenLine, Route as RouteIcon, Sparkles, Undo2, UserX, X } from "lucide-react";
 import { useState } from "react";
 import { Avatar } from "./avatar";
-import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
+import type { Closeness } from "@/features/graph/types";
+import { type Hop, type PathResult, type Person, type Route, tiesOf } from "./graph";
 
 // Evidence quality, not relationship closeness: how well this link is
 // backed up by what Path found, not how well the two people know each other.
@@ -45,6 +46,63 @@ function sourceLabel(url: string): string {
   } catch {
     return "Source";
   }
+}
+
+// "How well do you know them?": the user's answer replaces the guess Path
+// made from public evidence, and routes rerank. Clicking the chosen answer
+// again clears it.
+function ClosenessPicker({
+  first,
+  current,
+  saving,
+  error,
+  onPick,
+}: {
+  first: string;
+  current: Closeness | null;
+  saving: boolean;
+  error: string | null;
+  onPick: (closeness: Closeness | null) => void;
+}) {
+  const options: { value: Closeness; label: string }[] = [
+    { value: "close", label: "Well" },
+    { value: "barely", label: "Barely" },
+  ];
+  return (
+    <div className="flex flex-col gap-2">
+      <Eyebrow>How well do you know {first}?</Eyebrow>
+      <div className="flex gap-1.5" role="group" aria-label={`How well do you know ${first}?`}>
+        {options.map((option) => {
+          const chosen = current === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              disabled={saving}
+              aria-pressed={chosen}
+              onClick={() => onPick(chosen ? null : option.value)}
+              className={`inline-flex flex-1 items-center justify-center gap-1 rounded-full border px-3 py-1.5 text-[13px] transition disabled:opacity-50 ${
+                chosen
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-foreground/15 hover:border-foreground/40"
+              }`}
+            >
+              {chosen ? <Check className="size-3.5" /> : null}
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+      <p className={`text-[12px] leading-snug ${error ? "text-destructive" : "text-muted-foreground"}`}>
+        {error ??
+          (saving
+            ? "Reranking your routes…"
+            : current
+              ? "Routes use what you said. Click it again to undo."
+              : "Path guessed from public evidence. Fix it if it's wrong.")}
+      </p>
+    </div>
+  );
 }
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -171,6 +229,7 @@ export function PersonPanel({
   replyError = false,
   replyTo = null,
   onAsk,
+  onCorrect,
 }: {
   personId: string;
   result: PathResult;
@@ -195,7 +254,12 @@ export function PersonPanel({
   replyTo?: string | null;
   // Sends Path a message, for the next steps offered when there's no route.
   onAsk?: (message: string) => void;
+  // Saves how well the user knows this person; resolves with an error
+  // message, or null once routes have reloaded. Left out on mock data.
+  onCorrect?: (person: Person, closeness: Closeness | null) => Promise<string | null>;
 }) {
+  const [correcting, setCorrecting] = useState(false);
+  const [correctError, setCorrectError] = useState<string | null>(null);
   const person = result.people[personId];
   const everyRoute = [...result.routes, ...result.leads];
   const contact = result.contacts.find((entry) => entry.person.id === personId);
@@ -239,6 +303,17 @@ export function PersonPanel({
   const noRoute = isTarget && through.length === 0 && !busy && Boolean(onAsk);
   // A company target (company search, src/features/paths/company.ts).
   const isCompany = personId.startsWith("company:");
+  const correctable =
+    Boolean(onCorrect) && personId !== result.owner.id && !isCompany && Boolean(person.profileUrl);
+  const closeness = contact?.correction ?? null;
+  async function pickCloseness(next: Closeness | null) {
+    if (!onCorrect) return;
+    setCorrecting(true);
+    setCorrectError(null);
+    const error = await onCorrect(person, next);
+    setCorrectError(error);
+    setCorrecting(false);
+  }
 
   const about = result.about?.[personId];
   const workLine = about?.currentCompany
@@ -264,7 +339,9 @@ export function PersonPanel({
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="text-[18px] leading-tight font-semibold tracking-tight">{person.name}</h2>
             <p className="text-[13px] text-muted-foreground">
-              {contact
+              {contact?.correction
+                ? contact.label
+                : contact
                 ? `${contact.label} · ${STRENGTH_WORDS[contact.strength]} evidence`
                 : isTarget
                   ? "Who you want to reach"
@@ -332,6 +409,15 @@ export function PersonPanel({
               </div>
             ) : null}
           </div>
+        ) : null}
+        {correctable ? (
+          <ClosenessPicker
+            first={first}
+            current={closeness}
+            saving={correcting}
+            error={correctError}
+            onPick={(next) => void pickCloseness(next)}
+          />
         ) : null}
         {candidate ? (
           <div className="flex flex-col gap-1.5">

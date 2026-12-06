@@ -8,6 +8,8 @@
 
 ## Where I stopped
 
+2026-12-06, branch `relationship-corrections`: "How well do you know them?" (Well / Barely) on every person card reranks routes from saved data; route loading is about 3.5x faster and pages past 1000 rows. Plan: [docs/plans/active/2026-12-06-relationship-corrections.md](docs/plans/active/2026-12-06-relationship-corrections.md). Next: Shams runs `pnpm db:push` (adds `tie_corrections`, and the missing `saved_goals`), then `pnpm check:corrections`, then a hand check.
+
 2026-12-05, branch `brand-deals`: brand deals, creator side. Plan: [docs/plans/active/2026-12-05-brand-deals.md](docs/plans/active/2026-12-05-brand-deals.md). The brand deals page lists warm ways in first (people you know who work at a brand, or creators you know who did a sponsored post), then the creators each brand paid, then brand contacts. Rebased on main (2026-12-05, after 7a5a9a1); warm ways in and find_brand_deals start from the signed-in profile. Next: brand side with real research.
 
 2026-12-05: Autumn is faster and streams. Tasks run on `scout`; the chat shows Autumn's live thoughts and searches, a timer, and names as they land; runs return once 75% of rows are saved; first batches are small with "find more"; briefs say where to look. People search about 28s / 7 credits, route search about 66s / 17 credits. Plan: [docs/plans/active/2026-12-05-autumn-speed.md](docs/plans/active/2026-12-05-autumn-speed.md). Next: hand check the live feed in chat, then add live brand cards on `brand-deals`.

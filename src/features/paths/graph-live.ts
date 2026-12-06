@@ -1,5 +1,5 @@
 import { findConnection } from "@/features/graph/find-connection";
-import { loadGraphFromSupabase } from "@/features/graph/load-supabase";
+import { loadGraphWithRows } from "@/features/graph/load-supabase";
 import { findAllPaths, pickDefault } from "@/features/graph/rank";
 import type {
   Edge,
@@ -12,7 +12,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { type CompanyQuery, cleanDomain, companyIdFor, companyMatcher } from "./company";
 import { companyLogos } from "./company-logo";
 import { companyScore } from "./company-rank";
-import { savedPhotoLinks } from "./linkedin-photos";
+import { photoLinksFromRows } from "./linkedin-photos";
 import type {
   Hop,
   PathResult,
@@ -107,6 +107,21 @@ function toUiHop(edge: Edge, from: PersonId, to: PersonId): Hop {
   const label = rep?.relationshipType
     ? (SIGNAL_LABEL[rep.relationshipType] ?? rep.relationshipType)
     : "Relationship";
+  // What the user said about the tie, if anything, shows first.
+  if (edge.correction) {
+    return {
+      from: idOf(from),
+      to: idOf(to),
+      kind: "known",
+      label: edge.correction === "close" ? "You know them well" : "You barely know them",
+      strength: edge.strength,
+      evidence: rep?.summary ?? null,
+      context: null,
+      date: edge.mostRecentDate,
+      sourceUrl: null,
+      correction: edge.correction,
+    };
+  }
   // Owner-confirmed ground truth presents as "known"; everything else is
   // Autumn research.
   const confirmed = edge.strength === 3 && edge.observations.some((o) => o.summary);
@@ -209,10 +224,12 @@ function contactsOf(graph: Graph, requester: PersonId): PathResult["contacts"] {
     const otherUrl = edge.a === requester ? edge.b : edge.a;
     const other = personFor(otherUrl, graph.people);
     const rep = pickRepresentative(edge.observations);
-    const label = rep?.relationshipType
+    let label = rep?.relationshipType
       ? (SIGNAL_LABEL[rep.relationshipType] ?? rep.relationshipType)
       : "Known";
-    out.push({ person: other, label, strength: edge.strength });
+    if (edge.correction === "close") label = "You know them well";
+    if (edge.correction === "barely") label = "You barely know them";
+    out.push({ person: other, label, strength: edge.strength, correction: edge.correction });
   }
   out.sort(
     (a, b) =>
@@ -282,9 +299,9 @@ function leadsAround(graph: Graph, requester: PersonId, target: PersonId): Route
 // The graph with LinkedIn names in place of GitHub usernames, plus the
 // saved LinkedIn photo links (src/features/paths/linkedin-photos.ts).
 async function loadGraph(requesterUrl: string) {
-  const graph = await loadGraphFromSupabase(requesterUrl);
+  const { graph, rows } = await loadGraphWithRows(requesterUrl);
   const aliases = graph.aliases ?? {};
-  const saved = await savedPhotoLinks([...Object.keys(graph.people), ...Object.keys(aliases)]);
+  const saved = photoLinksFromRows(rows);
   // A merged person's photo and LinkedIn name can sit on any of their rows:
   // their own first, then the merged ones.
   const extras: typeof saved = {};
@@ -343,11 +360,12 @@ type RoleRow = {
 
 type InterestRow = { profile_url: string; topic: string | null };
 
-async function loadAbout(
-  graph: Graph,
-): Promise<{ about: Record<string, PersonAbout>; rolesByPerson: Map<string, RoleRow[]> }> {
+type AboutRows = { roles: RoleRow[]; interests: InterestRow[] };
+
+// Saved jobs and interests. Read alongside the graph, not after it.
+async function loadAboutRows(): Promise<AboutRows> {
   const admin = createAdminClient();
-  if (admin.err) return { about: {}, rolesByPerson: new Map() };
+  if (admin.err) return { roles: [], interests: [] };
   const supabase = admin.val;
   const [rolesRes, interestsRes] = await Promise.all([
     supabase
@@ -359,19 +377,27 @@ async function loadAbout(
       .select("profile_url, topic")
       .returns<InterestRow[]>(),
   ]);
+  if (rolesRes.error) console.error("loadAboutRows roles failed", rolesRes.error.message);
+  if (interestsRes.error) console.error("loadAboutRows interests failed", interestsRes.error.message);
+  return { roles: rolesRes.data ?? [], interests: interestsRes.data ?? [] };
+}
 
+function buildAbout(
+  graph: Graph,
+  rows: AboutRows,
+): { about: Record<string, PersonAbout>; rolesByPerson: Map<string, RoleRow[]> } {
   // Rows saved under a merged profile belong to the person it merged into.
   const keptOf = (url: string) => graph.aliases?.[url] ?? url;
 
   const rolesByPerson = new Map<string, RoleRow[]>();
-  for (const row of rolesRes.data ?? []) {
+  for (const row of rows.roles) {
     if (!row.profile_url) continue;
     const kept = keptOf(row.profile_url);
     (rolesByPerson.get(kept) ?? rolesByPerson.set(kept, []).get(kept)!).push(row);
   }
 
   const topicsByPerson = new Map<string, string[]>();
-  for (const row of interestsRes.data ?? []) {
+  for (const row of rows.interests) {
     if (!row.profile_url || !row.topic) continue;
     const kept = keptOf(row.profile_url);
     const list = topicsByPerson.get(kept) ?? [];
@@ -601,7 +627,7 @@ export async function findPaths(
   search: Search,
   requesterUrl: string,
 ): Promise<PathResult> {
-  const { graph, extras: saved } = await loadGraph(requesterUrl);
+  const [{ graph, extras: saved }, aboutRows] = await Promise.all([loadGraph(requesterUrl), loadAboutRows()]);
   const owner = personFor(requesterUrl, graph.people);
   const people = peopleIndex(graph);
   const notes: string[] = [];
@@ -634,14 +660,12 @@ export async function findPaths(
       }
     : graph;
 
-  const [result, { about, rolesByPerson }] = await Promise.all([
-    findConnection({
-      graph: filteredGraph,
-      targetId: targetUrl,
-      query: search.topic ?? null,
-    }),
-    loadAbout(filteredGraph),
-  ]);
+  const { about, rolesByPerson } = buildAbout(filteredGraph, aboutRows);
+  const result = await findConnection({
+    graph: filteredGraph,
+    targetId: targetUrl,
+    query: search.topic ?? null,
+  });
   const photos: Record<string, string[]> = {};
   for (const [url, links] of Object.entries(saved)) {
     photos[idOf(url)] = [links.photoUrl, links.linkedinUrl].filter((link): link is string => Boolean(link));

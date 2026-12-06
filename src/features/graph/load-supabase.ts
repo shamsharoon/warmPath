@@ -1,4 +1,6 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { applyTieCorrections, loadTieCorrections } from "./corrections";
 import { mergePeople } from "./merge-people";
 import type {
   Edge,
@@ -47,7 +49,31 @@ type RelationshipRow = {
   confirmed: boolean;
 };
 
-type PeopleRow = { profile_url: string; name: string | null; info: Record<string, unknown> | null };
+export type PeopleRow = { profile_url: string; name: string | null; info: Record<string, unknown> | null };
+
+// Supabase returns at most 1000 rows per request, so read the whole table
+// a page at a time. Without this the graph silently loses people past 1000.
+const PAGE_SIZE = 1000;
+
+async function selectAll<Row>(
+  supabase: SupabaseClient,
+  table: string,
+  columns: string,
+  orderBy: string,
+): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from(table)
+      .select(columns)
+      .order(orderBy)
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data ?? []) as Row[];
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) return rows;
+  }
+}
 
 function canonicalPair(a: PersonId, b: PersonId): [PersonId, PersonId] {
   return a < b ? [a, b] : [b, a];
@@ -146,30 +172,37 @@ function buildEdges(rows: RelationshipRow[]): Edge[] {
   return edges;
 }
 
-export async function loadGraphFromSupabase(
+export async function loadGraphFromSupabase(requesterProfileUrl: string): Promise<Graph> {
+  const { graph } = await loadGraphWithRows(requesterProfileUrl);
+  return graph;
+}
+
+// The graph plus the raw people rows it was built from, so callers that
+// also need saved photos and LinkedIn names don't read the table twice.
+// The user's tie corrections are applied.
+export async function loadGraphWithRows(
   requesterProfileUrl: string,
-): Promise<Graph> {
+): Promise<{ graph: Graph; rows: PeopleRow[] }> {
   const clientResult = createAdminClient();
   if (clientResult.err) throw clientResult.val;
   const supabase = clientResult.val;
   const requesterId = requesterProfileUrl.toLowerCase();
 
-  const [peopleRes, relRes] = await Promise.all([
-    supabase.from("people").select("profile_url, name, info").returns<PeopleRow[]>(),
-    supabase
-      .from("relationships")
-      .select("from_profile_url, to_profile_url, type, date, evidence, source_url, confirmed")
-      .returns<RelationshipRow[]>(),
+  const [rows, relationships, corrections] = await Promise.all([
+    selectAll<PeopleRow>(supabase, "people", "profile_url, name, info", "profile_url"),
+    selectAll<RelationshipRow>(
+      supabase,
+      "relationships",
+      "id, from_profile_url, to_profile_url, type, date, evidence, source_url, confirmed",
+      "id",
+    ),
+    loadTieCorrections(supabase, requesterId),
   ]);
-
-  if (peopleRes.error) throw peopleRes.error;
-  if (relRes.error) throw relRes.error;
 
   // One person per LinkedIn profile: their GitHub, LinkedIn and site rows
   // become one node, and their relationships move onto it.
-  const rows = peopleRes.data ?? [];
   const relationshipCount = new Map<PersonId, number>();
-  for (const rel of relRes.data ?? []) {
+  for (const rel of relationships) {
     for (const url of [rel.from_profile_url, rel.to_profile_url]) {
       relationshipCount.set(url, (relationshipCount.get(url) ?? 0) + 1);
     }
@@ -211,18 +244,14 @@ export async function loadGraphFromSupabase(
   }
 
   const edges = buildEdges(
-    (relRes.data ?? []).map((rel) => ({
+    relationships.map((rel) => ({
       ...rel,
       from_profile_url: canonicalOf(rel.from_profile_url),
       to_profile_url: canonicalOf(rel.to_profile_url),
     })),
   );
 
-  return {
-    requesterId,
-    people,
-    aliases,
-    edges,
-    overrides: [],
-  };
+  const graph: Graph = { requesterId, people, aliases, edges, overrides: [] };
+  applyTieCorrections(graph, corrections);
+  return { graph, rows };
 }

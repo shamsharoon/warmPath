@@ -1,6 +1,8 @@
 "use server";
 
+import { z } from "zod";
 import type { BrandDeal } from "@/features/autumn/brand-deals-brief";
+import { saveTieCorrection } from "@/features/graph/corrections";
 import { getMe } from "@/features/auth/me";
 import { getUserBrandDeals } from "@/features/auth/user-brand-deals";
 import { findPaths as findPathsLive } from "./graph-live";
@@ -73,4 +75,32 @@ export async function fetchSavedBrands(): Promise<BrandDeal[]> {
     console.error("fetchSavedBrands failed", error);
     return [];
   }
+}
+
+const tieCorrectionInput = z.object({
+  personUrl: z.string().url().max(500),
+  closeness: z.enum(["close", "barely"]).nullable(),
+});
+
+// The user says how well they know someone ("close", "barely"), or clears
+// it (null). Routes rerank from saved data on the next load.
+export async function setTieCorrection(input: unknown): Promise<{ error: string } | { ok: true }> {
+  const parsed = tieCorrectionInput.safeParse(input);
+  if (!parsed.success) return { error: "That person's profile link looks wrong." };
+  const me = await getMe();
+  if (!me?.requesterUrl) return { error: "Add your GitHub or LinkedIn on your profile first." };
+  if (parsed.data.personUrl.toLowerCase() === me.requesterUrl.toLowerCase()) {
+    return { error: "That's you." };
+  }
+  const saved = await saveTieCorrection({
+    userId: me.userId,
+    ownerUrl: me.requesterUrl,
+    personUrl: parsed.data.personUrl,
+    closeness: parsed.data.closeness,
+  });
+  if (saved.err) {
+    console.error("setTieCorrection failed", saved.val);
+    return { error: saved.val.message };
+  }
+  return { ok: true };
 }
