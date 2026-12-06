@@ -1,6 +1,8 @@
 "use server";
 
+import type { BrandDeal } from "@/features/autumn/brand-deals-brief";
 import { getMe } from "@/features/auth/me";
+import { getUserBrandDeals } from "@/features/auth/user-brand-deals";
 import { findPaths as findPathsLive } from "./graph-live";
 import type { PathResult, Search } from "./graph";
 import { postPreviews } from "./post-previews";
@@ -56,5 +58,19 @@ export async function fetchPostPreviews(urls: string[]): Promise<Record<string, 
   } catch (error) {
     console.error("fetchPostPreviews failed", error);
     return {};
+  }
+}
+
+// The signed-in user's saved brands that have paid posts, for the brand side.
+export async function fetchSavedBrands(): Promise<BrandDeal[]> {
+  try {
+    const me = await getMe();
+    if (!me) return [];
+    const found = await getUserBrandDeals(me.userId);
+    if (found.err || !found.val) return [];
+    return found.val.brands.filter((deal) => deal.posts.length > 0);
+  } catch (error) {
+    console.error("fetchSavedBrands failed", error);
+    return [];
   }
 }

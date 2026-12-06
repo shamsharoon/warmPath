@@ -8,6 +8,7 @@ import { youTubeVideoId } from "@/features/autumn/youtube-videos";
 import { fetchBrandRoutes, fetchPostPreviews } from "./actions";
 import { Avatar } from "./avatar";
 import type { BrandRoute, WarmPerson } from "./brand-routes";
+import { brandProgram, typicalPay } from "./creator-pay";
 
 // The stage for the user's brand deals: one card per brand, with real
 // sponsored posts and the creators who made them. Asking one of those
@@ -22,7 +23,7 @@ export type BrandDealsOutput = {
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 
-function hostOf(url: string | null): string | null {
+export function hostOf(url: string | null): string | null {
   if (!url) return null;
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -52,7 +53,7 @@ function tikTokVideoId(url: string | null): string | null {
   return match ? match[1] : null;
 }
 
-function BrandLogo({ brand, url, small }: { brand: string; url: string | null; small?: boolean }) {
+export function BrandLogo({ brand, url, small }: { brand: string; url: string | null; small?: boolean }) {
   const host = hostOf(url);
   const [failed, setFailed] = useState(false);
   if (host && !failed) {
@@ -76,7 +77,7 @@ function BrandLogo({ brand, url, small }: { brand: string; url: string | null; s
 }
 
 // Small mono label with a hairline running to the edge.
-function SectionLabel({ children }: { children: React.ReactNode }) {
+export function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3">
       <p className="shrink-0 font-mono text-[10px] tracking-[0.18em] text-foreground/40 uppercase">
@@ -103,7 +104,7 @@ function OutLink({ href, children }: { href: string; children: React.ReactNode }
 
 // The video for the row that's open: YouTube or Instagram plays, anything
 // else links out.
-function PostPlayer({ post }: { post: SponsoredPost }) {
+export function PostPlayer({ post }: { post: SponsoredPost }) {
   const videoId = youTubeVideoId(post.url);
   const instagramPath = instagramPostPath(post.url);
   const frame = "rounded-lg bg-foreground/[0.06]";
@@ -153,7 +154,7 @@ const PLATFORM_HOSTS: Record<string, string> = {
 };
 
 // The platform's logo; hovering it shows the platform's name.
-function PlatformLogo({ platform, url, className }: { platform: string | null; url: string | null; className?: string }) {
+export function PlatformLogo({ platform, url, className }: { platform: string | null; url: string | null; className?: string }) {
   const host = (platform ? PLATFORM_HOSTS[platform] : null) ?? hostOf(url);
   const name = platform ?? host ?? "Post";
   if (!host) return null;
@@ -199,7 +200,7 @@ function BrandBadge({ deal }: { deal: BrandDeal }) {
   );
 }
 
-function PostThumb({
+export function PostThumb({
   post,
   deal,
   preview,
@@ -286,9 +287,10 @@ function CreatorRow({
   const { deal, post } = row;
   const creator = post.creator;
   const name = creator.name ?? "Unknown creator";
+  const pay = typicalPay(post.platform, creator.audience);
   return (
     <li className="flex flex-col gap-3 py-3">
-      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_auto]">
+      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_auto_auto]">
         <PostThumb post={post} deal={deal} preview={preview} open={open} onToggle={onToggle} />
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2">
@@ -310,6 +312,10 @@ function CreatorRow({
           {post.title ? (
             <p className="line-clamp-1 text-[12px] text-foreground/55">{post.title}</p>
           ) : null}
+        </div>
+        <div className="flex flex-col items-end whitespace-nowrap" title={pay.basis}>
+          <span className="text-[13px] font-medium tabular-nums">{pay.text}</span>
+          <span className="text-[11px] text-foreground/45">typical per post</span>
         </div>
         <button
           type="button"
@@ -336,7 +342,7 @@ function CreatorRow({
 
 // A person as a chip: their photo in a circle, then their name. Links to
 // their profile when there is one.
-function PersonPill({
+export function PersonPill({
   name,
   profileUrl,
   linkedinUrl,
@@ -395,6 +401,7 @@ function PersonPill({
 function PitchRow({ deal, busy, onPitch }: { deal: BrandDeal; busy: boolean; onPitch: () => void }) {
   const brand = deal.brand ?? "Unnamed brand";
   const contact = deal.contact;
+  const program = brandProgram(deal.brand);
   return (
     <li className="flex items-center gap-3 py-2.5">
       <BrandLogo brand={brand} url={deal.brandUrl} />
@@ -409,6 +416,7 @@ function PitchRow({ deal, busy, onPitch }: { deal: BrandDeal; busy: boolean; onP
           <span className="truncate text-[12px] text-foreground/45">{contact.role}</span>
         ) : null}
       </div>
+      {program ? <span className="hidden shrink-0 text-[12px] text-foreground/55 lg:inline">{program}</span> : null}
       {deal.creatorProgramUrl ? <OutLink href={deal.creatorProgramUrl}>Program</OutLink> : null}
       <button
         type="button"
@@ -437,7 +445,7 @@ const ROUTE_TAG: Record<BrandRoute["kind"], string> = {
 
 // The graph's id for a profile URL: its last path segment, which is also
 // where saved LinkedIn photos are keyed.
-function personId(profileUrl: string): string {
+export function personId(profileUrl: string): string {
   const trimmed = profileUrl.replace(/\/+$/, "");
   return trimmed.slice(trimmed.lastIndexOf("/") + 1).toLowerCase();
 }
@@ -531,7 +539,12 @@ function BrandRouteRow({ routes, busy, onAsk }: { routes: BrandRoute[]; busy: bo
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_14rem_auto]">
         <RouteTile routes={routes} />
         <div className="flex min-w-0 flex-col gap-2">
-          <p className="truncate text-[14px] font-medium">{best.brand}</p>
+          <p className="truncate text-[14px] font-medium">
+            {best.brand}
+            {brandProgram(best.brand) ? (
+              <span className="ml-2 text-[12px] font-normal text-foreground/50">{brandProgram(best.brand)}</span>
+            ) : null}
+          </p>
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             {routes.map((route) => (
               <PersonPill
@@ -582,7 +595,7 @@ function askForRoute(route: BrandRoute): string {
   return `${how} (${route.via.profileUrl}).${through} Draft my ask to ${route.through?.name ?? route.via.name} for an intro to ${target}, for a brand deal with ${route.brand}.`;
 }
 
-function BrandChip({
+export function BrandChip({
   label,
   deal,
   on,

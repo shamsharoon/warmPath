@@ -8,6 +8,7 @@ import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useRef, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { BrandDeals, type BrandDealsOutput } from "./brand-deals";
+import { BrandSide } from "./brand-side";
 import { ChatPanel } from "./chat-panel";
 import { ArrowUp, Bubbles, Info, Square, UserRound, Sparkles, Waypoints, X } from "lucide-react";
 import { companyIdFor } from "./company";
@@ -427,9 +428,9 @@ function BottomComposer({
   );
 }
 
-// Routes mount this with a mode so the URL ("/network", "/brand", "/plaza")
+// Routes mount this with a mode so the URL ("/network", "/brand", "/plaza", "/creators")
 // matches what the user sees. The routes themselves live in src/app/<name>/.
-export type WorkspaceMode = "network" | "brand" | "plaza";
+export type WorkspaceMode = "network" | "brand" | "plaza" | "creators";
 
 export function Workspace({
   me,
@@ -463,7 +464,7 @@ export function Workspace({
   // The person you walked up to, to rehearse the ask on.
   const [practice, setPractice] = useState<PracticeContext | null>(null);
   // "plaza" shows the same network as 3D people you can walk up to.
-  const [view, setView] = useState<"map" | "plaza">("map");
+  const [view, setView] = useState<"map" | "plaza" | "creators">("map");
   // How the map draws your network: the route columns, or your strongest
   // ties as circles sized by how close you are.
   const [layout, setLayout] = useState<"graph" | "strength">("graph");
@@ -490,6 +491,9 @@ export function Workspace({
     bootedFor.current = mode;
     if (mode === "plaza") {
       setView("plaza");
+      setInspected(null);
+    } else if (mode === "creators") {
+      setView("creators");
       setInspected(null);
     } else if (mode === "brand") {
       setView("map");
@@ -809,6 +813,15 @@ export function Workspace({
           >
             Brand
           </Link>
+          {!mockData ? (
+            <Link
+              href="/creators"
+              aria-current={mode === "creators" ? "page" : undefined}
+              className="rounded-full px-3 py-1 text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
+            >
+              Find creators
+            </Link>
+          ) : null}
           {PLAZA ? (
             <Link
               href="/plaza"
@@ -857,7 +870,7 @@ export function Workspace({
         </Link>
       </header>
 
-      {!hasInteracted && !(PLAZA && view === "plaza") && mode !== "brand" ? (
+      {!hasInteracted && !(PLAZA && view === "plaza") && mode !== "brand" && mode !== "creators" ? (
         <Landing
           owner={me.name ? { ...result.owner, name: me.name } : result.owner}
           people={landingPeople}
@@ -890,13 +903,15 @@ export function Workspace({
         <main className="relative grid min-h-0 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)] rounded-2xl bg-stage">
           <div className="flex items-baseline gap-3 px-6 pt-5">
             <motion.h1
-              key={showDeals ? `deals-${deals!.callId}` : (search.goal ?? result.target?.id ?? "start")}
+              key={view === "creators" ? "creators" : showDeals ? `deals-${deals!.callId}` : (search.goal ?? result.target?.id ?? "start")}
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
               className="text-[20px] font-semibold tracking-tight"
             >
-              {showDeals
+              {view === "creators"
+                ? "Find creators"
+                : showDeals
                 ? "Your brand deals"
                 : strengthView
                 ? "Your strongest ties"
@@ -915,7 +930,7 @@ export function Workspace({
                 <span className="sr-only">Why these brands</span>
               </span>
             ) : null}
-            {showDeals ? null : strengthView ? (
+            {showDeals || view === "creators" ? null : strengthView ? (
               <p className="text-[14px] text-muted-foreground">
                 Top {Math.min(TOP_TIES, result.contacts.length)}, sized by how close you are
               </p>
@@ -964,7 +979,9 @@ export function Workspace({
               </button>
             ) : null}
           </div>
-          {showDeals ? (
+          {view === "creators" ? (
+            <BrandSide busy={agent.status !== "idle"} onSend={send} />
+          ) : showDeals ? (
             <BrandDeals
               output={deals!.output}
               busy={agent.status !== "idle"}
@@ -1057,10 +1074,10 @@ export function Workspace({
             }}
           />
           )}
-          {hasInteracted && mode !== "brand" ? (
+          {(hasInteracted || mode === "creators") && mode !== "brand" ? (
             <BottomComposer
               busy={agent.status !== "idle"}
-              align={showDeals || view === "plaza" ? "right" : "center"}
+              align={showDeals || view === "plaza" || view === "creators" ? "right" : "center"}
               examples={
                 mockData
                   ? MOCK_EXAMPLES[search.networkId] ?? []
