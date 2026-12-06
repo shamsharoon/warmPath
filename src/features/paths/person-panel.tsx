@@ -6,31 +6,6 @@ import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
 
 const STRENGTH_WORDS = ["Thin", "Weak", "Medium", "Strong"];
 
-const MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
-
-// "2026-10" or "2026-10-15" → "Oct 2026". "2026" → "2026".
-function prettyDate(value: string | null): string | null {
-  if (!value) return null;
-  const match = /^(\d{4})(?:-(\d{1,2}))?/.exec(value);
-  if (!match) return value;
-  const year = match[1];
-  const month = match[2] ? parseInt(match[2], 10) : null;
-  if (!month || month < 1 || month > 12) return year;
-  return `${MONTHS[month - 1]} ${year}`;
-}
-
-// Strip "(github.com/x)", "(https://...)", trailing "(domain.com)" from
-// evidence text so the reader isn't eating URLs mid-sentence.
-function cleanEvidence(text: string): string {
-  return text
-    .replace(/\s*\((?:https?:\/\/)?[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s)]*)?\)/gi, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-}
-
 function sourceLabel(url: string): string {
   try {
     const u = new URL(url);
@@ -190,44 +165,27 @@ export function PersonPanel({
         {links.length > 0 ? (
           <div className="flex flex-col gap-2">
             <Eyebrow>{browsing ? `Who ${first} knows` : "What connects them"}</Eyebrow>
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-4">
               {links.map((hop) => {
                 const other = result.people[hop.from === personId ? hop.to : hop.from];
                 const strengthWord = STRENGTH_WORDS[Math.min(3, Math.max(0, Math.round(hop.strength)))];
-                const prettyWhen = prettyDate(hop.date);
-                const cleaned = hop.evidence ? cleanEvidence(hop.evidence) : null;
                 return (
-                  <li
-                    key={`${hop.from}>${hop.to}`}
-                    className="flex gap-3 rounded-xl border px-3 py-2.5"
-                  >
+                  <li key={`${hop.from}>${hop.to}`} className="flex items-center gap-3">
                     <Avatar id={other.id} name={other.name} profileUrl={other.profileUrl} />
-                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <div className="flex items-center gap-2">
                         <p className="truncate text-[14px] font-medium">{other.name}</p>
                         <span className="shrink-0 rounded-full bg-foreground/[0.06] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
                           {strengthWord}
                         </span>
                       </div>
-                      <p className="text-[12px] text-muted-foreground">
-                        {hop.label}
-                        {prettyWhen ? ` · ${prettyWhen}` : ""}
-                      </p>
-                      {cleaned ? (
-                        <p className="text-[13px] leading-snug text-foreground/85">
-                          {cleaned}
-                        </p>
-                      ) : (
-                        <p className="text-[12px] italic text-muted-foreground">
-                          Lead — page found, no claim verified.
-                        </p>
-                      )}
+                      <p className="text-[12px] text-muted-foreground">{hop.label}</p>
                       {hop.sourceUrl ? (
                         <a
                           href={hop.sourceUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex w-fit items-center gap-1 text-[12px] text-brand underline-offset-2 hover:underline"
+                          className="inline-flex w-fit items-center gap-0.5 text-[12px] text-brand underline-offset-2 hover:underline"
                         >
                           {sourceLabel(hop.sourceUrl)}
                           <ArrowUpRight className="size-3" />
