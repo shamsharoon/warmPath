@@ -20,8 +20,8 @@ export function initials(name: string) {
 }
 
 // GitHub has a stable `.png` endpoint per profile; LinkedIn goes through
-// unavatar.io (free public proxy). Anything else returns null and the
-// Avatar falls back to initials on a tint.
+// unavatar.io (free public proxy; `fallback=false` makes a miss a 404 so we
+// can try the next source). Anything else returns null.
 export function avatarUrlFor(profileUrl: string | null | undefined): string | null {
   if (!profileUrl) return null;
   try {
@@ -32,12 +32,33 @@ export function avatarUrlFor(profileUrl: string | null | undefined): string | nu
     }
     if (url.hostname.includes("linkedin.com")) {
       const match = url.pathname.match(/\/in\/([^/]+)/);
-      if (match) return `https://unavatar.io/linkedin/${match[1]}`;
+      if (match) return `https://unavatar.io/linkedin/${match[1]}?fallback=false`;
     }
   } catch {
     return null;
   }
   return null;
+}
+
+// Extra profile links for a person, e.g. the signed-in user's GitHub and
+// LinkedIn from /profile. The graph only knows one URL per person.
+const extraLinks = new Map<string, string[]>();
+export function setAvatarLinks(id: string, links: (string | null | undefined)[] | undefined) {
+  extraLinks.set(id, (links ?? []).filter((link): link is string => Boolean(link)));
+}
+
+// Every photo we could show, LinkedIn first, then GitHub, then the rest.
+function photoCandidates(id: string, profileUrl: string | null | undefined): string[] {
+  const links = [profileUrl, ...(extraLinks.get(id) ?? [])].filter(
+    (link): link is string => Boolean(link),
+  );
+  const rank = (link: string) => (link.includes("linkedin.com") ? 0 : link.includes("github.com") ? 1 : 2);
+  const urls: string[] = [];
+  for (const link of [...new Set(links)].sort((a, b) => rank(a) - rank(b))) {
+    const url = avatarUrlFor(link);
+    if (url && !urls.includes(url)) urls.push(url);
+  }
+  return urls;
 }
 
 type Props = {
@@ -49,12 +70,14 @@ type Props = {
 };
 
 export function Avatar({ id, name, profileUrl, className, size = 36 }: Props) {
-  const url = avatarUrlFor(profileUrl);
-  const [failed, setFailed] = useState(false);
+  const candidates = photoCandidates(id, profileUrl);
+  // How many sources failed to load; falls through to the next one.
+  const [failed, setFailed] = useState(0);
+  const url = candidates[failed] ?? null;
   const classes = `grid shrink-0 place-items-center rounded-full overflow-hidden text-[11px] font-medium text-foreground/70 ${className ?? ""}`;
   const sized = { width: size, height: size };
 
-  if (url && !failed) {
+  if (url) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
@@ -64,7 +87,8 @@ export function Avatar({ id, name, profileUrl, className, size = 36 }: Props) {
         aria-hidden
         className={classes}
         style={{ ...sized, background: tintFor(id), objectFit: "cover" }}
-        onError={() => setFailed(true)}
+        key={url}
+        onError={() => setFailed((count) => count + 1)}
         referrerPolicy="no-referrer"
         loading="lazy"
       />
