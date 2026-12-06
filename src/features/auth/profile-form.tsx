@@ -14,24 +14,24 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
 
   return (
     <form action={action} className="flex flex-col gap-4">
-      <Field label="Your name" name="name" placeholder="Ada Lovelace" defaultValue={profile?.name} required />
+      <Field label="Your name" name="name" placeholder="Ada Lovelace" defaultValue={state.values?.name ?? profile?.name} required />
       <Field
         label="GitHub"
         name="githubUrl"
         placeholder="github.com/you"
-        defaultValue={profile?.githubUrl}
+        defaultValue={state.values?.githubUrl ?? profile?.githubUrl}
       />
       <Field
         label="LinkedIn"
         name="linkedinUrl"
         placeholder="linkedin.com/in/you"
-        defaultValue={profile?.linkedinUrl}
+        defaultValue={state.values?.linkedinUrl ?? profile?.linkedinUrl}
       />
       <Field
         label="Website (optional)"
         name="websiteUrl"
         placeholder="you.dev"
-        defaultValue={profile?.websiteUrl}
+        defaultValue={state.values?.websiteUrl ?? profile?.websiteUrl}
       />
 
       {state.error ? (

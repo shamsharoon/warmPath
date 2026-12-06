@@ -21,12 +21,21 @@ export function AuthForm() {
   const isPending = isSigningIn || isSigningUp;
   const error = signInState.error ?? signUpState.error;
   const message = signUpState.message;
+  // Keep the typed email after a failed submit (React clears the form).
+  const typedEmail = signInState.values?.email ?? signUpState.values?.email ?? "";
 
   return (
     <form className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" required />
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          defaultValue={typedEmail}
+          required
+        />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">Password</Label>

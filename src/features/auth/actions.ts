@@ -8,20 +8,36 @@ import { createClient } from "@/lib/supabase/server";
 import { readCredentials, signIn, signOut, signUp } from "./auth";
 import { mainProfileUrl, profileFormSchema, profileToMetadata } from "./profile";
 
-export type AuthFormState = { error?: string; message?: string };
+// `values` sends back what was typed, so a failed submit doesn't clear the
+// form (React resets a form after its action runs).
+export type AuthFormState = {
+  error?: string;
+  message?: string;
+  values?: Record<string, string>;
+};
+
+function typedValues(formData: FormData, names: string[]): Record<string, string> {
+  const values: Record<string, string> = {};
+  for (const name of names) {
+    const value = formData.get(name);
+    values[name] = typeof value === "string" ? value : "";
+  }
+  return values;
+}
 
 export async function signInAction(
   _state: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
+  const values = typedValues(formData, ["email"]);
   const credentials = readCredentials(formData);
   if (credentials.err) {
-    return { error: credentials.val.message };
+    return { error: credentials.val.message, values };
   }
 
   const result = await signIn(credentials.val);
   if (result.err) {
-    return { error: result.val.message };
+    return { error: result.val.message, values };
   }
 
   redirect("/");
@@ -31,19 +47,20 @@ export async function signUpAction(
   _state: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
+  const values = typedValues(formData, ["email"]);
   const credentials = readCredentials(formData);
   if (credentials.err) {
-    return { error: credentials.val.message };
+    return { error: credentials.val.message, values };
   }
 
   const origin = (await headers()).get("origin") ?? "";
   const result = await signUp(credentials.val, `${origin}/auth/callback`);
   if (result.err) {
-    return { error: result.val.message };
+    return { error: result.val.message, values };
   }
 
   if (result.val.needsEmailConfirm) {
-    return { message: "Check your email to confirm your account." };
+    return { message: "Check your email to confirm your account.", values };
   }
 
   // New accounts start by telling Path who they are.
@@ -66,21 +83,17 @@ export async function saveProfileAction(
   _state: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const parsed = profileFormSchema.safeParse({
-    name: formData.get("name") ?? "",
-    githubUrl: formData.get("githubUrl") ?? "",
-    linkedinUrl: formData.get("linkedinUrl") ?? "",
-    websiteUrl: formData.get("websiteUrl") ?? "",
-  });
+  const values = typedValues(formData, ["name", "githubUrl", "linkedinUrl", "websiteUrl"]);
+  const parsed = profileFormSchema.safeParse(values);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Check your links." };
+    return { error: parsed.error.issues[0]?.message ?? "Check your links.", values };
   }
   const profile = parsed.data;
 
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ data: profileToMetadata(profile) });
   if (error) {
-    return { error: "Couldn't save your profile. Try again." };
+    return { error: "Couldn't save your profile. Try again.", values };
   }
   // A new token carries the new links, so anything reading the session
   // (like the agent) sees them right away.
