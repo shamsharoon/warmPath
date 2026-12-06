@@ -85,11 +85,12 @@ export async function* resolvePersonWithProgress(
   }
   // Web research returns its closest match, which can be someone else
   // entirely ("Boardy" found "Chris Board"). Every word the user gave must
-  // be in the found name.
+  // start a word of the found name, so a short first name still counts:
+  // "Tobi Lutke" matches "Tobias Lütke".
   const foundName = cellText(row, "name");
   if (foundName) {
     const have = words(foundName);
-    const missing = words(person.name).filter((word) => !have.includes(word));
+    const missing = words(person.name).filter((word) => !startsAWord(word, have));
     if (missing.length > 0) {
       throw new Error(
         `Web research found ${foundName}, whose name does not match "${person.name}". Do not use them. If "${person.name}" is a company, product or brand, use find_warm_path with company. Otherwise ask the user for a link or a hint.`,
@@ -141,8 +142,19 @@ export async function findSavedByName(name: string) {
   return null;
 }
 
+// Lower-cased words with accents removed, so "Lütke" reads as "lutke".
 function words(text: string): string[] {
-  return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const plain = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return plain.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+function startsAWord(word: string, have: string[]): boolean {
+  for (const other of have) {
+    if (other.startsWith(word)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // A cell as text, or null when Autumn left it empty.
