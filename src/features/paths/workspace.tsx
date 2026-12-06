@@ -8,7 +8,6 @@ import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { BrandDeals, type BrandDealsOutput } from "./brand-deals";
-import { BRAND_DEALS_ASK, MOCK_BRAND_DEALS, MOCK_BRAND_DEALS_ON } from "./brand-deals-mock";
 import { ChatPanel } from "./chat-panel";
 import { ArrowUp, Square, UserRound, Sparkles } from "lucide-react";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
@@ -220,8 +219,6 @@ export function Workspace({ me }: { me: Me }) {
   // "plaza" shows the same network as 3D people you can walk up to.
   const [view, setView] = useState<"map" | "plaza">("map");
   const [focus, setFocus] = useState<string | null>(null);
-  // Times the mock brand deals were asked for (design work, no agent).
-  const [mockAsks, setMockAsks] = useState(0);
   // Flag flipped on the exact instant the user clicks send, so the stage
   // jumps straight to the pulse without a frame of stale contacts first.
   // Cleared when the agent goes idle again.
@@ -231,18 +228,13 @@ export function Workspace({ me }: { me: Me }) {
   }, [agent.status, justSent]);
 
   function send(text: string) {
-    if (MOCK_BRAND_DEALS_ON && text === BRAND_DEALS_ASK) {
-      setMockAsks((count) => count + 1);
-      return;
-    }
     setJustSent(true);
     void agent.send(text);
   }
 
   let latest: { callId: string; search: Search } | null = null;
   // Brand deals take over the stage until a newer route search arrives.
-  let deals: { callId: string; output: BrandDealsOutput } | null =
-    mockAsks > 0 ? { callId: `mock-${mockAsks}`, output: MOCK_BRAND_DEALS } : null;
+  let deals: { callId: string; output: BrandDealsOutput } | null = null;
   // Research saves new people and links; reload the graph after each one.
   let researchDone = 0;
   // Whether a connection/research tool is actively running right now — used
@@ -431,7 +423,7 @@ export function Workspace({ me }: { me: Me }) {
   // user back to the landing after they've picked someone.
   const [sawStage, setSawStage] = useState(false);
   const hasInteracted =
-    sawStage || fromAgent || local !== null || agent.messages.length > 0 || mockAsks > 0;
+    sawStage || fromAgent || local !== null || agent.messages.length > 0;
   useEffect(() => {
     if (hasInteracted && !sawStage) setSawStage(true);
   }, [hasInteracted, sawStage]);

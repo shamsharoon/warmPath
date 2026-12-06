@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: Removed the hardcoded brand deals and `NEXT_PUBLIC_MOCK_BRAND_DEALS` (Shams). The button runs find_brand_deals again, which reuses saved deals for free.
+
 - 2026-12-05: One list, "Who can get you in": people you know first (tagged You know them / Friend of a friend), then the creators each brand paid, same columns (Shams). Dropped the brand count and the "Matched to what you make" line.
 
 - 2026-12-05: Warm ways in come first (Shams): people you know (or a friend of a friend) who work or worked at a brand, or creators you know who did a sponsored post. Built from saved job histories and people.info.sponsored_post only, no research (`src/features/paths/brand-routes.ts`). First real hit: Jonathan McKesey works at Notion. Research on whether network companies pay creators (step 2) is on hold.
