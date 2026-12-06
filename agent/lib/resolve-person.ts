@@ -1,5 +1,5 @@
 import type { AutumnRow } from "@/features/autumn/types";
-import { runAutumnTask } from "./autumn-run";
+import { previewColumns, researchWithProgress, type ResearchProgress } from "./autumn-run";
 
 // Lets the user name people in plain language. A person given only by name
 // is found in the saved people first (free), then with a one-row Autumn
@@ -14,10 +14,28 @@ export type PersonInput = {
 
 export type ResolvedPerson = { name: string | null; profileUrl: string };
 
+// A one-row lookup should land in well under a minute.
+const LOOKUP_MAX_MS = 45_000;
+
 export async function resolvePerson(
   person: PersonInput,
   signal: AbortSignal,
 ): Promise<ResolvedPerson> {
+  const stream = resolvePersonWithProgress(person, signal);
+  for (;;) {
+    const next = await stream.next();
+    if (next.done) {
+      return next.value;
+    }
+  }
+}
+
+// Same as resolvePerson, but yields Autumn's live progress so the chat can
+// show the lookup. Use with yield* in a tool body.
+export async function* resolvePersonWithProgress(
+  person: PersonInput,
+  signal: AbortSignal,
+): AsyncGenerator<ResearchProgress, ResolvedPerson> {
   // Profile URLs are compared lower-cased everywhere (see personIdFromUrl).
   if (person.profileUrl) {
     return { name: person.name ?? null, profileUrl: person.profileUrl.trim().toLowerCase() };
@@ -38,20 +56,24 @@ export async function resolvePerson(
   lines.push(
     "Prefer their GitHub profile, then LinkedIn, then a personal site. Return exactly one person, the most likely match. Save the row as soon as you find them.",
   );
-  const run = await runAutumnTask(
+  const run = yield* researchWithProgress(
     {
-      prompt: lines.join("\n"),
-      schema: {
-        name: { type: "str", description: "Full name" },
-        profile_url: {
-          type: "url",
-          description: "Main public profile URL: GitHub, then LinkedIn, then personal site.",
+      start: {
+        prompt: lines.join("\n"),
+        schema: {
+          name: { type: "str", description: "Full name" },
+          profile_url: {
+            type: "url",
+            description: "Main public profile URL: GitHub, then LinkedIn, then personal site.",
+          },
         },
+        schemaOrder: ["name", "profile_url"],
+        targetCount: 1,
       },
-      schemaOrder: ["name", "profile_url"],
-      targetCount: 1,
+      maxMs: LOOKUP_MAX_MS,
     },
     signal,
+    previewColumns("name", "profile_url"),
   );
 
   const row = run.rows[0];

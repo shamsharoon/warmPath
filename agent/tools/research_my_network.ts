@@ -4,7 +4,7 @@ import type { AutumnRow } from "@/features/autumn/types";
 import type { Claim } from "@/features/research/db/dbUtils";
 import { alreadyFound } from "../lib/already-found";
 import { previewColumns, researching, researchWithProgress } from "../lib/autumn-run";
-import { cellText, resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
+import { cellText, resolvePersonWithProgress, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
 import { meOrSignedIn } from "../lib/me";
@@ -72,7 +72,7 @@ export default defineWorkflowTool({
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
     yield researching("Finding your profile");
     const given = meOrSignedIn(ctx, me);
-    const user = await resolvePerson(given, ctx.abortSignal);
+    const user = yield* resolvePersonWithProgress(given, ctx.abortSignal);
 
     if (!refresh && !moreFromTaskId) {
       const saved = await readSavedContacts(user.profileUrl);

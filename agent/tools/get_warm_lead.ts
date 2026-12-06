@@ -1,7 +1,7 @@
 import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
 import { previewColumns, researching, researchWithProgress } from "../lib/autumn-run";
-import { resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
+import { resolvePerson, resolvePersonWithProgress, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
 import { meOrSignedIn } from "../lib/me";
@@ -9,10 +9,13 @@ import { meOrSignedIn } from "../lib/me";
 // Finds who can introduce the requester to the target. Ranks the saved
 // relationships first (free, seconds). Only when that finds no route does it
 // research with Autumn, save the results, and rank again. Runs as a
-// background task: Autumn takes minutes.
+// background task: Autumn takes about a minute.
+
+const FIRST_ROUTES = 2;
+const ROUTE_MAX_MS = 90_000;
 export default defineWorkflowTool({
   description:
-    "Find the warmest route from the requester to a target person: a default recommendation, alternatives, and leads that need verifying, each with evidence. Checks saved relationships first (free). If none gives a route, researches with Autumn (about a minute, costs credits) and saves what it finds. People can be given by name only.",
+    "Find the warmest route from the requester to a target person: a default recommendation, alternatives, and leads that need verifying, each with evidence. Checks saved relationships first (free). If none gives a route, researches with Autumn (under a minute or so, costs credits), returns as soon as two routes are found, and saves them. People can be given by name only.",
   inputSchema: z.object({
     requester: personInputSchema
       .optional()
@@ -38,11 +41,13 @@ export default defineWorkflowTool({
     "use workflow";
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
     yield researching("Finding both people");
-    // Both lookups at once: each can be its own Autumn search.
-    const [requester, target] = await Promise.all([
-      resolvePerson(meOrSignedIn(ctx, input.requester), ctx.abortSignal),
-      resolvePerson(input.target, ctx.abortSignal),
-    ]);
+    // Both lookups at once. The requester is usually the signed-in user
+    // (instant); the target may need an Autumn search, so stream that one.
+    const requesterLookup = resolvePerson(meOrSignedIn(ctx, input.requester), ctx.abortSignal);
+    // Awaited below; this only stops an early failure counting as unhandled.
+    requesterLookup.catch(() => {});
+    const target = yield* resolvePersonWithProgress(input.target, ctx.abortSignal);
+    const requester = await requesterLookup;
     const topic = input.topic ?? null;
 
     if (!input.refresh) {
@@ -53,8 +58,11 @@ export default defineWorkflowTool({
     }
 
     const brief = await buildBrief(requester, target, input.maxConnectors);
+    // Return at the first two routes (a default and one alternative)
+    // instead of waiting on the rest: the last rows take as long as the
+    // first ones.
     const run = yield* researchWithProgress(
-      { start: brief },
+      { start: brief, enough: Math.min(FIRST_ROUTES, input.maxConnectors), maxMs: ROUTE_MAX_MS },
       ctx.abortSignal,
       previewColumns("connector_name", "connector_profile_url"),
     );

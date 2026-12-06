@@ -235,6 +235,8 @@ export default defineWorkflowTool({
           targetCount: maxBrands * POSTS_PER_BRAND,
         },
         maxMs: MAX_RESEARCH_MS,
+        // Brand lists have their own stop rules; don't stop at one brand.
+        settleMs: MAX_RESEARCH_MS,
       },
       ctx.abortSignal,
       brandPreview,
@@ -328,6 +330,7 @@ async function* research(
       enough: names.length,
       isComplete: (row) => isCompleteBrandRow(row.raw),
       maxMs,
+      settleMs: maxMs,
     },
     ctx.abortSignal,
     brandPreview,

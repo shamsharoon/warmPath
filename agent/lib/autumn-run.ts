@@ -14,10 +14,10 @@ import { autumn } from "./autumn";
 // tool can show it at once. Each check is a step, so replays reuse its
 // result. If the feed fails, the check long-polls the task state instead.
 //
-// Rows are read whenever Autumn saves some. Once there are `enough`, the run
-// stops Autumn and returns: the last row or two often take as long as the
-// rest. Otherwise the task runs until Autumn finishes, the user cancels, or
-// it hits the time cap (`maxMs`, default 5 minutes). At the cap the run
+// Rows are read whenever Autumn saves some. Once there are `enough`, or any
+// at all after `settleMs` (default 45 seconds), the run stops Autumn and
+// returns: the last row or two often take as long as the rest. Otherwise the task runs until Autumn finishes, the user cancels, or
+// it hits the time cap (`maxMs`, default 90 seconds). At the cap the run
 // stops Autumn and returns the rows found so far, so a stuck task can't
 // hold the chat forever.
 
@@ -27,7 +27,13 @@ const ACTIVITY_LINES = 6;
 // Without a count from the caller, stop at three quarters of the rows asked
 // for: 4 of 5, 3 of 4, 8 of 10.
 const ENOUGH_SHARE = 0.75;
-const DEFAULT_MAX_MS = 5 * 60_000;
+// Past this the user is waiting too long; return what was found and let
+// them ask for more.
+const DEFAULT_MAX_MS = 90_000;
+// After this long, one saved row is enough: Autumn often saves the first
+// row early and the rest only at the very end (seen 2026-12-06: 1 row at
+// 52s, 5 rows at 66s).
+const DEFAULT_SETTLE_MS = 45_000;
 
 export type AutumnRunResult = {
   taskId: string;
@@ -62,6 +68,8 @@ export type AutumnRunSpec = {
   enough?: number;
   isComplete?: (row: AutumnRow) => boolean;
   maxMs?: number;
+  // After this long, return as soon as one complete row is saved.
+  settleMs?: number;
 };
 
 function completeCount(rows: AutumnRow[], isComplete?: (row: AutumnRow) => boolean): number {
@@ -84,6 +92,7 @@ export async function* streamAutumnTask(
   const { taskId, startedAt } = await startStep(spec.start);
   const enough = spec.enough ?? Math.max(1, Math.ceil(spec.start.targetCount * ENOUGH_SHARE));
   const deadline = startedAt + (spec.maxMs ?? DEFAULT_MAX_MS);
+  const settleAt = startedAt + (spec.settleMs ?? DEFAULT_SETTLE_MS);
   let rows: AutumnRow[] = [];
 
   const activity: string[] = ["Starting Autumn"];
@@ -140,7 +149,8 @@ export async function* streamAutumnTask(
       }
     }
 
-    if (completeCount(rows, spec.isComplete) >= enough) {
+    const complete = completeCount(rows, spec.isComplete);
+    if (complete >= enough || (complete > 0 && now >= settleAt)) {
       await stopStep(taskId);
       const status = await stateStep(taskId, 0);
       return { taskId, rows, creditsUsed: status.creditsUsed, stoppedEarly: true, timedOut: false };
