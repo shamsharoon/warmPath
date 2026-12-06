@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: Warm row tile: the people on the route as circles, then the brand logo in a circle, over two offset blurred copies of the logo (opacity about 0.3) so the brand's colours wash in softly (Shams).
+
 - 2026-12-05: Warm rows show the intro chain (You → Jonathan → Sunny (IBM) → Ryan Bares (runs creator deals)) and the person's photo fills the tile. TikTok, Instagram and LinkedIn thumbnails come from each page's og:image, fetched when the page shows (the links expire); TikTok plays through its player embed.
 
 - 2026-12-05: A cheap model pass (`likelySponsors`) picks up to 8 of the network's companies that plausibly pay creators before paid research. For Shams's 28 companies it picked Notion, Shopify, Google, Microsoft, Lyft, Intuit, Staples Canada, Questrade.

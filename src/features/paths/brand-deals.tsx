@@ -380,6 +380,61 @@ function ChainArrow() {
   return <span className="text-foreground/30" aria-hidden>→</span>;
 }
 
+// The warm row's picture: the people on the route as circles, then the
+// brand's logo, over a soft wash made from the logo's own colours.
+function RouteTile({ route }: { route: BrandRoute }) {
+  const host = hostOf(route.brandUrl);
+  const logo = host ? `https://www.google.com/s2/favicons?domain=${host}&sz=128` : null;
+  const ring = "rounded-full ring-2 ring-card";
+  return (
+    <div className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-md bg-foreground/[0.04]">
+      {logo ? (
+        <div aria-hidden className="absolute inset-0">
+          {/* Two blurred copies, offset, so the colours mesh instead of pooling in the middle. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={logo}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="absolute -top-1/4 -left-1/4 size-[90%] object-contain opacity-30 blur-2xl saturate-150"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={logo}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="absolute -right-1/4 -bottom-1/4 size-[90%] object-contain opacity-25 blur-2xl saturate-150"
+          />
+          <div className="absolute inset-0 bg-card/40" />
+        </div>
+      ) : null}
+      <div className="relative flex items-center">
+        {route.through ? (
+          <span className={ring}>
+            <Avatar
+              id={personId(route.through.profileUrl)}
+              name={route.through.name}
+              profileUrl={route.through.profileUrl}
+              size={44}
+            />
+          </span>
+        ) : null}
+        <span className={`${route.through ? "-ml-2.5" : ""} ${ring}`}>
+          <Avatar id={personId(route.via.profileUrl)} name={route.via.name} profileUrl={route.via.profileUrl} size={44} />
+        </span>
+        <span className="-ml-2.5 grid size-[44px] place-items-center rounded-full bg-card shadow-[0_1px_4px_rgba(0,0,0,0.08)] ring-2 ring-card">
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo} alt="" aria-hidden referrerPolicy="no-referrer" className="size-6 object-contain" />
+          ) : (
+            <BrandLogo brand={route.brand} url={route.brandUrl} small />
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 // One warm way in: someone you know who knows the brand. Same columns as
 // a creator row, so the two kinds mix in one list. The chain spells out
 // who introduces whom.
@@ -389,21 +444,7 @@ function WarmRouteRow({ route, busy, onAsk }: { route: BrandRoute; busy: boolean
   return (
     <li className="py-3">
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_9.5rem_auto]">
-        <div className="flex aspect-video w-full overflow-hidden rounded-md bg-brand/[0.07]">
-          {route.through ? (
-            <div className="h-full w-1/2 border-r-2 border-card">
-              <Avatar
-                id={personId(route.through.profileUrl)}
-                name={route.through.name}
-                profileUrl={route.through.profileUrl}
-                fill
-              />
-            </div>
-          ) : null}
-          <div className={route.through ? "h-full w-1/2" : "size-full"}>
-            <Avatar id={personId(route.via.profileUrl)} name={route.via.name} profileUrl={route.via.profileUrl} fill />
-          </div>
-        </div>
+        <RouteTile route={route} />
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2">
             <a
