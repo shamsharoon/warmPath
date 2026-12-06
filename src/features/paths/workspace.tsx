@@ -183,6 +183,7 @@ function BottomComposer({
   busy,
   examples,
   names,
+  align = "center",
   onSend,
   onStop,
 }: {
@@ -190,6 +191,9 @@ function BottomComposer({
   examples: string[];
   // Names from the current graph for in-composer autocomplete.
   names: string[];
+  // "right" tucks the composer into the right-side column so it doesn't sit
+  // over long scroll content (brand deals table, etc.).
+  align?: "center" | "right";
   onSend: (message: string) => void;
   onStop: () => void;
 }) {
@@ -216,7 +220,9 @@ function BottomComposer({
   return (
     // Sits in the graph stage, centered on it, so it stays in the middle of
     // the graph when the side panel opens.
-    <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex justify-center px-4">
+    <div className={`pointer-events-none absolute inset-x-0 bottom-5 z-40 flex px-4 ${
+      align === "right" ? "justify-end" : "justify-center"
+    }`}>
       <div className="pointer-events-auto flex w-full max-w-xl flex-col items-center gap-2.5">
         {showSuggestions ? (
           <ul
@@ -868,6 +874,7 @@ export function Workspace({ me }: { me: Me }) {
           {hasInteracted ? (
             <BottomComposer
               busy={agent.status !== "idle"}
+              align={showDeals ? "right" : "center"}
               examples={
                 mockData
                   ? MOCK_EXAMPLES[search.networkId] ?? []

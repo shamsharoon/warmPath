@@ -209,6 +209,26 @@
   background-position: center;
 }
 
+/* Liquid animated purple. Four blurred blobs drift around a dark base so
+   the surface looks alive but readable. Lit source-toggle buttons wear it. */
+@keyframes liquid-drift {
+  0%   { background-position: 0% 50%, 100% 50%, 50% 0%, 50% 100%; }
+  25%  { background-position: 30% 70%, 70% 30%, 80% 20%, 20% 80%; }
+  50%  { background-position: 100% 50%, 0% 50%, 50% 100%, 50% 0%; }
+  75%  { background-position: 70% 30%, 30% 70%, 20% 80%, 80% 20%; }
+  100% { background-position: 0% 50%, 100% 50%, 50% 0%, 50% 100%; }
+}
+.liquid-purple {
+  background-color: #4a3dd1;
+  background-image:
+    radial-gradient(circle at 20% 30%, #a78bfa 0%, transparent 42%),
+    radial-gradient(circle at 80% 70%, #6fd3ff 0%, transparent 42%),
+    radial-gradient(circle at 50% 10%, #ff8ad6 0%, transparent 36%),
+    radial-gradient(circle at 50% 90%, #6355ff 0%, transparent 46%);
+  background-size: 200% 200%, 200% 200%, 180% 180%, 220% 220%;
+  animation: liquid-drift 6s ease-in-out infinite;
+}
+
 /* Path's composer. At rest: a hairline. Focused: a beam of light orbits the
    border and splits into a spectrum where it's brightest, with a soft halo
    trailing it. Working: the same beam, faster. */

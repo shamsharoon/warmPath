@@ -1,6 +1,23 @@
 "use client";
 
 import { ArrowUp, Handshake, Waypoints } from "lucide-react";
+
+// Brand marks (lucide-react dropped these in newer versions). All 16x16.
+const LinkedInIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+    <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5V8h3v11zM6.5 6.75A1.75 1.75 0 118.25 5 1.75 1.75 0 016.5 6.75zM19 19h-3v-5.6c0-1.33-.47-2.24-1.67-2.24a1.81 1.81 0 00-1.69 1.21 2.25 2.25 0 00-.11.8V19h-3V8h3v1.3a3 3 0 012.7-1.5c2 0 3.46 1.3 3.46 4.1V19z" />
+  </svg>
+);
+const GithubIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+    <path d="M12 2a10 10 0 00-3.16 19.49c.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.26-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0112 6.84c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.39.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.86 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10 10 0 0012 2z" />
+  </svg>
+);
+const XIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Avatar, firstPhotoFor } from "./avatar";
@@ -48,6 +65,13 @@ export function Landing({
   onMapNetwork?: () => void;
 }) {
   const [draft, setDraft] = useState("");
+  // All three sources lit by default — Path spreads out across everything
+  // unless the user narrows the search by toggling one off.
+  const [sources, setSources] = useState<Record<"linkedin" | "x" | "github", boolean>>({
+    linkedin: true,
+    x: true,
+    github: true,
+  });
 
   // Inline ghost completion. Matches the last typed word against any word
   // in a network person's name. Shows the rest of the name as ghost text
@@ -84,7 +108,17 @@ export function Landing({
   function submit() {
     const text = draft.trim();
     if (!text || busy) return;
-    onSend(text);
+    // If the user narrowed the search by turning any source off, append a
+    // hint the agent can pick up (its instructions pass it through to
+    // Autumn's probe brief).
+    const enabled = (["linkedin", "x", "github"] as const)
+      .filter((key) => sources[key])
+      .map((key) => (key === "x" ? "X" : key === "github" ? "GitHub" : "LinkedIn"));
+    const narrowed = enabled.length > 0 && enabled.length < 3;
+    const message = narrowed
+      ? `${text} (search: ${enabled.join(", ")} only)`
+      : text;
+    onSend(message);
     setDraft("");
   }
 
@@ -122,6 +156,41 @@ export function Landing({
         <p className="text-[13px] font-medium text-muted-foreground">
           Ask Path who to introduce you to
         </p>
+
+        <div className="relative z-20 mb-3 flex items-center gap-3">
+          {[
+            { key: "linkedin" as const, Icon: LinkedInIcon, label: "Search LinkedIn" },
+            { key: "x" as const, Icon: XIcon, label: "Search X" },
+            { key: "github" as const, Icon: GithubIcon, label: "Search GitHub" },
+          ].map(({ key, Icon, label }) => {
+            const on = sources[key];
+            // The last-lit source can't be turned off — otherwise Path has
+            // nowhere to search. Cursor + title hint at why.
+            const lastLit = on && Object.values(sources).filter(Boolean).length === 1;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  if (lastLit) return;
+                  setSources((prev) => ({ ...prev, [key]: !prev[key] }));
+                }}
+                aria-pressed={on}
+                aria-label={label}
+                title={lastLit ? `${label} (keep at least one source on)` : label}
+                className={`relative z-20 grid size-12 place-items-center rounded-full transition-all active:scale-[0.95] ${
+                  on
+                    ? `liquid-purple text-white shadow-[0_2px_10px_-2px_rgb(99_85_255_/_0.6)] ${
+                        lastLit ? "cursor-not-allowed" : "cursor-pointer"
+                      }`
+                    : "cursor-pointer bg-foreground/[0.06] text-foreground/40 hover:bg-foreground/[0.12] hover:text-foreground/70"
+                }`}
+              >
+                <Icon className="size-[18px]" />
+              </button>
+            );
+          })}
+        </div>
 
         <form
           className="w-full"
