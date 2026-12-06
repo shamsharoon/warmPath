@@ -23,20 +23,117 @@ const FOLLOW_UPS = ["Draft the ask", "Why this route?", "Who else could help?"];
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 
 // While an Autumn tool runs, its latest progress snapshot sits in
-// part.output: { researching, stage, found } (agent/lib/autumn-run.ts).
-function runningDetail(part: EveToolPart): string {
-  const progress = part.output as { researching?: boolean; stage?: string | null; found?: number } | undefined;
-  if (!progress?.researching) {
-    return "";
+// part.output (ResearchProgress in agent/lib/autumn-run.ts).
+type ResearchProgress = {
+  researching: true;
+  startedAt: number | null;
+  activity: string[];
+  found: number;
+  preview?: { title: string; detail: string | null }[];
+};
+
+function researchProgress(part: EveToolPart): ResearchProgress | null {
+  const output = part.output as Partial<ResearchProgress> | undefined;
+  if (!output?.researching || !Array.isArray(output.activity)) {
+    return null;
   }
-  const pieces: string[] = [];
-  if (progress.stage) {
-    pieces.push(progress.stage);
+  return output as ResearchProgress;
+}
+
+// Seconds since `from`, ticking once a second.
+function useElapsed(from: number): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return Math.max(0, Math.floor((now - from) / 1000));
+}
+
+function clock(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const rest = String(seconds % 60).padStart(2, "0");
+  return `${minutes}:${rest}`;
+}
+
+function hostAndPath(text: string): string {
+  try {
+    const url = new URL(text);
+    return `${url.hostname.replace(/^www\./, "")}${url.pathname.replace(/\/$/, "")}`;
+  } catch {
+    return text;
   }
-  if (progress.found) {
-    pieces.push(`${progress.found} found so far`);
+}
+
+// The live view under a running Autumn step: what it is doing right now,
+// the last few things it did, and whoever it has found so far.
+function LiveResearch({ progress }: { progress: ResearchProgress | null }) {
+  const lines = progress?.activity ?? [];
+  const recent = lines.slice(-3);
+  const preview = (progress?.preview ?? []).slice(0, 5);
+  if (recent.length === 0 && preview.length === 0) {
+    return null;
   }
-  return pieces.join(" · ");
+  return (
+    <div className="ml-[22px] mt-1.5 flex flex-col gap-1.5 border-l border-border pl-3">
+      <div className="flex flex-col gap-0.5">
+        <AnimatePresence initial={false}>
+          {recent.map((line, index) => (
+            <motion.p
+              key={`${lines.length - recent.length + index}-${line}`}
+              initial={{ opacity: 0, y: 3 }}
+              animate={{ opacity: index === recent.length - 1 ? 0.85 : 0.45, y: 0 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              className="text-[12px] leading-snug text-muted-foreground"
+            >
+              {line}
+            </motion.p>
+          ))}
+        </AnimatePresence>
+      </div>
+      {preview.length > 0 ? (
+        <div className="flex flex-col gap-1">
+          <AnimatePresence initial={false}>
+            {preview.map((item) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, ease: EASE }}
+                className="flex items-baseline gap-1.5 text-[12.5px]"
+              >
+                <UserRound className="size-3 shrink-0 translate-y-0.5 text-muted-foreground" />
+                <span className="font-medium">{item.title}</span>
+                {item.detail ? (
+                  <span className="truncate text-muted-foreground">{hostAndPath(item.detail)}</span>
+                ) : null}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function RunningStep({ label, progress }: { label: string; progress: ResearchProgress | null }) {
+  // Before the first snapshot there is no start time; count from mount.
+  const [mountedAt] = useState(() => Date.now());
+  const elapsed = useElapsed(progress?.startedAt ?? mountedAt);
+  const found = progress?.found ?? 0;
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-center gap-2 text-[13px]">
+        <Search className="size-3.5 text-muted-foreground" />
+        <span>
+          <span className="path-shimmer font-medium">{label}…</span>
+          <span className="tabular-nums text-foreground/40"> · {clock(elapsed)}</span>
+          {found > 0 ? <span className="text-foreground/40"> · {found} found</span> : null}
+        </span>
+      </div>
+      <LiveResearch progress={progress} />
+    </div>
+  );
 }
 
 function toolDetail(part: EveToolPart): string {
@@ -54,28 +151,22 @@ function ToolStep({ part }: { part: EveToolPart }) {
   const done = part.state === "completed";
   const failed = part.state === "failed" || part.state === "rejected";
   const detail = toolDetail(part);
+  if (!done && !failed) {
+    return <RunningStep label={step.running} progress={researchProgress(part)} />;
+  }
   return (
     <div className="flex items-center gap-2 text-[13px]">
       {done ? (
         <Check className="size-3.5 text-muted-foreground" />
-      ) : failed ? (
-        <X className="size-3.5 text-destructive" />
       ) : (
-        <Search className="size-3.5 text-muted-foreground" />
+        <X className="size-3.5 text-destructive" />
       )}
       {done || failed ? (
         <span className="text-muted-foreground">
           {failed ? `${step.running} failed` : step.done}
           {detail ? <span className="text-foreground/40"> · {detail}</span> : null}
         </span>
-      ) : (
-        <span>
-          <span className="path-shimmer font-medium">{step.running}…</span>
-          {runningDetail(part) ? (
-            <span className="text-foreground/40"> · {runningDetail(part)}</span>
-          ) : null}
-        </span>
-      )}
+      ) : null}
     </div>
   );
 }

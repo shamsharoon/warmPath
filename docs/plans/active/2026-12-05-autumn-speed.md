@@ -21,6 +21,9 @@ Autumn searches took 30s to almost 5 minutes, and the user saw nothing until the
 - [x] 3. Every Autumn tool yields `{ researching, stage, found }` while it runs. Proof: live `find_people_for_goal` (3 people) through `eve dev`: first update at 1.9s, 3 rows at 29.9s, done at 31.5s, 16 credits.
 - [x] 4. `get_warm_lead` looks up both people at the same time. Proof: live run from saved people, done in 1.9s. Not yet run with two Autumn lookups at once.
 - [ ] 5. Chat shows the stage and "N found so far" (built in `chat-panel.tsx`). Proof: hand check in the browser.
+- [x] 7. Live activity feed (Autumn's thoughts and searches from `GET /task/{id}/stream?verbose=1`), a ticking timer, and names as they land, in the chat. Proof: live runs below, lines every 2–15s.
+- [x] 8. Early finish: return and stop Autumn once three quarters of the rows are saved. Smaller first batches (3 people, 3 connectors, 5 contacts), "find more" with `moreFromTaskId`. Proof: people search 27.8s / 7 credits (was 38s / 16); find-more 26.4s / 7 credits, no repeats.
+- [x] 9. Tell Autumn where to look and to save rows as soon as they are filled; the connector brief asks for one solid source per hop instead of every column in depth. Proof: route search Vincent → Julian 66s / 17 credits (was 78–231s / 24–35).
 - [ ] 6. On branch `brand-deals`: `find_brand_deals` yields partial brands as `preview` and the stage draws them while research runs. Patch kept outside the repo; apply after `brand-deals` merges `main`.
 
 ## Decision Log
@@ -30,7 +33,13 @@ Autumn searches took 30s to almost 5 minutes, and the user saw nothing until the
 
 - 2026-12-05: built on `main` in worktree `warmPath-autumn-speed`, not on `brand-deals`, so merging to `main` does not pull in brand-deals work that is still waiting on a hand check.
 
+- 2026-12-05: Return once 75% of the asked rows are saved and stop Autumn (Shams: don't wait on the last row). 4 of 5, 3 of 3, 3 of 4.
+- 2026-12-05: "Find more" is a new task with an "already found" list, not `continue` (see Surprises).
+
 ## Surprises
+
+- While a task runs, `GET /task/{id}` returns no events; they appear only at the end. The live feed needs `/stream?verbose=1` (Autumn calls it legacy, so it could go away; the runner falls back to polling the state).
+- After we stop a task early, a `continue` message stays queued forever and `/execute` answers `task_executing`. So "find more" starts a new task that skips the people already found.
 
 - Autumn can shrink the row list mid-run (22 → 5 on `magpie`).
 

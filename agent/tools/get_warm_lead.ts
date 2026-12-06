@@ -1,6 +1,6 @@
 import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
-import { researching, researchWithProgress } from "../lib/autumn-run";
+import { previewColumns, researching, researchWithProgress } from "../lib/autumn-run";
 import { resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
@@ -12,7 +12,7 @@ import { meOrSignedIn } from "../lib/me";
 // background task: Autumn takes minutes.
 export default defineWorkflowTool({
   description:
-    "Find the warmest route from the requester to a target person: a default recommendation, alternatives, and leads that need verifying, each with evidence. Checks saved relationships first (free). If none gives a route, researches with Autumn (several minutes, costs credits) and saves what it finds. People can be given by name only.",
+    "Find the warmest route from the requester to a target person: a default recommendation, alternatives, and leads that need verifying, each with evidence. Checks saved relationships first (free). If none gives a route, researches with Autumn (about a minute, costs credits) and saves what it finds. People can be given by name only.",
   inputSchema: z.object({
     requester: personInputSchema
       .optional()
@@ -27,7 +27,7 @@ export default defineWorkflowTool({
       .int()
       .min(1)
       .max(10)
-      .default(5)
+      .default(3)
       .describe("How many possible connectors Autumn should look for."),
     refresh: z
       .boolean()
@@ -37,7 +37,7 @@ export default defineWorkflowTool({
   async *task(input, ctx) {
     "use workflow";
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
-    yield researching("finding both people");
+    yield researching("Finding both people");
     // Both lookups at once: each can be its own Autumn search.
     const [requester, target] = await Promise.all([
       resolvePerson(meOrSignedIn(ctx, input.requester), ctx.abortSignal),
@@ -53,7 +53,11 @@ export default defineWorkflowTool({
     }
 
     const brief = await buildBrief(requester, target, input.maxConnectors);
-    const run = yield* researchWithProgress(brief, ctx.abortSignal);
+    const run = yield* researchWithProgress(
+      { start: brief },
+      ctx.abortSignal,
+      previewColumns("connector_name", "connector_profile_url"),
+    );
     const rawRows = run.rows.map((row) => row.raw);
     const result = await saveAndRank(rawRows, requester, target, topic);
     return {

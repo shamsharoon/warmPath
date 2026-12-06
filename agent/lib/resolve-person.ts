@@ -36,7 +36,7 @@ export async function resolvePerson(
     lines.push(`What we know about them: ${person.hint}.`);
   }
   lines.push(
-    "Prefer their GitHub profile, then LinkedIn, then a personal site. Return exactly one person, the most likely match.",
+    "Prefer their GitHub profile, then LinkedIn, then a personal site. Return exactly one person, the most likely match. Save the row as soon as you find them.",
   );
   const run = await runAutumnTask(
     {

@@ -69,13 +69,18 @@ export default defineWorkflowTool({
     if (person.hint) {
       lines.push(`What we know about them: ${person.hint}.`);
     }
-    lines.push("Return exactly one row, for this person. Leave a cell empty when no public source supports it.");
+    lines.push(
+      "Return exactly one row, for this person. Leave a cell empty when no public source supports it.",
+      "Where to look: start from their profile page, then LinkedIn and GitHub. Save the row as soon as the main cells are filled.",
+    );
     const run = yield* researchWithProgress(
       {
-        prompt: lines.join("\n"),
-        schema: COLUMNS,
-        schemaOrder: COLUMN_NAMES,
-        targetCount: 1,
+        start: {
+          prompt: lines.join("\n"),
+          schema: COLUMNS,
+          schemaOrder: COLUMN_NAMES,
+          targetCount: 1,
+        },
       },
       ctx.abortSignal,
     );

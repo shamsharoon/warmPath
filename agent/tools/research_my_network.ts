@@ -2,7 +2,8 @@ import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
 import type { AutumnRow } from "@/features/autumn/types";
 import type { Claim } from "@/features/research/db/dbUtils";
-import { researching, researchWithProgress } from "../lib/autumn-run";
+import { alreadyFound } from "../lib/already-found";
+import { previewColumns, researching, researchWithProgress } from "../lib/autumn-run";
 import { cellText, resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
@@ -55,21 +56,25 @@ export default defineWorkflowTool({
       .int()
       .min(1)
       .max(25)
-      .default(10)
-      .describe("How many contacts the user wants."),
+      .default(5)
+      .describe("How many contacts the user wants (or how many more, with moreFromTaskId)."),
+    moreFromTaskId: z
+      .string()
+      .optional()
+      .describe("The autumnTaskId of an earlier network search. The new search skips the people it found and returns only new ones."),
     refresh: z
       .boolean()
       .default(false)
       .describe("Research again even if enough contacts are saved. Costs credits."),
   }),
-  async *task({ me, maxPeople, refresh }, ctx) {
+  async *task({ me, maxPeople, refresh, moreFromTaskId }, ctx) {
     "use workflow";
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
-    yield researching("finding your profile");
+    yield researching("Finding your profile");
     const given = meOrSignedIn(ctx, me);
     const user = await resolvePerson(given, ctx.abortSignal);
 
-    if (!refresh) {
+    if (!refresh && !moreFromTaskId) {
       const saved = await readSavedContacts(user.profileUrl);
       if (saved.length >= maxPeople) {
         return { me: user, fromSaved: true, contacts: saved.slice(0, maxPeople) };
@@ -85,19 +90,27 @@ export default defineWorkflowTool({
     }
     lines.push(
       "Count shared repositories and commits, co-authored papers, hackathon teams, shared employers with overlapping dates, classes or labs, and events where both spoke. Prefer the strongest and most recent evidence. Every row must cite a public source that names both people. Do not include the person themselves.",
+      "Where to look: start from their profile, then GitHub (repos they share with others, contributors) and LinkedIn (shared employers and schools). Run one wave of searches, then save each person as soon as their row is filled. Do not re-check saved rows.",
     );
-    const run = yield* researchWithProgress(
-      {
+    if (moreFromTaskId) {
+      lines.push(await alreadyFound(moreFromTaskId, "person_name", "person_profile_url"));
+    }
+    const spec = {
+      start: {
         prompt: lines.join("\n"),
         schema: COLUMNS,
         schemaOrder: COLUMN_NAMES,
         targetCount: maxPeople,
       },
+    };
+    const run = yield* researchWithProgress(
+      spec,
       ctx.abortSignal,
+      previewColumns("person_name", "evidence"),
     );
 
     const saved = await saveContacts(user, run.rows);
-    return { me: user, fromSaved: false, creditsUsed: run.creditsUsed, ...saved };
+    return { me: user, fromSaved: false, autumnTaskId: run.taskId, creditsUsed: run.creditsUsed, ...saved };
   },
 });
 

@@ -8,6 +8,7 @@ import {
   AutumnRateLimitedError,
   type AutumnFailure,
 } from "./errors";
+import { toActivity, type AutumnActivity } from "./activity";
 import { rawRowSchema, toAutumnRow } from "./rows";
 import type {
   AutumnCredits,
@@ -52,8 +53,27 @@ export type AutumnClient = {
     cursor: string | null,
   ): Promise<Result<AutumnRowsPage, AutumnFailure>>;
   stopTask(taskId: string): Promise<Result<void, AutumnFailure>>;
+  // Reads Autumn's live event feed after lastEventId (null: from the start)
+  // for up to maxWaitMs. Returns soon after the first new activity, so a
+  // caller can show it at once and call again.
+  readActivity(
+    taskId: string,
+    lastEventId: string | null,
+    maxWaitMs: number,
+  ): Promise<Result<AutumnActivityRead, AutumnFailure>>;
   getCredits(): Promise<Result<AutumnCredits, AutumnFailure>>;
 };
+
+export type AutumnActivityRead = {
+  activity: AutumnActivity[];
+  lastEventId: string | null;
+  // Autumn closed the feed: the turn ended.
+  done: boolean;
+};
+
+// After the first new line, wait this long for more before returning, so a
+// burst of events comes back as one read.
+const ACTIVITY_SETTLE_MS = 800;
 
 export function getAutumnClient(): Result<AutumnClient, NotConnectedError> {
   const apiKey = serverEnv.AUTUMN_API_KEY;
@@ -352,6 +372,102 @@ function createAutumnClient(apiKey: string): AutumnClient {
         return Err(stopped.val);
       }
       return Ok.EMPTY;
+    },
+
+    async readActivity(taskId, lastEventId, maxWaitMs) {
+      const controller = new AbortController();
+      const headers: Record<string, string> = {
+        "X-API-Key": apiKey,
+        Accept: "text/event-stream",
+      };
+      if (lastEventId !== null) {
+        headers["Last-Event-ID"] = lastEventId;
+      }
+
+      const activity: AutumnActivity[] = [];
+      let latestId = lastEventId;
+      let done = false;
+      let deadline = Date.now() + maxWaitMs;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+
+      try {
+        const response = await fetch(
+          `${BASE_URL}${taskPath(taskId, "stream")}?verbose=1`,
+          { headers, signal: controller.signal },
+        );
+        if (!response.ok || response.body === null) {
+          const text = await response.text();
+          return Err(toFailure(response.status, parseJson(text), response.headers.get("retry-after")));
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let event = "";
+        let id: string | null = null;
+
+        for (;;) {
+          const left = deadline - Date.now();
+          if (left <= 0) {
+            break;
+          }
+          const timeout = new Promise<"timeout">((resolve) => {
+            timer = setTimeout(() => resolve("timeout"), left);
+          });
+          const next = await Promise.race([reader.read(), timeout]);
+          clearTimeout(timer);
+          if (next === "timeout") {
+            break;
+          }
+          if (next.done) {
+            done = true;
+            break;
+          }
+
+          buffer += decoder.decode(next.value, { stream: true });
+          let newline = buffer.indexOf("\n");
+          while (newline !== -1) {
+            const line = buffer.slice(0, newline).replace(/\r$/, "");
+            buffer = buffer.slice(newline + 1);
+            newline = buffer.indexOf("\n");
+
+            if (line.startsWith("id:")) {
+              id = line.slice(3).trim();
+            } else if (line.startsWith("event:")) {
+              event = line.slice(6).trim();
+            } else if (line.startsWith("data:")) {
+              if (event === "done") {
+                done = true;
+              }
+              const data = parseJson(line.slice(5));
+              if (data !== null && typeof data === "object") {
+                const item = toActivity(event, data as Record<string, unknown>);
+                if (item !== null) {
+                  activity.push(item);
+                  deadline = Math.min(deadline, Date.now() + ACTIVITY_SETTLE_MS);
+                }
+              }
+            } else if (line === "") {
+              // End of one event: it is now safe to resume after it.
+              if (id !== null) {
+                latestId = id;
+              }
+              event = "";
+              id = null;
+            }
+          }
+          if (done) {
+            break;
+          }
+        }
+      } catch (cause) {
+        return Err(new AutumnError(cause, "Could not read Autumn's live feed.", { retryable: true }));
+      } finally {
+        clearTimeout(timer);
+        controller.abort();
+      }
+
+      return Ok({ activity, lastEventId: latestId, done });
     },
 
     async getCredits() {

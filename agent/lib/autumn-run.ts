@@ -8,89 +8,144 @@ import type { AutumnRow, AutumnStartInput } from "@/features/autumn/types";
 import { autumn } from "./autumn";
 
 // Runs one Autumn task from start to rows, inside a workflow tool body.
-// Autumn has no webhooks, so each check long-polls: Autumn holds the request
-// until the task changes (up to WAIT_SECONDS), so new rows and "done" are
-// seen the moment they happen with no sleep between checks. Each check is a
-// step, so replays reuse its result.
 //
-// streamAutumnTask yields the rows found so far after every check, so a tool
-// can show them while the research keeps going. There is no time limit:
-// the task runs until Autumn finishes or the user cancels.
+// Each check reads Autumn's live event feed for a few seconds and comes back
+// as soon as Autumn does something (a thought, a search, saved rows), so the
+// tool can show it at once. Each check is a step, so replays reuse its
+// result. If the feed fails, the check long-polls the task state instead.
+//
+// Rows are read whenever Autumn saves some. Once there are `enough`, the run
+// stops Autumn and returns: the last row or two often take as long as the
+// rest. There is no time limit otherwise: the task runs until Autumn
+// finishes, the rows are enough, or the user cancels.
 
-const WAIT_SECONDS = 25; // the client times out at 30s
+const FEED_WAIT_MS = 20_000;
+const STATE_WAIT_SECONDS = 25; // the client times out at 30s
+const ACTIVITY_LINES = 6;
+// Without a count from the caller, stop at three quarters of the rows asked
+// for: 4 of 5, 3 of 4, 8 of 10.
+const ENOUGH_SHARE = 0.75;
 
 export type AutumnRunResult = {
   taskId: string;
   rows: AutumnRow[];
   creditsUsed: number;
+  // True when the run stopped Autumn early because it had enough rows.
+  stoppedEarly: boolean;
 };
 
 export type AutumnProgress = {
   taskId: string;
-  // Autumn's one-word stage, such as "researching".
-  stage: string | null;
+  startedAt: number;
+  // The latest lines of what Autumn is doing, oldest first.
+  activity: string[];
   // Every row so far. Autumn can drop or rewrite rows mid-run, so this
   // replaces the previous list; it is not new rows only.
   rows: AutumnRow[];
-  creditsUsed: number;
 };
 
+// `enough`: return once this many rows are saved (default: three quarters
+// of targetCount).
+//
+// There is no continue variant on purpose: once a run stops Autumn early,
+// Autumn leaves a follow-up message queued forever (seen 2026-12-05). For
+// "find more", start a new task that skips the earlier rows (readTaskRows).
+export type AutumnRunSpec = { start: AutumnStartInput; enough?: number };
+
 export async function* streamAutumnTask(
-  input: AutumnStartInput,
+  spec: AutumnRunSpec,
   signal: AbortSignal,
 ): AsyncGenerator<AutumnProgress, AutumnRunResult> {
-  const { taskId } = await startStep(input);
-  yield { taskId, stage: "starting", rows: [], creditsUsed: 0 };
-
+  const { taskId, startedAt } = await startStep(spec.start);
+  const enough = spec.enough ?? Math.max(1, Math.ceil(spec.start.targetCount * ENOUGH_SHARE));
   let rows: AutumnRow[] = [];
-  let rowCount = 0;
+
+  const activity: string[] = ["Starting Autumn"];
+  yield { taskId, startedAt, activity: [...activity], rows };
+
+  let lastEventId: string | null = null;
+  let savedRows = rows.length;
   for (;;) {
     if (signal.aborted) {
       await stopStep(taskId);
       throw new Error("Autumn research was cancelled.");
     }
 
-    const status = await stateStep(taskId);
-    if (status.done) {
-      if (status.state !== "completed") {
-        throw new Error(
-          `Autumn research ${status.state}: ${status.error ?? "no reason given"}.`,
-        );
+    const feed = await feedStep(taskId, lastEventId);
+    let turnEnded = false;
+    if (feed === null) {
+      // No live feed: fall back to waiting on the task state.
+      const status = await stateStep(taskId, STATE_WAIT_SECONDS);
+      turnEnded = status.done;
+      if (status.rows !== savedRows) {
+        savedRows = status.rows;
+        rows = await rowsStep(taskId);
       }
-      const finalRows = await rowsStep(taskId);
-      return { taskId, rows: finalRows, creditsUsed: status.creditsUsed };
+    } else {
+      lastEventId = feed.lastEventId;
+      turnEnded = feed.done;
+      for (const item of feed.activity) {
+        if (activity[activity.length - 1] !== item.text) {
+          activity.push(item.text);
+        }
+        if (item.kind === "saved" && item.rows !== savedRows) {
+          savedRows = item.rows;
+          rows = await rowsStep(taskId);
+        }
+      }
+      while (activity.length > ACTIVITY_LINES) {
+        activity.shift();
+      }
     }
 
-    if (status.rows !== rowCount) {
-      rows = await rowsStep(taskId);
-      rowCount = status.rows;
+    if (turnEnded) {
+      const status = await stateStep(taskId, STATE_WAIT_SECONDS);
+      if (status.done) {
+        if (status.state !== "completed") {
+          throw new Error(
+            `Autumn research ${status.state}: ${status.error ?? "no reason given"}.`,
+          );
+        }
+        const finalRows = await rowsStep(taskId);
+        return { taskId, rows: finalRows, creditsUsed: status.creditsUsed, stoppedEarly: false };
+      }
     }
-    yield { taskId, stage: status.message, rows, creditsUsed: status.creditsUsed };
+
+    if (rows.length >= enough) {
+      await stopStep(taskId);
+      const status = await stateStep(taskId, 0);
+      return { taskId, rows, creditsUsed: status.creditsUsed, stoppedEarly: true };
+    }
+
+    yield { taskId, startedAt, activity: [...activity], rows };
   }
 }
 
-// What an Autumn tool yields while it works. The chat reads `stage` and
-// `found`; a tool can add a `preview` of its own output, built from the rows
-// so far (brand deals does, so the stage fills in live).
-export type ResearchProgress<Preview = undefined> = {
+// What an Autumn tool yields while it works. The chat shows `activity`, a
+// timer from `startedAt`, and `found`; `preview` is a short list of what was
+// found so far (names and one detail), or a tool's own output shape.
+export type ResearchProgress<Preview = PreviewItem[]> = {
   researching: true;
-  stage: string | null;
+  startedAt: number | null;
+  activity: string[];
   found: number;
   preview?: Preview;
 };
 
-export function researching(stage: string): ResearchProgress {
-  return { researching: true, stage, found: 0 };
+export type PreviewItem = { title: string; detail: string | null };
+
+export function researching(line: string): ResearchProgress {
+  return { researching: true, startedAt: null, activity: [line], found: 0 };
 }
 
 // Use with yield* in a tool body: yields progress after every check and
 // evaluates to the finished run.
-export async function* researchWithProgress<Preview = undefined>(
-  input: AutumnStartInput,
+export async function* researchWithProgress<Preview = PreviewItem[]>(
+  spec: AutumnRunSpec,
   signal: AbortSignal,
   toPreview?: (rows: AutumnRow[]) => Preview,
 ): AsyncGenerator<ResearchProgress<Preview>, AutumnRunResult> {
-  const stream = streamAutumnTask(input, signal);
+  const stream = streamAutumnTask(spec, signal);
   for (;;) {
     const next = await stream.next();
     if (next.done) {
@@ -98,7 +153,8 @@ export async function* researchWithProgress<Preview = undefined>(
     }
     const progress: ResearchProgress<Preview> = {
       researching: true,
-      stage: next.value.stage,
+      startedAt: next.value.startedAt,
+      activity: next.value.activity,
       found: next.value.rows.length,
     };
     if (toPreview && next.value.rows.length > 0) {
@@ -113,7 +169,7 @@ export async function runAutumnTask(
   input: AutumnStartInput,
   signal: AbortSignal,
 ): Promise<AutumnRunResult> {
-  const stream = streamAutumnTask(input, signal);
+  const stream = streamAutumnTask({ start: input }, signal);
   for (;;) {
     const next = await stream.next();
     if (next.done) {
@@ -142,17 +198,34 @@ async function startStep(input: AutumnStartInput) {
   if (started.err) {
     throw toStepError(started.val);
   }
-  return { taskId: started.val.taskId };
+  // Clocks belong in steps: the workflow body must replay the same way.
+  return { taskId: started.val.taskId, startedAt: Date.now() };
 }
 
-async function stateStep(taskId: string) {
+// Null when the live feed can't be read; the caller then polls the state.
+async function feedStep(taskId: string, lastEventId: string | null) {
   "use step";
   const client = await autumn();
-  const state = await client.getState(taskId, WAIT_SECONDS);
+  const read = await client.readActivity(taskId, lastEventId, FEED_WAIT_MS);
+  if (read.err) {
+    return null;
+  }
+  return read.val;
+}
+
+async function stateStep(taskId: string, waitSeconds: number) {
+  "use step";
+  const client = await autumn();
+  const state = await client.getState(taskId, waitSeconds);
   if (state.err) {
     throw toStepError(state.val);
   }
   return state.val;
+}
+
+// The rows of an earlier task, for "find more" searches that skip them.
+export async function readTaskRows(taskId: string) {
+  return rowsStep(taskId);
 }
 
 async function rowsStep(taskId: string) {
@@ -169,4 +242,28 @@ async function stopStep(taskId: string) {
   "use step";
   const client = await autumn();
   await client.stopTask(taskId);
+}
+
+// A preview mapper for the chat: one line per row, from two columns.
+export function previewColumns(titleColumn: string, detailColumn: string) {
+  return (rows: AutumnRow[]): PreviewItem[] => {
+    const items: PreviewItem[] = [];
+    for (const row of rows) {
+      const title = cellString(row, titleColumn);
+      if (title === null) {
+        continue;
+      }
+      items.push({ title, detail: cellString(row, detailColumn) });
+    }
+    return items;
+  };
+}
+
+function cellString(row: AutumnRow, column: string): string | null {
+  const value = row.cells[column];
+  if (value === null || value === undefined) {
+    return null;
+  }
+  const text = Array.isArray(value) ? value.join(", ") : String(value);
+  return text.trim() === "" ? null : text.trim();
 }

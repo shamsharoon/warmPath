@@ -151,13 +151,17 @@ function buildPrompt(input: ConnectorBriefInput): string {
   }
   lines.push("");
   lines.push(
-    "For every connector row, research both hops in depth and fill every evidence column you can with cited public sources:",
+    "Each connector row needs at least one solid, cited piece of evidence for each hop. Fill other evidence columns only when you find them on the way; do not go looking for every kind:",
   );
   lines.push("- `r2c_*` columns: evidence between the requester and this connector.");
   lines.push("- `c2t_*` columns: evidence between this connector and the target.");
   lines.push("");
   lines.push(
-    "Check LinkedIn first for every person: /in/ profile pages, work history, endorsements, posts, article shares, visible likes and comments. Only after you have exhausted what LinkedIn says, pull from other public surfaces: X/Twitter and Bluesky (replies, reposts, quote tweets, visible likes), GitHub (co-contributed repos, PR reviews, issue threads), personal sites and blogs, conference and meetup pages, podcast transcripts, YouTube appearances, Hacker News and Reddit threads, Devpost and Hackathon project pages, academic papers and co-author lists, Stack Overflow, press releases, podcast guest lists, and public endorsements or testimonials.",
+    "Where to look: start with GitHub (shared repos and contributors) and LinkedIn (shared employers, schools, and teams) for both people. Use other public sources (Devpost, conference pages, papers, personal sites, X) only for a hop that still has no evidence.",
+  );
+  lines.push("");
+  lines.push(
+    "Work fast: run one wave of searches, then save each connector as soon as both hops have evidence. Do not re-check saved rows.",
   );
   lines.push("");
   lines.push(
