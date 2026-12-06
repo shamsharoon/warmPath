@@ -591,6 +591,8 @@ export function Workspace({ me }: { me: Me }) {
     update({ networkId: search.networkId, excluded: [] });
     setInspected(null);
     setFocus(null);
+    // Path's last reply goes too, so its panel closes with the rest.
+    setDismissedNotice(noticeKey);
   }
 
   // Pre-interaction state: nothing has entered the stage yet. Flips on the
