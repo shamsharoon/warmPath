@@ -1,0 +1,189 @@
+{
+  "niche": "AI developer tools / build-with-AI tutorials (AI video editor CutOS, 'cursor for figma', hackathon builds; ex-Composio/Shopify SWE)",
+  "brands": [
+    {
+      "brand": "Assembly",
+      "posts": [
+        {
+          "url": "https://www.youtube.com/watch?v=17AqxYKfZuo",
+          "date": "2026-10-05",
+          "title": "Lovable Alternative | Best Tools for Building Apps With AI",
+          "creator": {
+            "name": "Consumer Research Studios",
+            "audience": "132K subscribers",
+            "profileUrl": "https://www.youtube.com/@CSR"
+          },
+          "platform": "YouTube",
+          "disclosure": "Includes paid promotion; This video is sponsored by Assembly. The link in the description is a sponsored link and supports the channel at no additional cost to you. (Also: 'a big thanks to Assembly Force sponsoring this one'; 'Partner Affiliate Links Included'; 'This video is supported by Assembly, but our content remains completely independent. Some links are affiliate links...')"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=lnlLL1voLWk",
+          "date": "2026-08",
+          "title": "Build Apps with Assembly's AI App Builder",
+          "creator": {
+            "name": "Chloë Forbes-Kindlen",
+            "audience": "6.5K subscribers",
+            "profileUrl": "https://www.youtube.com/@chloeforbesk"
+          },
+          "platform": "YouTube",
+          "disclosure": "sponsored by"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=rFwqF7coGPs",
+          "date": "2026-12",
+          "title": "Best Vibe Coding Tools for Client Work | Assembly Studio vs Lovable",
+          "creator": {
+            "name": "Consumer Research Studios",
+            "audience": "132K subscribers",
+            "profileUrl": "https://www.youtube.com/@CSR"
+          },
+          "platform": "YouTube",
+          "disclosure": "Thanks to Assembly for sponsoring this video."
+        }
+      ],
+      "contact": {
+        "name": "Priya White",
+        "role": "Account Executive, Influencer Marketing",
+        "profileUrl": "https://www.linkedin.com/in/priya-white-860a3817a"
+      },
+      "brandUrl": "https://assembly.com/",
+      "fitReason": "Shams' AI-tool and app-building tutorials match Assembly Studio's app-builder sponsorships to small/mid dev creators.",
+      "creatorProgramUrl": "https://assembly.com/affiliates-program"
+    },
+    {
+      "brand": "ElevenLabs",
+      "posts": [
+        {
+          "url": "https://www.youtube.com/watch?v=elB-r9qKK2g",
+          "date": "2026-02-12",
+          "title": "ElevenLabs Just Destroyed the Competition | INSANE Summit 2026 Announcements",
+          "creator": {
+            "name": "Mike Russell",
+            "audience": "434K subscribers",
+            "profileUrl": "https://www.youtube.com/@MikeRussell"
+          },
+          "platform": "YouTube",
+          "disclosure": "Includes paid promotion; This video is sponsored by ElevenLabs. Opinions and interpretations in this video are my own."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=Jent75vMXo0",
+          "date": "2026-11-19",
+          "title": "You're Only Using 10% of ElevenLabs",
+          "creator": {
+            "name": "Tim Harris AI",
+            "audience": "78.4K subscribers",
+            "profileUrl": "https://www.youtube.com/@TimHarrisAI"
+          },
+          "platform": "YouTube",
+          "disclosure": "Disclosure: This video is sponsored by ElevenLabs and includes paid promotion. [#ad] [#ElevenCreativePartner] [Includes paid promotion]"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=_iUmbS8lJaQ",
+          "date": "2026-10-08",
+          "title": "I Cloned My Voice With ElevenLabs… It Sounds Too Real",
+          "creator": {
+            "name": "Joey Edits",
+            "audience": "245K",
+            "profileUrl": "https://www.youtube.com/@Joeyedits_"
+          },
+          "platform": "YouTube",
+          "disclosure": "Includes paid promotion; This video is sponsored by ElevenLabs."
+        }
+      ],
+      "contact": {
+        "name": "Dustin Blank",
+        "role": "Partnerships",
+        "profileUrl": "https://www.linkedin.com/in/dustin-blank"
+      },
+      "brandUrl": "https://elevenlabs.io/",
+      "fitReason": "Shams' AI dev-tool content (voice/video tooling like CutOS) sits in ElevenLabs' AI-creator sponsorship niche of small/mid YouTube channels.",
+      "creatorProgramUrl": "https://elevenlabs.io/cpp"
+    },
+    {
+      "brand": "Notion",
+      "posts": [
+        {
+          "url": "https://www.youtube.com/watch?v=_Ic9cJIT0BY",
+          "date": null,
+          "title": "Notion for Content Creators | My Workflow",
+          "creator": {
+            "name": "Anna Lenkovska",
+            "audience": "6.5K subscribers",
+            "profileUrl": "https://www.youtube.com/@AnnaLenkovska"
+          },
+          "platform": "YouTube",
+          "disclosure": "I want to say this video is sponsored by notion"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DgQBz6iRs9p/",
+          "title": "Try Notion: spend more time making videos",
+          "platform": "Instagram",
+          "date": "2026-11-23",
+          "disclosure": "sponsored by Notion",
+          "creator": {
+            "name": "@createdbychantal8",
+            "profileUrl": "https://www.instagram.com/createdbychantal8/",
+            "audience": null
+          }
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=kaspSoqXCKU",
+          "date": "2026-03",
+          "title": "I Spent 5 Years Using Notion - Here's How 3.0 Changed Everything",
+          "creator": {
+            "name": "ark.curate",
+            "audience": "15.3K subscribers",
+            "profileUrl": "https://www.youtube.com/@ark.curate"
+          },
+          "platform": "YouTube",
+          "disclosure": "This video is sponsored by Notion"
+        }
+      ],
+      "contact": {
+        "name": "Christi Whipple",
+        "role": "Marketing and Partnerships Manager",
+        "profileUrl": "https://www.linkedin.com/in/christiwhipple"
+      },
+      "brandUrl": "https://www.notion.com/",
+      "fitReason": "Shams' AI-workflow and dev-tool content fits Notion's sponsorship of small/mid creator and productivity channels.",
+      "creatorProgramUrl": "https://www.notion.com/become-a-creator"
+    },
+    {
+      "brand": "Lovable",
+      "posts": [
+        {
+          "url": "https://www.youtube.com/watch?v=F2vF7a02cgk",
+          "date": "2026-10-01",
+          "title": "I Turned a Random Idea into a Working App with Lovable AI",
+          "creator": {
+            "name": "Kaylee LaMoine",
+            "audience": "13.7K subscribers",
+            "profileUrl": "https://www.youtube.com/@kayleelamoine"
+          },
+          "platform": "YouTube",
+          "disclosure": "This video is sponsored by Lovable."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=WRUF9hKu9QM",
+          "date": "2026-11",
+          "title": "Did Lovable just replace Developers once and for all...? (Full Beginner Tutorial with Payments & AI)",
+          "creator": {
+            "name": "Sonny Sangha",
+            "audience": "540K subscribers",
+            "profileUrl": "https://www.youtube.com/@SonnySangha"
+          },
+          "platform": "YouTube",
+          "disclosure": "And before we get started, a quick shout out to the team over at Lovable. They're actually sponsoring today's video. But I want you guys to know full transparency that doesn't change my genuine thoughts and opinions here. They've given me full creative freedom and permission to be brutally honest with my experience."
+        }
+      ],
+      "contact": {
+        "name": "Stephanie Toh",
+        "role": "Partner Marketing Lead",
+        "profileUrl": "https://www.linkedin.com/in/stephanietoh"
+      },
+      "brandUrl": "https://lovable.dev/",
+      "fitReason": "Shams builds and documents AI dev tools (CutOS, 'cursor for figma') for an engineer audience, exactly the build-with-AI content Lovable pays small creators like Kaylee LaMoine to make.",
+      "creatorProgramUrl": "https://lovable.dev/partners/affiliates"
+    }
+  ]
+}

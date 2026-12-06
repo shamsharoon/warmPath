@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: No Meta developer token, so no Branded Content Library for now (Shams). For design work, `NEXT_PUBLIC_MOCK_BRAND_DEALS=true` makes "Find brand deals for me" show hardcoded deals (`src/features/paths/brand-deals-mock.json`) with no agent or credits.
+
 - 2026-12-05: Instagram reels play on the card through instagram.com/<path>/embed/ (no key). Real Meta Branded Content Library data needs Meta's `branded_content_search` API with a token and an ID check; findings in `docs/research/meta-branded-content.md` (Shams chose A and C).
 - 2026-12-05: Cards restyled to the shams-design defaults: 2 wide columns, mono section labels with hairlines, fit line clamped to 2 lines, the long paid quote dropped, quieter Draft pitch.
 
