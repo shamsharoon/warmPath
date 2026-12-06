@@ -49,6 +49,33 @@ export function Landing({
 }) {
   const [draft, setDraft] = useState("");
 
+  // Inline ghost completion. Matches the last typed word against any word
+  // in a network person's name. Shows the rest of the name as ghost text
+  // right inside the pill. Tab or Right-arrow accepts.
+  const lastSpace = draft.lastIndexOf(" ");
+  const lastToken = draft.slice(lastSpace + 1);
+  const q = lastToken.trim().toLowerCase();
+  let ghost = ""; // suffix to append after the current input.
+  let matchedName = ""; // full name that owns the suggestion.
+  if (q.length >= 1 && !busy) {
+    for (const person of people) {
+      const name = person.name?.trim();
+      if (!name) continue;
+      const words = name.split(/\s+/);
+      const idx = words.findIndex((w) => w.toLowerCase().startsWith(q));
+      if (idx < 0) continue;
+      const rest = words.slice(idx).join(" ").slice(q.length);
+      if (rest.length === 0) continue;
+      ghost = rest;
+      matchedName = name;
+      break;
+    }
+  }
+  const acceptGhost = () => {
+    if (!matchedName || busy) return;
+    setDraft(draft + ghost);
+  };
+
   useEffect(() => {
     const input = document.getElementById("landing-pill") as HTMLInputElement | null;
     input?.focus();
@@ -105,20 +132,46 @@ export function Landing({
         >
           <div className="path-composer" data-busy={busy || undefined}>
             <div className="flex items-center gap-2 rounded-[17px] bg-card h-14 pr-2 pl-5">
-              <input
-                id="landing-pill"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    submit();
-                  }
-                }}
-                placeholder={`Who do you want to reach, ${owner.name.split(" ")[0]}?`}
-                className="block flex-1 bg-transparent text-[15px] leading-none outline-none placeholder:text-muted-foreground"
-                disabled={busy}
-              />
+              <div className="relative flex-1">
+                {/* Ghost text layer behind the input. Same font metrics so
+                    letters line up; typed portion is transparent so it
+                    doesn't double up on the real input. */}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 flex items-center text-[15px] leading-none"
+                >
+                  <span className="text-transparent">{draft}</span>
+                  {ghost ? (
+                    <span className="text-muted-foreground/70">{ghost}</span>
+                  ) : null}
+                </div>
+                <input
+                  id="landing-pill"
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if ((event.key === "Tab" || event.key === "ArrowRight") && ghost) {
+                      // Right-arrow should only accept when the caret is at the
+                      // end — otherwise the user is just navigating within text.
+                      if (event.key === "ArrowRight") {
+                        const el = event.currentTarget;
+                        if (el.selectionStart !== draft.length) return;
+                      }
+                      event.preventDefault();
+                      acceptGhost();
+                      return;
+                    }
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      submit();
+                    }
+                  }}
+                  placeholder={`Who do you want to reach, ${owner.name.split(" ")[0]}?`}
+                  className="relative block w-full bg-transparent text-[15px] leading-none outline-none placeholder:text-muted-foreground"
+                  disabled={busy}
+                  autoComplete="off"
+                />
+              </div>
               <button
                 type="submit"
                 disabled={!draft.trim() || busy}

@@ -8,7 +8,7 @@ import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { ChatPanel } from "./chat-panel";
-import { ArrowUp, Square, UserRound, Sparkles } from "lucide-react";
+import { ArrowUp, Square, UserRound, Sparkles, UsersRound } from "lucide-react";
 import { companyIdFor } from "./company";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Search } from "./graph";
@@ -126,27 +126,65 @@ function pendingResultFor(
 function BottomComposer({
   busy,
   examples,
+  names,
   onSend,
   onStop,
 }: {
   busy: boolean;
   examples: string[];
+  // Names from the current graph for in-composer autocomplete.
+  names: string[];
   onSend: (message: string) => void;
   onStop: () => void;
 }) {
   const [draft, setDraft] = useState("");
+  const [focused, setFocused] = useState(false);
   function submit(text: string) {
     const trimmed = text.trim();
     if (!trimmed || busy) return;
     onSend(trimmed);
     setDraft("");
   }
+
+  // Suggestion matcher: case-insensitive substring on the last typed word.
+  // Anchors the search on "token" (last whitespace-separated chunk) so
+  // "introduce me to jul" still matches Julian.
+  const lastToken = draft.split(/\s+/).pop() ?? "";
+  const q = lastToken.trim().toLowerCase();
+  const suggestions = q.length >= 2
+    ? [...new Set(names)]
+        .filter((n) => n && n.toLowerCase().includes(q) && n.toLowerCase() !== draft.trim().toLowerCase())
+        .slice(0, 5)
+    : [];
+  const showSuggestions = focused && suggestions.length > 0 && !busy;
   return (
     // Sits in the graph stage, centered on it, so it stays in the middle of
     // the graph when the side panel opens.
     <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex justify-center px-4">
       <div className="pointer-events-auto flex w-full max-w-xl flex-col items-center gap-2.5">
-        {examples.length > 0 ? (
+        {showSuggestions ? (
+          <ul
+            role="listbox"
+            className="flex w-full max-w-md flex-col overflow-hidden rounded-xl border bg-card shadow-lg"
+          >
+            {suggestions.map((name) => (
+              <li key={name}>
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => submit(`Who can introduce me to ${name}?`)}
+                  className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13px] transition hover:bg-foreground/[0.05]"
+                >
+                  <UserRound className="size-3.5 shrink-0 text-brand" />
+                  <span className="truncate">
+                    Introduce me to <span className="font-semibold text-foreground">{name}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {examples.length > 0 && !showSuggestions ? (
           <div className="flex max-w-full flex-wrap justify-center gap-1.5 px-2 pb-1">
             {examples.slice(0, 2).map((example) => {
               const Icon = /teammate|shipped|goal|hackathon|vector/i.test(example) ? Sparkles : UserRound;
@@ -177,7 +215,14 @@ function BottomComposer({
               <input
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setTimeout(() => setFocused(false), 120)}
                 onKeyDown={(event) => {
+                  if (event.key === "Tab" && suggestions[0]) {
+                    event.preventDefault();
+                    submit(`Who can introduce me to ${suggestions[0]}?`);
+                    return;
+                  }
                   if (event.key === "Enter") {
                     event.preventDefault();
                     submit(draft);
@@ -186,6 +231,7 @@ function BottomComposer({
                 placeholder="Ask Path who to reach…"
                 className="block h-9 flex-1 bg-transparent text-[14px] leading-none outline-none placeholder:text-muted-foreground"
                 aria-label="Ask Path"
+                autoComplete="off"
               />
               {busy ? (
                 <button
@@ -478,6 +524,16 @@ export function Workspace({ me }: { me: Me }) {
           ) : null}
         </div>
 
+        {!mockData ? (
+          <Link
+            href="/teammates"
+            aria-label="Find teammates"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
+          >
+            <UsersRound className="size-4" aria-hidden />
+            <span className="hidden sm:inline">Find teammates</span>
+          </Link>
+        ) : null}
         <button
           type="button"
           aria-pressed={mockData}
@@ -497,7 +553,7 @@ export function Workspace({ me }: { me: Me }) {
             setFocus(null);
             setView("map");
           }}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground aria-pressed:bg-brand aria-pressed:text-brand-foreground"
+          className={`${mockData ? "ml-auto " : ""}inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground aria-pressed:bg-brand aria-pressed:text-brand-foreground`}
         >
           <span
             aria-hidden
@@ -614,7 +670,7 @@ export function Workspace({ me }: { me: Me }) {
             // Target search in flight: show just You with the same orbiting
             // halo the chat composer uses. Shared layoutId with the "You"
             // node in PathColumns so it morphs seamlessly when results land.
-            <div className="flex h-full items-center justify-center">
+            <div className="stage-canvas flex h-full items-center justify-center">
               <div className="flex flex-col items-center gap-4">
                 <motion.div
                   layoutId="requester-node"
@@ -669,6 +725,9 @@ export function Workspace({ me }: { me: Me }) {
                   ? MOCK_EXAMPLES[search.networkId] ?? []
                   : liveExamplesFor(result, search.networkId)
               }
+              names={Object.values(result.people)
+                .map((p) => p.name)
+                .filter((n): n is string => Boolean(n && n.trim()))}
               onSend={(message) => {
                 setJustSent(true);
                 void agent.send(message);

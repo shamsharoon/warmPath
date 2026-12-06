@@ -128,6 +128,12 @@ export function PersonPanel({
   // this person has a documented link with.
   const browsing = !result.target;
   const browseTies = result.ties?.[personId] ?? tiesOf(personId);
+  // All the evidence linking the signed-in user to this person — shown as
+  // its own "How you know them" section so the user can see WHY someone is
+  // in their network, not just that they are.
+  const youTies: Hop[] = personId !== result.owner.id
+    ? browseTies.filter((hop) => hop.to === result.owner.id)
+    : [];
   const links: Hop[] = browsing
     ? browseTies.filter((hop) => hop.to !== result.owner.id)
     : [];
@@ -228,6 +234,41 @@ export function PersonPanel({
             <p className="text-[13px] text-muted-foreground">
               Availability {candidate.availability ?? "unknown"}. Ask before you count on them.
             </p>
+          </div>
+        ) : null}
+
+        {youTies.length > 0 ? (
+          <div className="flex flex-col gap-2">
+            <Eyebrow>{youName === "you" ? `How you know ${first}` : `How ${youName} knows ${first}`}</Eyebrow>
+            <ul className="flex flex-col gap-2.5 rounded-xl border border-foreground/10 bg-foreground/[0.02] px-3 py-2.5">
+              {youTies.map((hop) => (
+                <li key={`you>${hop.from}>${hop.to}`} className="flex flex-col gap-1">
+                  <p className="text-[12px] font-medium text-foreground/90">
+                    {hop.label}
+                  </p>
+                  {hop.evidence ? (
+                    <p className="text-[12px] leading-snug text-muted-foreground">
+                      {hop.evidence}
+                    </p>
+                  ) : (
+                    <p className="text-[12px] italic text-muted-foreground">
+                      Lead — page found, no claim verified.
+                    </p>
+                  )}
+                  {hop.sourceUrl ? (
+                    <a
+                      href={hop.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex w-fit items-center gap-1 text-[11px] text-brand underline-offset-2 hover:underline"
+                    >
+                      {sourceLabel(hop.sourceUrl)}
+                      <ArrowUpRight className="size-3" />
+                    </a>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
           </div>
         ) : null}
 

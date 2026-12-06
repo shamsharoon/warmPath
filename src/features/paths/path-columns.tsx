@@ -316,7 +316,7 @@ export function PathColumns({
     <motion.div layoutScroll className="h-full overflow-auto">
       <div
         ref={canvas}
-        className="relative flex min-h-full w-full items-center justify-center gap-32 px-12 pt-8 pb-40"
+        className="stage-canvas relative flex min-h-full w-full items-center justify-center gap-32 px-12 pt-8 pb-40"
       >
         <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
           <AnimatePresence>
@@ -442,9 +442,19 @@ export function PathColumns({
                 onClick={() => (browsing ? onFollow(id, 0) : onInspect(id, entry?.id))}
                 aria-pressed={inspected === id}
                 data-lit={on}
-                className={rowClass(on, onOther)}
+                className={`${rowClass(on, onOther)} transition-all hover:-translate-y-[1px] hover:shadow-sm`}
               >
-                <Avatar id={id} name={contact.person.name} profileUrl={contact.person.profileUrl} />
+                <div
+                  className={`rounded-full ring-2 ring-offset-1 ring-offset-background ${
+                    contact.strength >= 3
+                      ? "ring-brand/70"
+                      : contact.strength === 2
+                        ? "ring-brand/40"
+                        : "ring-foreground/15"
+                  }`}
+                >
+                  <Avatar id={id} name={contact.person.name} profileUrl={contact.person.profileUrl} />
+                </div>
                 <span className={`truncate text-[14px] font-medium ${excluded ? "line-through" : ""}`}>
                   {contact.person.name}
                 </span>

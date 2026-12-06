@@ -197,6 +197,18 @@
   }
 }
 
+/* Dotted grid behind the graph canvas. Very low contrast so it never
+   fights with the pills/lines — just gives the empty space some texture. */
+.stage-canvas {
+  background-image: radial-gradient(
+    circle,
+    rgb(99 85 255 / 0.22) 1.2px,
+    transparent 1.4px
+  );
+  background-size: 22px 22px;
+  background-position: center;
+}
+
 /* Path's composer. At rest: a hairline. Focused: a beam of light orbits the
    border and splits into a spectrum where it's brightest, with a soft halo
    trailing it. Working: the same beam, faster. */
