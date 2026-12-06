@@ -229,6 +229,11 @@ export function PersonPanel({
   const youTies: Hop[] = personId !== result.owner.id
     ? browseTies.filter((hop) => hop.to === result.owner.id)
     : [];
+  // What "How you know them" lists: employer, school, shared project when
+  // the ties carry them, else each tie's own label. No repeats.
+  const youLabels = [
+    ...new Set(youTies.flatMap((hop) => (hop.labels?.length ? hop.labels : [hop.label]))),
+  ];
   const links: Hop[] = browsing
     ? browseTies.filter((hop) => hop.to !== result.owner.id)
     : [];
@@ -362,12 +367,12 @@ export function PersonPanel({
           <div className="flex flex-col gap-2">
             <Eyebrow>{youName === "you" ? `How you know ${first}` : `How ${youName} knows ${first}`}</Eyebrow>
             <ul className="flex flex-col gap-2">
-              {youTies.map((hop) => {
-                const TieIcon = tieIcon(hop.label);
+              {youLabels.map((label) => {
+                const TieIcon = tieIcon(label);
                 return (
-                <li key={`you>${hop.from}>${hop.to}`} className="flex items-center gap-2 text-[13px]">
+                <li key={`you>${label}`} className="flex items-center gap-2 text-[13px]">
                   <TieIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                  <span className="text-foreground/85">{hop.label}</span>
+                  <span className="text-foreground/85">{label}</span>
                 </li>
                 );
               })}

@@ -119,6 +119,18 @@ function pickRepresentative(obs: Observation[]): Observation | null {
   })[0];
 }
 
+// The kinds of link "How you know them" lists, in this order.
+const TIE_KINDS: [label: string, types: string[]][] = [
+  ["Shared employer", ["work_overlap", "coworkers"]],
+  ["Same school", ["education_overlap", "classmates"]],
+  ["Shared project", ["project_collaboration", "hackathon_teammates"]],
+];
+
+function tieLabels(obs: Observation[]): string[] {
+  const types = new Set(obs.map((o) => o.relationshipType));
+  return TIE_KINDS.filter(([, kinds]) => kinds.some((kind) => types.has(kind))).map(([label]) => label);
+}
+
 function toUiHop(edge: Edge, from: PersonId, to: PersonId): Hop {
   const rep = pickRepresentative(edge.observations);
   const label = rep?.relationshipType
@@ -137,6 +149,7 @@ function toUiHop(edge: Edge, from: PersonId, to: PersonId): Hop {
     to: idOf(to),
     kind,
     label,
+    labels: tieLabels(edge.observations),
     strength: edge.strength,
     evidence: rep?.summary ?? null,
     context: null,

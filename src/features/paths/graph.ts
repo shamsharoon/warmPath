@@ -17,6 +17,9 @@ export type Hop = {
   // "known" is the owner's own relationship; "researched" came from Autumn.
   kind: "known" | "researched";
   label: string;
+  // Every kind of link on this tie, up to three, in the order employer,
+  // school, shared project. Unset when the tie has none of those.
+  labels?: string[];
   strength: number; // 0 to 3
   evidence: string | null;
   context: string | null;
