@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowUp, Waypoints } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { Avatar } from "./avatar";
+import { Avatar, firstPhotoFor } from "./avatar";
 import { PathAvatar } from "./path-avatar";
 import type { Person } from "./graph";
 
@@ -10,10 +11,25 @@ import type { Person } from "./graph";
 // reach. Picking an avatar or sending a message opens the full stage.
 
 const MAX_PICKS = 3;
+// Longest we hold the people back waiting for their photos.
+const PHOTO_WAIT_MS = 900;
+const EASE = [0.2, 0.7, 0.2, 1] as const;
+
+// Loads each photo into the browser cache; settles either way.
+function preload(url: string) {
+  return new Promise<void>((resolve) => {
+    const image = new Image();
+    image.referrerPolicy = "no-referrer";
+    image.onload = () => resolve();
+    image.onerror = () => resolve();
+    image.src = url;
+  });
+}
 
 export function Landing({
   owner,
   people,
+  loading = false,
   busy,
   onSend,
   onPickPerson,
@@ -22,6 +38,8 @@ export function Landing({
 }: {
   owner: Person;
   people: Person[];
+  // Your network is still on its way from the server.
+  loading?: boolean;
   busy: boolean;
   onSend: (text: string) => void;
   onPickPerson: (id: string) => void;
@@ -44,6 +62,31 @@ export function Landing({
   }
 
   const picks = people.slice(0, MAX_PICKS);
+
+  // The people show up together, once their photos are in (or after a
+  // short wait), instead of popping in one by one.
+  const picksKey = picks.map((person) => person.id).join("|");
+  const [readyKey, setReadyKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (loading || !picksKey) return;
+    let cancelled = false;
+    const urls = picks
+      .map((person) => firstPhotoFor(person.id, person.profileUrl))
+      .filter((url): url is string => Boolean(url));
+    Promise.race([
+      Promise.all(urls.map(preload)),
+      new Promise((resolve) => setTimeout(resolve, PHOTO_WAIT_MS)),
+    ]).then(() => {
+      if (!cancelled) setReadyKey(picksKey);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // picks is derived from picksKey's people.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, picksKey]);
+  const showPeople = !loading && picks.length > 0 && readyKey === picksKey;
+  const waiting = loading || (picks.length > 0 && !showPeople);
 
   return (
     <div className="flex h-full flex-col items-center justify-start px-6 pt-[18vh] pb-16">
@@ -88,18 +131,38 @@ export function Landing({
           </div>
         </form>
 
-        {picks.length > 0 ? (
+        {waiting || showPeople ? (
           <>
             <p className="pt-10 text-[12px] font-medium tracking-wide text-muted-foreground uppercase">
               Or pick someone you already have a path to
             </p>
-            <div className="flex flex-wrap items-start justify-center gap-6 pt-4">
+            {/* Holds its height while loading so nothing below jumps. */}
+            <div className="grid min-h-[7.5rem] pt-4">
+            <AnimatePresence mode="wait" initial={false}>
+            {showPeople ? (
+            <motion.div
+              key="people"
+              className="flex flex-wrap items-start justify-center gap-6"
+              initial="hidden"
+              animate="shown"
+              variants={{ shown: { transition: { staggerChildren: 0.07 } } }}
+            >
               {picks.map((person) => (
-                <button
+                <motion.button
                   key={person.id}
                   type="button"
                   onClick={() => onPickPerson(person.id)}
-                  className="group flex w-24 flex-col items-center gap-2 rounded-xl p-1 outline-none transition hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-brand"
+                  variants={{
+                    hidden: { opacity: 0, y: 10, scale: 0.94, filter: "blur(4px)" },
+                    shown: {
+                      opacity: 1,
+                      y: 0,
+                      scale: 1,
+                      filter: "blur(0px)",
+                      transition: { duration: 0.5, ease: EASE },
+                    },
+                  }}
+                  className="group flex w-24 flex-col items-center gap-2 rounded-xl p-1 outline-none transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <Avatar
                     id={person.id}
@@ -110,8 +173,28 @@ export function Landing({
                   <span className="line-clamp-2 text-center text-[13px] leading-tight font-medium">
                     {person.name}
                   </span>
-                </button>
+                </motion.button>
               ))}
+            </motion.div>
+            ) : (
+            <motion.div
+              key="waiting"
+              aria-hidden
+              className="flex items-start justify-center gap-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+              transition={{ duration: 0.3, delay: 0.15 }}
+            >
+              {Array.from({ length: MAX_PICKS }, (_, index) => (
+                <div key={index} className="flex w-24 flex-col items-center gap-2 p-1">
+                  <div className="size-16 animate-pulse rounded-full bg-foreground/[0.06]" />
+                  <div className="h-3 w-14 animate-pulse rounded-full bg-foreground/[0.06]" />
+                </div>
+              ))}
+            </motion.div>
+            )}
+            </AnimatePresence>
             </div>
           </>
         ) : null}

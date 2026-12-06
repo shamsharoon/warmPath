@@ -363,6 +363,7 @@ export function Workspace({ me }: { me: Me }) {
         <Landing
           owner={me.name ? { ...result.owner, name: me.name } : result.owner}
           people={landingPeople}
+          loading={useLive && !liveResult}
           busy={agent.status !== "idle"}
           onSend={(text) => void agent.send(text)}
           onViewGraph={() => setSawStage(true)}

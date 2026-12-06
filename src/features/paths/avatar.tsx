@@ -88,6 +88,11 @@ function photoCandidates(
   return urls;
 }
 
+// The photo an avatar will try first, so a page can load it ahead of time.
+export function firstPhotoFor(id: string, profileUrl?: string | null): string | null {
+  return photoCandidates(id, profileUrl)[0] ?? null;
+}
+
 type Props = {
   id: string;
   name: string;
