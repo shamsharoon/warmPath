@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   BRAND_DEAL_COLUMN_NAMES,
   BRAND_DEAL_COLUMNS,
+  hasBrandDetails,
   isCompleteBrandRow,
   brandDealsFromRawRows,
   buildBrandDealPrompt,
@@ -328,9 +329,11 @@ async function* research(
   const brands = await withYouTubeDetails(found.brands);
   const pairs = pairFound(names, brands);
   await saveShared(pairs, run.taskId);
+  // A brand cut off before its contact's name or a post is not shown: the
+  // agent reports it as not found and offers to search again.
   const kept: BrandDeal[] = [];
   for (const pair of pairs) {
-    if (pair.deal !== null) {
+    if (pair.deal !== null && hasBrandDetails(pair.deal)) {
       kept.push(pair.deal);
     }
   }
