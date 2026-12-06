@@ -1,0 +1,863 @@
+{
+  "task_id": "c1dc04ebdfb34795",
+  "requester": {
+    "profileUrl": "https://github.com/VinceKLW",
+    "name": "Vincent Wong"
+  },
+  "target": {
+    "profileUrl": "https://github.com/JMcKesey",
+    "name": "Jonathan David McKesey"
+  },
+  "output": {
+    "total": 10,
+    "rows": [
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "83c49",
+          "reasoning": "The page is a GitHub profile and does not mention any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/JulianCruzet"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "83c49",
+          "reasoning": "The page describes Julian Cruzet's profile and repositories but does not state whether the requester is the connector or a via_connector."
+        },
+        "r2c_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "83c49",
+          "reasoning": "The only page is a GitHub profile with no social interactions toward another entity."
+        },
+        "r2c_social_signal_source_url": {
+          "value": "https://github.com/VinceKLW?tab=followers"
+        },
+        "c2t_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "83c49",
+          "reasoning": "The only page is a GitHub profile with no mention of social interactions on X/Twitter, Mastodon, Bluesky, LinkedIn, or Threads."
+        },
+        "c2t_social_signal_source_url": {
+          "value": "https://github.com/JMcKesey?tab=followers"
+        },
+        "r2c_work_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "83c49",
+          "reasoning": "The page only describes Julian Cruzet at Shopify; no second person or shared employer overlap is stated."
+        },
+        "r2c_work_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/vinceklwong"
+        },
+        "r2c_education_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/vinceklwong"
+        },
+        "c2t_public_recognition_source_url": {
+          "value": "https://ca.linkedin.com/in/jmckesey"
+        },
+        "c2t_education_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/juliancruzet"
+        },
+        "relationship_date": {
+          "value": "2026-09",
+          "reasoning": "The most recent dated interaction is the Nous Research open source contributor role starting Sep 2026, though the page also lists a Shopify internship starting May 2026.",
+          "source_id": "e6c38",
+          "evidence": [
+            [
+              "e6c38",
+              "Sep 2026 - Present (1 month) in New York, United States"
+            ]
+          ]
+        },
+        "c2t_project_collaboration": {
+          "value": null,
+          "absent": true,
+          "source_id": "50dc2",
+          "reasoning": "The page describes the otu-webring repository and its contributors but does not identify the entity or state any co-authored project, paper, or product involving it."
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        },
+        "r2c_project_collaboration": {
+          "value": null,
+          "absent": true,
+          "source_id": "50dc2",
+          "reasoning": "The page describes a repository (VinceKLW/otu-webring) with a contributor list, but does not state that the entity co-authored or contributed to it, so no collaboration value can be attributed to the entity."
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        }
+      },
+      {
+        "connector_name": {
+          "value": "shamsharoon",
+          "reasoning": "The page lists the entity's login as shamsharoon, which is the connector name.",
+          "source_id": "50627",
+          "evidence": [
+            [
+              "50627",
+              "- Login: shamsharoon"
+            ]
+          ]
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/shamsharoon"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "50627",
+          "reasoning": "The page describes Shamsharoon's profile and repositories but does not state whether the requester is the connector, so route_type is not determinable."
+        },
+        "r2c_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "50627",
+          "reasoning": "The page is a GitHub profile and contains no social interactions on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar platforms."
+        },
+        "r2c_social_signal_source_url": {
+          "value": "https://github.com/VinceKLW?tab=followers"
+        },
+        "c2t_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "50627",
+          "reasoning": "The only page is a GitHub profile with no mention of social interactions on X/Twitter, Mastodon, Bluesky, LinkedIn, or Threads."
+        },
+        "c2t_social_signal_source_url": {
+          "value": "https://github.com/JMcKesey?tab=followers"
+        },
+        "r2c_project_collaboration": {
+          "value": "Trash It ♻️ (submitted to HackHive; Shams Haroon started this project — Feb 04, 2024 01:49 AM EST)",
+          "reasoning": "The page lists Shams Haroon as a creator of the Devpost project Trash It and states he started the project, though no commit or contribution counts are visible.",
+          "source_id": "a6ef6",
+          "evidence": [
+            [
+              "a6ef6",
+              "Shams Haroon started this project — Feb 04, 2024 01:49 AM EST"
+            ]
+          ]
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://devpost.com/software/hackhive-2024"
+        },
+        "relationship_date": {
+          "value": "2024-02-04",
+          "reasoning": "The page shows Shams Haroon started the project on Feb 04, 2024, the only dated interaction for this entity.",
+          "source_id": "a6ef6",
+          "evidence": [
+            [
+              "a6ef6",
+              "Shams Haroon started this project — Feb 04, 2024 01:49 AM EST"
+            ]
+          ]
+        },
+        "r2c_event_colocation": {
+          "value": null,
+          "absent": true,
+          "source_id": "a6ef6",
+          "reasoning": "The page only lists Shams Haroon as a creator alongside others; it names no conference, meetup, hackathon, podcast, panel, or workshop."
+        },
+        "r2c_event_colocation_source_url": {
+          "value": "https://devpost.com/software/hackhive-2024"
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://devpost.com/shamsharoon/challenges"
+        },
+        "c2t_project_collaboration": {
+          "value": "VinceKLW/otu-webring (4 contributions)",
+          "reasoning": "The page lists shamsharoon as a top contributor with 4 contributions to the VinceKLW/otu-webring repository.",
+          "source_id": "50dc2",
+          "evidence": [
+            [
+              "50dc2",
+              "- shamsharoon (4 contributions)"
+            ]
+          ]
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        },
+        "c2t_event_colocation": {
+          "value": null,
+          "absent": true,
+          "source_id": "372f5",
+          "reasoning": "The page lists hackathons attended by Shams Haroon but does not name any other person or entity co-attending, so no co-location event can be established."
+        },
+        "r2c_public_recognition": {
+          "value": null,
+          "absent": true,
+          "source_id": "83384",
+          "reasoning": "The page only lists Shams Haroon among people thanked in an acknowledgments sentence, with no specific post, acknowledgment, testimonial, or recommendation URL."
+        },
+        "r2c_public_recognition_source_url": {
+          "value": "https://www.linkedin.com/posts/tommydmichailidis_hackhive-trashit-microsoftazure-activity-7165757816123711488-p2Vf"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "3e070",
+          "reasoning": "The page describes AliH7861 as a GitHub user and software engineering student but does not identify any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/AliH7861"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "3e070",
+          "reasoning": "The page describes AliH7861's profile and repositories but does not state whether the requester is the connector or a via_connector route."
+        },
+        "r2c_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "3e070",
+          "reasoning": "The only page is a GitHub profile with no mention of social interactions on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar platforms."
+        },
+        "r2c_social_signal_source_url": {
+          "value": "https://github.com/VinceKLW?tab=followers"
+        },
+        "c2t_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "3e070",
+          "reasoning": "The only page is a GitHub profile with no mention of social interactions on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar platforms."
+        },
+        "c2t_social_signal_source_url": {
+          "value": "https://github.com/JMcKesey?tab=followers"
+        },
+        "c2t_education_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/jmckesey"
+        },
+        "c2t_project_collaboration": {
+          "value": "VinceKLW/otu-webring",
+          "reasoning": "The page shows the otu-webring repository with a Top Contributors list, where VinceKLW has 38 contributions, but it does not state which contributor is the entity.",
+          "source_id": "50dc2",
+          "evidence": [
+            [
+              "50dc2",
+              "VinceKLW (38 contributions)"
+            ]
+          ]
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        },
+        "r2c_project_collaboration": {
+          "value": null,
+          "absent": true,
+          "source_id": "50dc2",
+          "reasoning": "The page describes the otu-webring repository and its contributors but does not identify the entity, so no co-authored project can be attributed to it."
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        },
+        "c2t_event_colocation": {
+          "value": null,
+          "absent": true,
+          "source_id": "199bf",
+          "reasoning": "The page lists hackathons the entity participated in but does not state any co-attendance with another person at the same event."
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://devpost.com/AliH7861/challenges"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "e2479",
+          "reasoning": "The page mentions IBM and Ontario Tech University but does not identify any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/sunnypatell"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "060cb",
+          "reasoning": "The page is Sunny Patel's own profile and does not describe any request or connector route, so route_type is not stated."
+        },
+        "r2c_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "060cb",
+          "reasoning": "The only page is a GitHub profile with no mention of social interactions on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar platforms."
+        },
+        "r2c_social_signal_source_url": {
+          "value": "https://github.com/VinceKLW?tab=followers"
+        },
+        "c2t_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "060cb",
+          "reasoning": "The only page is a GitHub profile for Sunny Patel and contains no information about social interactions on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar platforms."
+        },
+        "c2t_social_signal_source_url": {
+          "value": "https://github.com/JMcKesey?tab=followers"
+        },
+        "r2c_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "e2479",
+          "reasoning": "The entity is empty, so no page can be tied to it; the page only describes Sunny Patel at Ontario Tech University."
+        },
+        "r2c_education_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/vinceklwong"
+        },
+        "c2t_education_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/sunny-patel-30b460204"
+        },
+        "c2t_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "e2479",
+          "reasoning": "The entity is empty, so no overlap can be established from the page."
+        },
+        "c2t_project_collaboration": {
+          "value": null,
+          "absent": true,
+          "source_id": "50dc2",
+          "reasoning": "The page describes the otu-webring repository and its contributors but does not state that the entity co-authored or contributed to it."
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        },
+        "r2c_project_collaboration": {
+          "value": null,
+          "absent": true,
+          "source_id": "50dc2",
+          "reasoning": "The page lists contributors to VinceKLW/otu-webring but does not identify the entity, so no co-authored project can be attributed to it."
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        },
+        "c2t_event_colocation": {
+          "value": null,
+          "absent": true,
+          "source_id": "7850d",
+          "reasoning": "The page lists hackathons Sunny Patel participated in but does not state any co-attendance with another entity, so no colocation is established."
+        },
+        "c2t_event_colocation_source_url": {
+          "value": "https://devpost.com/sunnypatell/challenges"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "d1530",
+          "reasoning": "The page mentions Ethan Tzortzis and his role but does not state any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "d1530",
+          "reasoning": "The page only shows Ethan Tzortzis's profile details and does not state whether the requester is the connector, so route_type is not settled."
+        },
+        "relationship_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "a6ef6",
+          "reasoning": "The only date on the page (Feb 04, 2024) is when Shams Haroon started the project, not a dated interaction or collaboration involving Ethan Tzortzis, so no relationship date is stated for him."
+        },
+        "r2c_project_collaboration": {
+          "value": "Trash It ♻️ (submitted to HackHive; created by Vincent Wong, Shams Haroon, Muhammad Ajmal, Ethan Tzortzis, Tommy D.)",
+          "reasoning": "The page lists Ethan Tzortzis as a creator of the Devpost project Trash It, submitted to HackHive, but gives no individual role or contribution counts.",
+          "source_id": "a6ef6",
+          "evidence": [
+            [
+              "a6ef6",
+              "#### Created by \n\n- Vincent Wong \n- Shams Haroon SWE @ Wealthsimple, Shopify, TypeOS (YC X25) \n- Muhammad Ajmal \n- Ethan Tzortzis \n- Tommy D."
+            ]
+          ]
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://devpost.com/software/hackhive-2024"
+        },
+        "r2c_event_colocation": {
+          "value": "HackHive",
+          "reasoning": "The page shows the project was submitted to HackHive, but no event date is stated.",
+          "source_id": "a6ef6",
+          "evidence": [
+            [
+              "a6ef6",
+              "#### Submitted to \n\n- HackHive"
+            ]
+          ]
+        },
+        "r2c_event_colocation_source_url": {
+          "value": "https://devpost.com/software/hackhive-2024"
+        },
+        "c2t_education_overlap": {
+          "value": null,
+          "absent": true,
+          "source_id": "d1530",
+          "reasoning": "The entity is empty, so no education overlap can be established from the page."
+        },
+        "c2t_education_overlap_source_url": {
+          "value": "https://ca.linkedin.com/in/ethan-tzortzis"
+        },
+        "r2c_public_recognition": {
+          "value": null,
+          "absent": true,
+          "source_id": "83384",
+          "reasoning": "The page only lists a special thanks to Melike Ceylan-Leamen without naming the entity or providing a specific post, acknowledgment, testimonial, or recommendation URL."
+        },
+        "r2c_public_recognition_source_url": {
+          "value": "https://www.linkedin.com/posts/tommydmichailidis_hackhive-trashit-microsoftazure-activity-7165757816123711488-p2Vf"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "a6ef6",
+          "reasoning": "The page lists Muhammad Ajmal as a creator of the project but does not identify any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://devpost.com/software/hackhive-2024"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "a6ef6",
+          "reasoning": "The page lists Muhammad Ajmal as a creator but does not state whether the requester is the connector, so route_type is not settled."
+        },
+        "relationship_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "a6ef6",
+          "reasoning": "The only date on the page (Feb 04, 2024) refers to Shams Haroon starting the project, not to a dated interaction or collaboration involving Muhammad Ajmal, so no relationship date is stated for him."
+        },
+        "r2c_project_collaboration": {
+          "value": "Trash It ♻️ (submitted to HackHive; created by Vincent Wong, Shams Haroon, Muhammad Ajmal, Ethan Tzortzis, Tommy D.)",
+          "reasoning": "The page lists Muhammad Ajmal among the creators of the HackHive project Trash It, though it does not specify his individual role or contribution counts.",
+          "source_id": "a6ef6",
+          "evidence": [
+            [
+              "a6ef6",
+              "Trash It was built using state-of-the-art computer vision algorithms, leveraging cutting-edge technology to ensure accurate identification and classification of recyclable materials. The development involved a collaborative effort among a skilled team of developers, designers, and environmental enthusiasts."
+            ]
+          ]
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://devpost.com/software/hackhive-2024"
+        },
+        "r2c_event_colocation": {
+          "value": "HackHive",
+          "reasoning": "The page shows the project was submitted to HackHive, but no event date is stated.",
+          "source_id": "a6ef6",
+          "evidence": [
+            [
+              "a6ef6",
+              "#### Submitted to \n\n- HackHive"
+            ]
+          ]
+        },
+        "r2c_event_colocation_source_url": {
+          "value": "https://devpost.com/software/hackhive-2024"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "83a58",
+          "reasoning": "The page lists Kaibo Huang as a contributor but does not identify any connector name."
+        },
+        "connector_profile_url": {
+          "value": "https://devpost.com/Kaibo-Huang"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "83a58",
+          "reasoning": "The page lists Kaibo Huang as a team member but does not state whether the requester is the connector, so route_type is not settled."
+        },
+        "relationship_date": {
+          "value": null,
+          "absent": true,
+          "source_id": "83a58",
+          "reasoning": "The only date on the page (Feb 28, 2026) refers to Vincent Wong starting the project, not to a dated interaction or collaboration involving Kaibo Huang, so no relationship date is stated for him."
+        },
+        "r2c_project_collaboration": {
+          "value": "Hum AI",
+          "reasoning": "Kaibo Huang is listed as a contributor on the Devpost project Hum AI, though the page does not specify his individual role or contribution counts.",
+          "source_id": "83a58",
+          "evidence": [
+            [
+              "83a58",
+              "Vincent Wong \n- Kaibo Huang software eng @ uwaterloo \n- Shams Haroon SWE @ Wealthsimple, Shopify, TypeOS (YC X25)"
+            ]
+          ]
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://devpost.com/software/hum-ai"
+        },
+        "r2c_event_colocation": {
+          "value": null,
+          "absent": true,
+          "source_id": "83a58",
+          "reasoning": "The page lists Kaibo Huang as a project collaborator on Hum AI but does not mention any conference, meetup, hackathon, podcast, panel, or workshop with a name and date."
+        },
+        "r2c_event_colocation_source_url": {
+          "value": "https://devpost.com/software/hum-ai"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "d7e52",
+          "reasoning": "The page does not mention any connector or its name."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/MatthewLi-UW"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "d7e52",
+          "reasoning": "The page describes Matthew Li's profile and repositories but does not state whether the requester is the connector or a via_connector route."
+        },
+        "r2c_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "6c787",
+          "reasoning": "The only page is a GitHub profile for Vincent Wong and contains no information about Matthew Li or any social interactions."
+        },
+        "r2c_social_signal_source_url": {
+          "value": "https://github.com/VinceKLW?tab=following"
+        },
+        "c2t_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "df071",
+          "reasoning": "The only page is a GitHub profile for Jonathan David McKesey and contains no information about Matthew Li or any social interactions."
+        },
+        "c2t_social_signal_source_url": {
+          "value": "https://github.com/JMcKesey?tab=followers"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "df7ec",
+          "reasoning": "The page contains no connector name for Matthew Serrano."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/matt-serrano"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "df7ec",
+          "reasoning": "The page is Matthew Serrano's own profile, but it does not state whether the requester is the connector, so route_type is not determinable."
+        },
+        "r2c_project_collaboration": {
+          "value": "VinceKLW/otu-webring (matt-serrano, 2 contributions)",
+          "reasoning": "The page lists matt-serrano as a top contributor with 2 contributions to the otu-webring repository, though it does not explicitly confirm this is Matthew Serrano.",
+          "source_id": "50dc2",
+          "evidence": [
+            [
+              "50dc2",
+              "- matt-serrano (2 contributions)"
+            ]
+          ]
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        },
+        "r2c_social_signal": {
+          "value": null,
+          "absent": true,
+          "source_id": "6c787",
+          "reasoning": "The only page is a GitHub profile for Vincent Wong and contains no information about Matthew Serrano or any social interactions."
+        },
+        "r2c_social_signal_source_url": {
+          "value": "https://github.com/VinceKLW?tab=following"
+        },
+        "c2t_project_collaboration": {
+          "value": "VinceKLW/otu-webring (matt-serrano, 2 contributions)",
+          "reasoning": "The page lists matt-serrano as a top contributor with 2 contributions to the otu-webring repository, though it does not explicitly confirm this is Matthew Serrano.",
+          "source_id": "50dc2",
+          "evidence": [
+            [
+              "50dc2",
+              "- matt-serrano (2 contributions)"
+            ]
+          ]
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        }
+      },
+      {
+        "connector_name": {
+          "value": null,
+          "absent": true,
+          "source_id": "af0dd",
+          "reasoning": "The page provides no connector name for Tabish Ghouri."
+        },
+        "connector_profile_url": {
+          "value": "https://github.com/tabishghouri"
+        },
+        "target_profile_url": {
+          "value": "https://github.com/JMcKesey"
+        },
+        "route_type": {
+          "value": null,
+          "absent": true,
+          "source_id": "af0dd",
+          "reasoning": "The page is a GitHub profile for Tabish Ghouri and does not state whether the requester is the connector or a via_connector route."
+        },
+        "r2c_project_collaboration": {
+          "value": "VinceKLW/otu-webring (tabishghouri, 1 contribution)",
+          "reasoning": "The page lists tabishghouri as a top contributor with 1 contribution to the VinceKLW/otu-webring repository.",
+          "source_id": "50dc2",
+          "evidence": [
+            [
+              "50dc2",
+              "- tabishghouri (1 contributions)"
+            ]
+          ]
+        },
+        "r2c_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        },
+        "c2t_project_collaboration": {
+          "value": "VinceKLW/otu-webring (1 contribution)",
+          "reasoning": "The page lists tabishghouri as a top contributor to the VinceKLW/otu-webring repository with 1 contribution.",
+          "source_id": "50dc2",
+          "evidence": [
+            [
+              "50dc2",
+              "- tabishghouri (1 contributions)"
+            ]
+          ]
+        },
+        "c2t_project_collaboration_source_url": {
+          "value": "https://github.com/VinceKLW/otu-webring"
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "connector_name": {
+          "type": "str",
+          "description": "Full name of the connector you identified."
+        },
+        "connector_profile_url": {
+          "type": "url",
+          "description": "Primary public profile URL for the connector (GitHub, LinkedIn, personal site)."
+        },
+        "target_profile_url": {
+          "type": "url",
+          "description": "Public profile URL for the named target, when applicable."
+        },
+        "route_type": {
+          "type": "str",
+          "description": "'direct' when the requester themselves is the connector, else 'via_connector'."
+        },
+        "relationship_date": {
+          "type": "date",
+          "description": "Most recent dated interaction or collaboration across all evidence for this row (YYYY-MM or YYYY-MM-DD)."
+        },
+        "r2c_project_collaboration": {
+          "type": "str",
+          "description": "A specific co-authored repository, paper, hackathon project, commit history, or shipped product. Include repo or project name and role or contribution counts if visible."
+        },
+        "r2c_project_collaboration_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_project_collaboration` claim. Required whenever `r2c_project_collaboration` is populated; leave blank only if `r2c_project_collaboration` is also blank."
+        },
+        "r2c_work_overlap": {
+          "type": "str",
+          "description": "Shared employer with role and date range when both people were there. Call out team or org overlap if cited."
+        },
+        "r2c_work_overlap_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_work_overlap` claim. Required whenever `r2c_work_overlap` is populated; leave blank only if `r2c_work_overlap` is also blank."
+        },
+        "r2c_education_overlap": {
+          "type": "str",
+          "description": "Same school, program, lab, cohort, student club, or fellowship. Include year or cohort when visible."
+        },
+        "r2c_education_overlap_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_education_overlap` claim. Required whenever `r2c_education_overlap` is populated; leave blank only if `r2c_education_overlap` is also blank."
+        },
+        "r2c_social_signal": {
+          "type": "str",
+          "description": "Public social interactions each has made toward the other on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar. Include replies, reposts, quote tweets, and visible likes. Cite the specific post URL."
+        },
+        "r2c_social_signal_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_social_signal` claim. Required whenever `r2c_social_signal` is populated; leave blank only if `r2c_social_signal` is also blank."
+        },
+        "r2c_public_discourse": {
+          "type": "str",
+          "description": "Public threads where both engaged: Hacker News comments, Reddit threads, GitHub issues or PR reviews, Discord or Slack community transcripts if indexed, Lobsters, Stack Overflow. Cite the thread URL."
+        },
+        "r2c_public_discourse_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_public_discourse` claim. Required whenever `r2c_public_discourse` is populated; leave blank only if `r2c_public_discourse` is also blank."
+        },
+        "r2c_event_colocation": {
+          "type": "str",
+          "description": "Same conference, meetup, hackathon, podcast, panel, or workshop. Include event name and date. Panel co-appearances and co-interviews count."
+        },
+        "r2c_event_colocation_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_event_colocation` claim. Required whenever `r2c_event_colocation` is populated; leave blank only if `r2c_event_colocation` is also blank."
+        },
+        "r2c_public_recognition": {
+          "type": "str",
+          "description": "One person has publicly thanked, cited, endorsed, or recommended the other. Include the specific post, acknowledgment, testimonial, or recommendation URL."
+        },
+        "r2c_public_recognition_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `r2c_public_recognition` claim. Required whenever `r2c_public_recognition` is populated; leave blank only if `r2c_public_recognition` is also blank."
+        },
+        "c2t_project_collaboration": {
+          "type": "str",
+          "description": "A specific co-authored repository, paper, hackathon project, commit history, or shipped product. Include repo or project name and role or contribution counts if visible."
+        },
+        "c2t_project_collaboration_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_project_collaboration` claim. Required whenever `c2t_project_collaboration` is populated; leave blank only if `c2t_project_collaboration` is also blank."
+        },
+        "c2t_work_overlap": {
+          "type": "str",
+          "description": "Shared employer with role and date range when both people were there. Call out team or org overlap if cited."
+        },
+        "c2t_work_overlap_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_work_overlap` claim. Required whenever `c2t_work_overlap` is populated; leave blank only if `c2t_work_overlap` is also blank."
+        },
+        "c2t_education_overlap": {
+          "type": "str",
+          "description": "Same school, program, lab, cohort, student club, or fellowship. Include year or cohort when visible."
+        },
+        "c2t_education_overlap_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_education_overlap` claim. Required whenever `c2t_education_overlap` is populated; leave blank only if `c2t_education_overlap` is also blank."
+        },
+        "c2t_social_signal": {
+          "type": "str",
+          "description": "Public social interactions each has made toward the other on X/Twitter, Mastodon, Bluesky, LinkedIn, Threads, or similar. Include replies, reposts, quote tweets, and visible likes. Cite the specific post URL."
+        },
+        "c2t_social_signal_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_social_signal` claim. Required whenever `c2t_social_signal` is populated; leave blank only if `c2t_social_signal` is also blank."
+        },
+        "c2t_public_discourse": {
+          "type": "str",
+          "description": "Public threads where both engaged: Hacker News comments, Reddit threads, GitHub issues or PR reviews, Discord or Slack community transcripts if indexed, Lobsters, Stack Overflow. Cite the thread URL."
+        },
+        "c2t_public_discourse_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_public_discourse` claim. Required whenever `c2t_public_discourse` is populated; leave blank only if `c2t_public_discourse` is also blank."
+        },
+        "c2t_event_colocation": {
+          "type": "str",
+          "description": "Same conference, meetup, hackathon, podcast, panel, or workshop. Include event name and date. Panel co-appearances and co-interviews count."
+        },
+        "c2t_event_colocation_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_event_colocation` claim. Required whenever `c2t_event_colocation` is populated; leave blank only if `c2t_event_colocation` is also blank."
+        },
+        "c2t_public_recognition": {
+          "type": "str",
+          "description": "One person has publicly thanked, cited, endorsed, or recommended the other. Include the specific post, acknowledgment, testimonial, or recommendation URL."
+        },
+        "c2t_public_recognition_source_url": {
+          "type": "url",
+          "description": "Direct public URL that supports the `c2t_public_recognition` claim. Required whenever `c2t_public_recognition` is populated; leave blank only if `c2t_public_recognition` is also blank."
+        }
+      },
+      "schema_order": [
+        "connector_name",
+        "connector_profile_url",
+        "target_profile_url",
+        "route_type",
+        "relationship_date",
+        "r2c_project_collaboration",
+        "r2c_project_collaboration_source_url",
+        "r2c_work_overlap",
+        "r2c_work_overlap_source_url",
+        "r2c_education_overlap",
+        "r2c_education_overlap_source_url",
+        "r2c_social_signal",
+        "r2c_social_signal_source_url",
+        "r2c_public_discourse",
+        "r2c_public_discourse_source_url",
+        "r2c_event_colocation",
+        "r2c_event_colocation_source_url",
+        "r2c_public_recognition",
+        "r2c_public_recognition_source_url",
+        "c2t_project_collaboration",
+        "c2t_project_collaboration_source_url",
+        "c2t_work_overlap",
+        "c2t_work_overlap_source_url",
+        "c2t_education_overlap",
+        "c2t_education_overlap_source_url",
+        "c2t_social_signal",
+        "c2t_social_signal_source_url",
+        "c2t_public_discourse",
+        "c2t_public_discourse_source_url",
+        "c2t_event_colocation",
+        "c2t_event_colocation_source_url",
+        "c2t_public_recognition",
+        "c2t_public_recognition_source_url"
+      ],
+      "target_count": 10,
+      "created_at": "2026-12-06T00:41:11.193501+00:00",
+      "updated_at": "2026-12-06T00:53:30.636462+00:00"
+    },
+    "offset": 0
+  }
+}

@@ -10,7 +10,7 @@ const API_KEY = process.env.AUTUMN_API_KEY;
 if (!API_KEY) { console.error("AUTUMN_API_KEY missing"); process.exit(1); }
 
 const BASE = "https://api.autumn.ai";
-const OUT_PATH = "fixtures/signals-probe-v2.live.json";
+const OUT_PATH = "fixtures/signals-probe-vince-jmckesey.live.json";
 const TARGET_COUNT = 10;
 
 const SIGNAL_COLUMNS = [
@@ -53,7 +53,7 @@ function hopOrder(prefix) {
 }
 
 const REQUESTER = { profileUrl: "https://github.com/VinceKLW", name: "Vincent Wong" };
-const TARGET = { profileUrl: "https://github.com/JulianCruzet", name: "Julian Cruzet" };
+const TARGET = { profileUrl: "https://github.com/JMcKesey", name: "Jonathan David McKesey" };
 
 const prompt = [
   "Find up to the requested number of distinct people who could introduce the requester to the target. Include a direct-route row only when the requester is already connected to the target themselves.",
