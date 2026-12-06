@@ -172,6 +172,8 @@ export function PathColumns({
     everyRoute.map((entry) => entry.id),
     targets.length,
     trail,
+    // Show all / Show top 8 adds and removes rows: re-measure the lines.
+    visibleContacts.map((contact) => contact.person.id),
   ]);
   useLayoutEffect(() => {
     const root = canvas.current;
