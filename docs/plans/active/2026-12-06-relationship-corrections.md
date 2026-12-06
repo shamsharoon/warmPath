@@ -20,8 +20,13 @@ Warm Path guesses how well you know people from public evidence (same employer, 
 - [x] 3. Backup routes ("closest to target") never go through someone you said you barely know. Proof: check "No route recommends asking someone you barely know" failed, then passed after the fix in `rank.ts`.
 - [x] 4. Faster loads: one parallel round of reads, photos from the rows already read, paging past 1000 rows. Proof: 5-run medians before → after: browse 240 → 78ms, route 219 → 59ms, route 220 → 57ms.
 - [x] 5. "How well do you know them?" on the person card, saving through server action `setTieCorrection` and reloading routes. Proof: typecheck passes.
-- [ ] 6. Apply the migrations to the hosted database: `pnpm db:push` (the Supabase CLI refused to change production without Shams's OK). Proof: check 10 in `pnpm check:corrections` passes instead of SKIP.
+- [x] 6. Apply the migrations to the hosted database (Shams said go, 2026-12-06). Applied `saved_goals` and `tie_corrections`. Proof: `pnpm check:corrections`, all 11 checks pass, including the database round trip.
 - [ ] 7. Hand check in the browser (Shams). Proof: steps in the hand-off message.
+
+## Rolling back
+
+- Code: nothing is on `main`. Delete or ignore branch `relationship-corrections`.
+- Database: the push only added two empty tables, and `main` reads neither of them except `saved_goals`, which main's code already expects. To remove the new one: `drop table public.tie_corrections;` in the Supabase SQL editor, then `supabase migration repair --status reverted 20261206120000`. Keep `saved_goals`: main's goal saving needs it.
 
 ## Decision Log
 

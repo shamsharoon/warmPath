@@ -8,7 +8,7 @@
 
 ## Where I stopped
 
-2026-12-06, branch `relationship-corrections`: "How well do you know them?" (Well / Barely) on every person card reranks routes from saved data; route loading is about 3.5x faster and pages past 1000 rows. Plan: [docs/plans/active/2026-12-06-relationship-corrections.md](docs/plans/active/2026-12-06-relationship-corrections.md). Next: Shams runs `pnpm db:push` (adds `tie_corrections`, and the missing `saved_goals`), then `pnpm check:corrections`, then a hand check.
+2026-12-06, branch `relationship-corrections`: "How well do you know them?" (Well / Barely) on every person card reranks routes from saved data; route loading is about 3.5x faster and pages past 1000 rows. Plan: [docs/plans/active/2026-12-06-relationship-corrections.md](docs/plans/active/2026-12-06-relationship-corrections.md). Tables `tie_corrections` and the missing `saved_goals` are now on the hosted database; `pnpm check:corrections` passes 11 of 11. Not merged to main. Next: hand check in the browser, then merge.
 
 2026-12-05, branch `brand-deals`: brand deals, creator side. Plan: [docs/plans/active/2026-12-05-brand-deals.md](docs/plans/active/2026-12-05-brand-deals.md). The brand deals page lists warm ways in first (people you know who work at a brand, or creators you know who did a sponsored post), then the creators each brand paid, then brand contacts. Rebased on main (2026-12-05, after 7a5a9a1); warm ways in and find_brand_deals start from the signed-in profile. Next: brand side with real research.
 
