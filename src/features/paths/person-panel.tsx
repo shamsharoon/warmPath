@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Briefcase, CalendarDays, Check, Copy, FolderGit2, GraduationCap, Info, Link2, type LucideIcon, Megaphone, MessageCircle, Mic, PenLine, Route as RouteIcon, Sparkles, Trophy, Undo2, UserX, X } from "lucide-react";
+import { ArrowUpRight, Briefcase, CalendarDays, Check, Copy, FolderGit2, GraduationCap, Info, Link2, type LucideIcon, Megaphone, MessageCircle, Mic, PenLine, Route as RouteIcon, Sparkles, Trophy, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { Avatar } from "./avatar";
 import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
@@ -494,7 +494,7 @@ export function PersonPanel({
         ) : null}
       </div>
 
-      {draftable || excludable || reachable || practicable || noRoute ? (
+      {draftable || (excludable && (person.linkedinUrl || person.profileUrl)) || (excludable && excluded) || reachable || practicable || noRoute ? (
         <footer className="flex flex-col gap-2 p-4">
           {noRoute ? (
             <>
@@ -566,15 +566,16 @@ export function PersonPanel({
               <Undo2 className="size-3.5" />
               Ask {first} again
             </button>
-          ) : excludable ? (
-            <button
-              type="button"
-              onClick={() => onExclude(personId)}
+          ) : excludable && (person.linkedinUrl || person.profileUrl) ? (
+            <a
+              href={person.linkedinUrl || person.profileUrl}
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[13px] text-muted-foreground hover:border-foreground/40 hover:text-foreground"
             >
-              <UserX className="size-3.5" />
-              Don&apos;t ask {first}
-            </button>
+              Reach out to {first}?
+              <ArrowUpRight className="size-3.5" />
+            </a>
           ) : null}
         </footer>
       ) : null}
