@@ -4,8 +4,8 @@ import { DBError, type NotConnectedError } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Brand deals belong to the Supabase login that asked for them, not to a
-// public profile. Kept on the auth user's app_metadata (only the server
-// can write it), so there is no table to manage while we test.
+// public profile. Kept in user_brand_deals, not auth app_metadata: that is
+// copied into the session cookie, and the deals made it too big (HTTP 431).
 
 type Failure = DBError | NotConnectedError;
 
@@ -16,11 +16,15 @@ export async function getUserBrandDeals(
   if (client.err) {
     return Err(client.val);
   }
-  const found = await client.val.auth.admin.getUserById(userId);
+  const found = await client.val
+    .from("user_brand_deals")
+    .select("deals")
+    .eq("user_id", userId)
+    .maybeSingle();
   if (found.error) {
-    return Err(new DBError(found.error, "Could not read the signed-in user."));
+    return Err(new DBError(found.error, "Could not read your brand deals."));
   }
-  const deals = found.data.user.app_metadata?.brand_deals as SavedBrandDeals | undefined;
+  const deals = found.data?.deals as SavedBrandDeals | undefined;
   if (!deals || !Array.isArray(deals.brands) || deals.brands.length === 0) {
     return Ok(null);
   }
@@ -35,9 +39,9 @@ export async function saveUserBrandDeals(
   if (client.err) {
     return Err(client.val);
   }
-  const saved = await client.val.auth.admin.updateUserById(userId, {
-    app_metadata: { brand_deals: deals },
-  });
+  const saved = await client.val
+    .from("user_brand_deals")
+    .upsert({ user_id: userId, deals, updated_at: new Date().toISOString() });
   if (saved.error) {
     return Err(new DBError(saved.error, "Could not save your brand deals."));
   }

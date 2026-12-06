@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: Brand deals move from auth app_metadata to a `user_brand_deals` table. app_metadata is copied into the session cookie, and the deals with video titles made requests fail with HTTP 431 (headers too large).
+
 - 2026-12-05: One big video per brand card, with small thumbnails of the other sponsored posts underneath to switch (Shams). Keeps cards short.
 
 - 2026-12-05: Show the sponsored videos themselves (Shams). YouTube posts show a thumbnail that plays on the card, and YouTube's free oEmbed lookup replaces Autumn's title and creator. It caught a wrong creator (CodeRabbit video credited to Sonny Sangha, really ByteGrad).

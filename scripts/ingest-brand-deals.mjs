@@ -1,5 +1,5 @@
 // Saves a brand deals probe result onto a Supabase login, in the same
-// place the find_brand_deals tool saves (auth app_metadata.brand_deals),
+// place the find_brand_deals tool saves (the user_brand_deals table),
 // so Path shows it for free when that login asks.
 //
 // Run: node --env-file=.env.local scripts/ingest-brand-deals.mjs \
@@ -35,9 +35,9 @@ if (!user) {
   process.exit(1);
 }
 
-const saved = await supabase.auth.admin.updateUserById(user.id, {
-  app_metadata: { brand_deals: deals },
-});
+const saved = await supabase
+  .from("user_brand_deals")
+  .upsert({ user_id: user.id, deals, updated_at: new Date().toISOString() });
 if (saved.error) {
   throw saved.error;
 }
@@ -47,3 +47,12 @@ for (const deal of deals.brands) {
   posts += deal.posts.length;
 }
 console.log(`saved ${deals.brands.length} brands and ${posts} sponsored posts on ${email}`);
+
+// Old saves lived in app_metadata, which is copied into the session cookie
+// and made it too big. Clear it.
+const cleared = await supabase.auth.admin.updateUserById(user.id, {
+  app_metadata: { brand_deals: null },
+});
+if (cleared.error) {
+  throw cleared.error;
+}
