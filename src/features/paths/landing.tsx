@@ -150,7 +150,7 @@ export function Landing({
   const waiting = loading || (picks.length > 0 && !showPeople);
 
   return (
-    <div className="flex h-full flex-col items-center justify-start overflow-y-auto px-6 pt-[18vh] pb-16">
+    <div className="flex h-full flex-col items-center justify-start overflow-hidden px-6 pt-[14vh] pb-6">
       <div className="flex w-full max-w-xl flex-col items-center gap-3">
         <PathAvatar className="mb-2 size-20" />
         <p className="text-[13px] font-medium text-muted-foreground">
@@ -275,16 +275,16 @@ export function Landing({
 
         {waiting || showPeople ? (
           <>
-            <p className="pt-10 text-[12px] font-medium tracking-wide text-muted-foreground uppercase">
+            <p className="pt-7 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
               Or pick someone you already have a path to
             </p>
             {/* Holds its height while loading so nothing below jumps. */}
-            <div className="grid min-h-[7.5rem] pt-4">
+            <div className="grid min-h-[4.75rem] pt-2.5">
             <AnimatePresence mode="wait" initial={false}>
             {showPeople ? (
             <motion.div
               key="people"
-              className="flex flex-wrap items-start justify-center gap-6"
+              className="flex flex-wrap items-start justify-center gap-3"
               initial="hidden"
               animate="shown"
               variants={{ shown: { transition: { staggerChildren: 0.07 } } }}
@@ -304,15 +304,15 @@ export function Landing({
                       transition: { duration: 0.5, ease: EASE },
                     },
                   }}
-                  className="group flex w-24 flex-col items-center gap-2 rounded-xl p-1 outline-none transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-brand"
+                  className="group flex w-20 flex-col items-center gap-1.5 rounded-xl p-1 outline-none transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <Avatar
                     id={person.id}
                     name={person.name}
                     profileUrl={person.profileUrl}
-                    size={64}
+                    size={44}
                   />
-                  <span className="line-clamp-2 text-center text-[13px] leading-tight font-medium">
+                  <span className="line-clamp-1 text-center text-[12px] leading-tight font-medium">
                     {person.name}
                   </span>
                 </motion.button>
@@ -322,15 +322,15 @@ export function Landing({
             <motion.div
               key="waiting"
               aria-hidden
-              className="flex items-start justify-center gap-6"
+              className="flex items-start justify-center gap-3"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.15 } }}
               transition={{ duration: 0.3, delay: 0.15 }}
             >
               {Array.from({ length: MAX_PICKS }, (_, index) => (
-                <div key={index} className="flex w-24 flex-col items-center gap-2 p-1">
-                  <div className="size-16 animate-pulse rounded-full bg-foreground/[0.06]" />
+                <div key={index} className="flex w-20 flex-col items-center gap-1.5 p-1">
+                  <div className="size-11 animate-pulse rounded-full bg-foreground/[0.06]" />
                   <div className="h-3 w-14 animate-pulse rounded-full bg-foreground/[0.06]" />
                 </div>
               ))}
