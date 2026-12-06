@@ -5,15 +5,22 @@ import { displayNameFor } from "@/features/auth/profile";
 import { listSavedGoals } from "@/features/goals/goals";
 import { Workspace } from "@/features/paths/workspace";
 
-export default function CreatorsPage() {
+// One Workspace for /network, /brand, /creators and /plaza. A layout stays
+// mounted when you move between the pages under it, so switching tabs keeps
+// the stage on screen (no blank fallback while the server answers) and the
+// composer can fly to its new spot. Workspace reads the tab from the URL.
+export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={null}>
-      <Creators />
-    </Suspense>
+    <>
+      <Suspense fallback={null}>
+        <SignedInWorkspace />
+      </Suspense>
+      {children}
+    </>
   );
 }
 
-async function Creators() {
+async function SignedInWorkspace() {
   const me = await getMe();
   if (!me) redirect("/login");
   if (!me.requesterUrl) redirect("/profile");
@@ -21,7 +28,6 @@ async function Creators() {
   const initialGoals = goalsResult.ok ? goalsResult.val : [];
   return (
     <Workspace
-      mode="creators"
       me={{
         name: displayNameFor(me.email, me.profile),
         profileUrl: me.requesterUrl,

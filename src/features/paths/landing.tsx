@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar, firstPhotoFor } from "./avatar";
+import { ComposerShell } from "./composer-shell";
 import { PathAvatar } from "./path-avatar";
 import type { Person } from "./graph";
 
@@ -230,7 +231,7 @@ export function Landing({
             submit();
           }}
         >
-          <div className="path-composer" data-busy={busy || undefined}>
+          <ComposerShell busy={busy} radius={18}>
             <div className="flex items-center gap-2 rounded-[17px] bg-card h-14 pr-2 pl-2">
               <div ref={modeRef} className="relative">
                 <button
@@ -296,7 +297,7 @@ export function Landing({
                 <ArrowUp className="size-4" />
               </button>
             </div>
-          </div>
+          </ComposerShell>
         </form>
 
         <div className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-3">

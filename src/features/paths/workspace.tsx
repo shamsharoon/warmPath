@@ -4,6 +4,7 @@ import { useEveAgent } from "eve/react";
 import { RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useRef, useState } from "react";
 import { fetchPathResult } from "./actions";
@@ -12,6 +13,7 @@ import { BrandSide } from "./brand-side";
 import { ChatPanel } from "./chat-panel";
 import { ArrowUp, Bubbles, Info, Square, UserRound, Sparkles, Waypoints, X } from "lucide-react";
 import { companyIdFor } from "./company";
+import { ComposerShell } from "./composer-shell";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Route, type Search } from "./graph";
 import { Landing } from "./landing";
@@ -221,7 +223,7 @@ function SidebarComposer({
         submit();
       }}
     >
-      <div className="path-composer" data-busy={busy || undefined}>
+      <ComposerShell busy={busy} radius={18}>
         <div className="flex items-center gap-2 rounded-[17px] bg-card h-11 pr-1.5 pl-3.5">
           <input
             value={draft}
@@ -240,7 +242,7 @@ function SidebarComposer({
             <ArrowUp className="size-4" />
           </button>
         </div>
-      </div>
+      </ComposerShell>
     </form>
   );
 }
@@ -376,7 +378,7 @@ function BottomComposer({
             submit(draft);
           }}
         >
-          <div className="path-composer rounded-full" data-busy={busy || undefined} style={{ borderRadius: 9999 }}>
+          <ComposerShell busy={busy} radius={9999}>
             <div className="flex items-center gap-2 rounded-full bg-card py-2 pr-2 pl-5 shadow-lg">
               <input
                 value={draft}
@@ -422,28 +424,58 @@ function BottomComposer({
                 </button>
               )}
             </div>
-          </div>
+          </ComposerShell>
         </form>
       </div>
     </div>
   );
 }
 
-// Routes mount this with a mode so the URL ("/network", "/brand", "/plaza", "/creators")
-// matches what the user sees. The routes themselves live in src/app/<name>/.
+// The tab the URL ("/network", "/brand", "/plaza", "/creators") names. One
+// Workspace serves all of them from src/app/(workspace)/layout.tsx and
+// stays mounted across tab switches, so state carries over and the
+// composer can fly between its spots.
 export type WorkspaceMode = "network" | "brand" | "plaza" | "creators";
+
+// A click that navigates this tab (not Cmd/Ctrl/Shift-click to a new one).
+function plainClick(event: React.MouseEvent): boolean {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+function modeFor(pathname: string): WorkspaceMode {
+  if (pathname.startsWith("/brand")) return "brand";
+  if (pathname.startsWith("/creators")) return "creators";
+  if (pathname.startsWith("/plaza")) return "plaza";
+  return "network";
+}
 
 export function Workspace({
   me,
-  mode = "network",
   initialGoals = [],
 }: {
   me: Me;
-  mode?: WorkspaceMode;
   // Goals the server loaded for the signed-in user. Workspace owns the state
   // from here; server actions return the updated list on each change.
   initialGoals?: SavedGoal[];
 }) {
+  // The tab you clicked counts at once, before the URL catches up, so the
+  // switch (and the composer's flight) starts on the click.
+  const urlMode = modeFor(usePathname());
+  const [clickedMode, setClickedMode] = useState<WorkspaceMode | null>(null);
+  const [seenUrlMode, setSeenUrlMode] = useState(urlMode);
+  if (urlMode !== seenUrlMode) {
+    setSeenUrlMode(urlMode);
+    setClickedMode(null);
+  }
+  const mode = clickedMode ?? urlMode;
+  // True for the one render where the tab changed: the panel opens or
+  // shuts at once instead of sliding, so the composer's flight lands on
+  // where it will really be.
+  const lastMode = useRef(mode);
+  const switching = lastMode.current !== mode;
+  useEffect(() => {
+    lastMode.current = mode;
+  }, [mode]);
   const agent = useEveAgent();
   const owner = ownerFor(me);
   const [savedGoals, setSavedGoals] = useState<SavedGoal[]>(initialGoals);
@@ -498,7 +530,9 @@ export function Workspace({
       setInspected(null);
     } else if (mode === "brand") {
       setView("map");
-      if (agent.status === "idle") void agent.send("Find brand deals for me");
+      setInspected(null);
+      // Only the first visit searches; coming back shows the deals found.
+      if (agent.status === "idle" && !deals) void agent.send("Find brand deals for me");
     } else {
       setView("map");
     }
@@ -537,7 +571,14 @@ export function Workspace({
   // The agent's newest stage result. A click on the stage records it as
   // seen, so the click wins until the agent sends something newer.
   const newestCallId = deals?.callId ?? latest?.callId ?? "";
-  const showDeals = deals !== null && local?.callId !== newestCallId;
+  // Leaving /brand leaves its deals behind; deals asked for from another
+  // tab still show there.
+  const leftDeals = useRef<string | null>(null);
+  if (switching && mode !== "brand") leftDeals.current = deals?.callId ?? null;
+  const showDeals =
+    deals !== null &&
+    local?.callId !== newestCallId &&
+    (mode === "brand" || deals.callId !== leftDeals.current);
   // Last assistant text reply, so the person panel can show it (drafted asks,
   // explanations) in its empty vertical space instead of the removed chat log.
   let lastReply: { text: string; busy: boolean } | null = null;
@@ -802,6 +843,7 @@ export function Workspace({
         <div className="flex rounded-full bg-foreground/[0.06] p-0.5 text-[13px] font-medium">
           <Link
             href="/network"
+            onClick={(event) => plainClick(event) && setClickedMode("network")}
             aria-current={mode === "network" ? "page" : undefined}
             className="rounded-full px-3 py-1 text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
           >
@@ -809,6 +851,7 @@ export function Workspace({
           </Link>
           <Link
             href="/brand"
+            onClick={(event) => plainClick(event) && setClickedMode("brand")}
             aria-current={mode === "brand" ? "page" : undefined}
             className="rounded-full px-3 py-1 text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
           >
@@ -817,6 +860,7 @@ export function Workspace({
           {!mockData ? (
             <Link
               href="/creators"
+              onClick={(event) => plainClick(event) && setClickedMode("creators")}
               aria-current={mode === "creators" ? "page" : undefined}
               className="rounded-full px-3 py-1 text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
             >
@@ -826,6 +870,7 @@ export function Workspace({
           {PLAZA ? (
             <Link
               href="/plaza"
+              onClick={(event) => plainClick(event) && setClickedMode("plaza")}
               aria-current={mode === "plaza" ? "page" : undefined}
               className="rounded-full px-3 py-1 text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
             >
@@ -1100,6 +1145,8 @@ export function Workspace({
           aria-hidden={!panelOpen}
           inert={!panelOpen}
           className={`hidden shrink-0 overflow-hidden transition-[width,opacity] duration-[350ms] ease-sweep motion-reduce:transition-none lg:block ${
+            switching ? "transition-none " : ""
+          }${
             panelOpen ? "w-[19.5rem] opacity-100" : "w-0 opacity-0"
           }`}
         >
@@ -1108,7 +1155,8 @@ export function Workspace({
           <motion.div
             key="path"
             className="h-full"
-            initial={{ opacity: 0, y: 8 }}
+            // On a tab switch the composer inside is flying in: no fade.
+            initial={switching ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
