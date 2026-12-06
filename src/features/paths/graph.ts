@@ -22,6 +22,9 @@ export type Hop = {
   context: string | null;
   date: string | null;
   sourceUrl: string | null;
+  // True when Autumn cited a source but Path could not resolve the URL. The
+  // claim is still shown, but the UI marks it as unverified.
+  hasUnresolvedSource?: boolean;
 };
 
 export type Route = {

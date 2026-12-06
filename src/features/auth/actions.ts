@@ -84,7 +84,10 @@ export async function saveProfileAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const values = typedValues(formData, ["name", "githubUrl", "linkedinUrl", "websiteUrl"]);
-  const parsed = profileFormSchema.safeParse(values);
+  // Which intro kinds the user has opted in to. Checkboxes return one entry
+  // per ticked box; absent means empty array (no intros accepted).
+  const introsOpenTo = formData.getAll("introsOpenTo").filter((v): v is string => typeof v === "string");
+  const parsed = profileFormSchema.safeParse({ ...values, introsOpenTo });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Check your links.", values };
   }

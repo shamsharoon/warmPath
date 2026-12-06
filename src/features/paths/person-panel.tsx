@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Avatar } from "./avatar";
 import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
 
-const STRENGTH_WORDS = ["Thin", "Weak", "Medium", "Strong"];
+// Evidence quality, not relationship closeness: how well this link is
+// backed up by what Path found, not how well the two people know each other.
+const STRENGTH_WORDS = ["None", "Thin", "Documented", "Strong"];
 const MAX_TOPICS = 3;
 // Topics are saved lower case ("hackathon ai builds"); show them as
 // "Hackathon AI builds".
@@ -50,6 +52,20 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
     <p className="text-[12px] font-medium text-muted-foreground">
       {children}
     </p>
+  );
+}
+
+// Claim exists but Path could not resolve a public URL to back it up. Shown
+// where a real source link would be so a reader never mistakes the claim
+// for a verified citation.
+function UnverifiedChip() {
+  return (
+    <span
+      title="Path found a claim but could not resolve a public source to back it up."
+      className="inline-flex w-fit items-center rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400"
+    >
+      Unverified citation
+    </span>
   );
 }
 
@@ -249,7 +265,7 @@ export function PersonPanel({
             <h2 className="text-[18px] leading-tight font-semibold tracking-tight">{person.name}</h2>
             <p className="text-[13px] text-muted-foreground">
               {contact
-                ? `${contact.label} · ${STRENGTH_WORDS[contact.strength]} tie to ${youName}`
+                ? `${contact.label} · ${STRENGTH_WORDS[contact.strength]} evidence`
                 : isTarget
                   ? "Who you want to reach"
                   : candidate
@@ -355,6 +371,8 @@ export function PersonPanel({
                       {sourceLabel(hop.sourceUrl)}
                       <ArrowUpRight className="size-3" />
                     </a>
+                  ) : hop.hasUnresolvedSource ? (
+                    <UnverifiedChip />
                   ) : null}
                 </li>
               ))}
@@ -390,6 +408,8 @@ export function PersonPanel({
                           {sourceLabel(hop.sourceUrl)}
                           <ArrowUpRight className="size-3" />
                         </a>
+                      ) : hop.hasUnresolvedSource ? (
+                        <UnverifiedChip />
                       ) : null}
                     </div>
                   </li>

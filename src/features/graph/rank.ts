@@ -241,20 +241,37 @@ export function collectLeads(graph: Graph): Edge[] {
   return graph.edges.filter((e) => e.isLead);
 }
 
+function strengthWord(level: EdgeStrength): string {
+  if (level >= 3) return "a documented collaboration";
+  if (level === 2) return "documented evidence";
+  if (level === 1) return "shared affiliation only";
+  return "no evidence";
+}
+
 function reasonForDefault(path: Path): string {
   if (path.hops.length === 1) {
-    return "Direct documented relationship.";
+    return "Direct link: you already know them. No connector needed.";
   }
-  return `Weakest hop strength ${path.weakestStrength}; ${path.independentCollaborations} independent collaboration${
-    path.independentCollaborations === 1 ? "" : "s"
-  } across the route.`;
+  const parts: string[] = [];
+  parts.push(
+    `Every hop has ${strengthWord(path.weakestStrength)}; the route needs ${path.hops.length - 1} intermediary${path.hops.length - 1 === 1 ? "" : "s"}.`,
+  );
+  if (path.independentCollaborations > 1) {
+    parts.push(
+      `${path.independentCollaborations} independent collaborations back the route.`,
+    );
+  }
+  if (path.mostRecentDate) {
+    parts.push(`Most recent evidence: ${path.mostRecentDate}.`);
+  }
+  return parts.join(" ");
 }
 
 function reasonForClosestToTarget(path: Path): string {
   const last = path.hops[path.hops.length - 1];
-  return `Strongest last hop: strength ${last.edge.strength} between ${last.from} and ${last.to}.`;
+  return `The hop into the target has ${strengthWord(last.edge.strength)}, even if an earlier hop is weaker.`;
 }
 
 function reasonForBackup(path: Path): string {
-  return `Alternative via ${path.people[1]} with independent supporting evidence.`;
+  return "Different first connector than the recommended route. Ask here if the first choice declines.";
 }

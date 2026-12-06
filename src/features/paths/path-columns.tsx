@@ -128,7 +128,8 @@ export function PathColumns({
   const allowedConnectors = new Set<string>();
   if (pickedConnectorId) allowedConnectors.add(pickedConnectorId);
   if (targets.length > 0 && !pending) {
-    // Alt connectors from any 3+ hop route the ranker still returned.
+    // Alt connectors come only from routes the ranker validated. No raw-tie
+    // backfill: if the ranker dropped a detour, the UI does not reinstate it.
     const altRoutes = [...everyRoute]
       .filter((r) => r.people.length >= 3)
       .sort((a, b) => (b.weakest ?? 0) - (a.weakest ?? 0));
@@ -137,27 +138,6 @@ export function PathColumns({
       if (!first || targetIds.has(first) || allowedConnectors.has(first)) continue;
       allowedConnectors.add(first);
       if (allowedConnectors.size >= MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) break;
-    }
-    // Backfill from the raw tie graph for direct routes where the ranker
-    // dropped detours. Lets us surface alt intros without the ranker's say.
-    if (allowedConnectors.size < MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) {
-      const ownerTies = new Set(
-        (result.ties?.[result.owner.id] ?? [])
-          .filter((hop) => hop.strength >= 2)
-          .map((hop) => hop.to),
-      );
-      for (const target of targets) {
-        const theirTies = result.ties?.[target.id] ?? [];
-        const ranked = [...theirTies]
-          .filter((hop) => ownerTies.has(hop.to) && !targetIds.has(hop.to) && hop.to !== result.owner.id)
-          .sort((a, b) => b.strength - a.strength);
-        for (const hop of ranked) {
-          if (allowedConnectors.has(hop.to)) continue;
-          allowedConnectors.add(hop.to);
-          if (allowedConnectors.size >= MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) break;
-        }
-        if (allowedConnectors.size >= MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) break;
-      }
     }
   }
   // Browsing (no target): the best 8 people you know (graph-live ranks

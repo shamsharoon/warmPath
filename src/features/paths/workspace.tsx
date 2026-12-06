@@ -5,11 +5,11 @@ import { RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { Avatar, setAvatarLinks } from "./avatar";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { BrandDeals, type BrandDealsOutput } from "./brand-deals";
 import { ChatPanel } from "./chat-panel";
-import { ArrowUp, Square, UserRound, Sparkles, UsersRound, X } from "lucide-react";
+import { ArrowUp, Info, Square, UserRound, Sparkles, X } from "lucide-react";
 import { companyIdFor } from "./company";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Route, type Search } from "./graph";
@@ -23,6 +23,8 @@ import { unlockAudio } from "@/features/practice/use-voice";
 import { Plaza } from "@/features/plaza/plaza";
 import { PLAZA } from "@/lib/flags";
 import type { PracticeContext } from "@/features/practice/types";
+import type { SavedGoal } from "@/features/goals/goals";
+import { SavedGoals, SaveGoalButton } from "@/features/goals/saved-goals";
 
 const MOCK_EXAMPLES: Record<string, string[]> = {
   personal: [
@@ -137,16 +139,23 @@ function PathPanel({
   recipient,
   busy,
   onClose,
+  onSend,
+  composerPlaceholder,
 }: {
-  notice: Notice;
+  notice: Notice | null;
   names: string[];
   // The reply is a drafted message to this person.
   recipient: string | null;
   // Path is still working (research runs for minutes).
   busy: boolean;
   onClose: () => void;
+  // When provided, a composer sits at the bottom of the panel. Used on /brand
+  // so the input stays docked to the sidebar instead of floating over the
+  // deals table.
+  onSend?: (text: string) => void;
+  composerPlaceholder?: string;
 }) {
-  const error = notice.kind === "error";
+  const error = notice?.kind === "error";
   return (
     <aside className="ml-2 flex h-full w-[19rem] flex-col rounded-2xl bg-card">
       <header className="flex items-center justify-between gap-3 px-5 pt-5 pb-4">
@@ -164,7 +173,11 @@ function PathPanel({
         </button>
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-5 pb-5" role={error ? "alert" : undefined}>
-        {error ? (
+        {!notice ? (
+          <p className="text-[13px] leading-relaxed text-muted-foreground">
+            Ask Path to find brands, draft an ask, or dig into a creator.
+          </p>
+        ) : error ? (
           <>
             <p className="text-[11px] font-medium uppercase tracking-wide text-destructive">Something went wrong</p>
             <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-destructive">{notice.text}</p>
@@ -174,7 +187,83 @@ function PathPanel({
         )}
         {busy ? <p className="path-shimmer mt-2 text-[13px] font-medium">Still working…</p> : null}
       </div>
+      {onSend ? (
+        <SidebarComposer busy={busy} onSend={onSend} placeholder={composerPlaceholder} />
+      ) : null}
     </aside>
+  );
+}
+
+// Composer docked to the bottom of the right sidebar on /brand.
+function SidebarComposer({
+  busy,
+  onSend,
+  placeholder = "Ask Path…",
+}: {
+  busy: boolean;
+  onSend: (text: string) => void;
+  placeholder?: string;
+}) {
+  const [draft, setDraft] = useState("");
+  function submit() {
+    const trimmed = draft.trim();
+    if (!trimmed || busy) return;
+    onSend(trimmed);
+    setDraft("");
+  }
+  return (
+    <form
+      className="border-t p-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+    >
+      <div className="path-composer" data-busy={busy || undefined}>
+        <div className="flex items-center gap-2 rounded-[17px] bg-card h-11 pr-1.5 pl-3.5">
+          <input
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder={placeholder}
+            disabled={busy}
+            className="relative block w-full bg-transparent text-[13px] leading-none outline-none placeholder:text-muted-foreground"
+            autoComplete="off"
+          />
+          <button
+            type="submit"
+            aria-label="Send"
+            disabled={!draft.trim() || busy}
+            className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition hover:bg-brand/90 disabled:bg-foreground/10 disabled:text-foreground/40"
+          >
+            <ArrowUp className="size-4" />
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+// Placeholder for the /brand stage while Autumn is still gathering deals.
+// Shows a few shimmering rows so the layout reads as "brand deals loading"
+// instead of flashing the network graph in-between.
+function BrandSkeleton({ busy }: { busy: boolean }) {
+  return (
+    <div className="flex min-h-0 flex-col gap-3 px-6 pb-6">
+      {busy ? (
+        <p className="path-shimmer text-[13px] font-medium">Finding brand deals…</p>
+      ) : (
+        <p className="text-[13px] text-muted-foreground">No brand deals yet. Ask Path to find some.</p>
+      )}
+      <div className="flex flex-col gap-2">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div
+            key={i}
+            className="h-16 w-full animate-pulse rounded-xl bg-foreground/[0.05]"
+            style={{ animationDelay: `${i * 90}ms` }}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -185,6 +274,8 @@ function BottomComposer({
   align = "center",
   onSend,
   onStop,
+  goals,
+  onGoalsChange,
 }: {
   busy: boolean;
   examples: string[];
@@ -195,6 +286,9 @@ function BottomComposer({
   align?: "center" | "right";
   onSend: (message: string) => void;
   onStop: () => void;
+  // Goals the signed-in user has saved. Shown as chips above the composer.
+  goals: SavedGoal[];
+  onGoalsChange: (next: SavedGoal[]) => void;
 }) {
   const [draft, setDraft] = useState("");
   const [focused, setFocused] = useState(false);
@@ -219,7 +313,7 @@ function BottomComposer({
   return (
     // Sits in the graph stage, centered on it, so it stays in the middle of
     // the graph when the side panel opens.
-    <div className={`pointer-events-none absolute inset-x-0 bottom-5 z-40 flex px-4 ${
+    <div className={`pointer-events-none fixed inset-x-0 bottom-5 z-40 flex px-4 ${
       align === "right" ? "justify-end" : "justify-center"
     }`}>
       <div className="pointer-events-auto flex w-full max-w-xl flex-col items-center gap-2.5">
@@ -264,6 +358,14 @@ function BottomComposer({
             })}
           </div>
         ) : null}
+        {!showSuggestions ? (
+          <SavedGoals
+            goals={goals}
+            onGoalsChange={onGoalsChange}
+            busy={busy}
+            onPick={(text) => submit(text)}
+          />
+        ) : null}
         <form
           className="w-full"
           onSubmit={(event) => {
@@ -294,6 +396,9 @@ function BottomComposer({
                 aria-label="Ask Path"
                 autoComplete="off"
               />
+              {!busy && draft.trim() ? (
+                <SaveGoalButton text={draft} onSaved={onGoalsChange} />
+              ) : null}
               {busy ? (
                 <button
                   type="button"
@@ -321,9 +426,24 @@ function BottomComposer({
   );
 }
 
-export function Workspace({ me }: { me: Me }) {
+// Routes mount this with a mode so the URL ("/network", "/brand", "/plaza")
+// matches what the user sees. The routes themselves live in src/app/<name>/.
+export type WorkspaceMode = "network" | "brand" | "plaza";
+
+export function Workspace({
+  me,
+  mode = "network",
+  initialGoals = [],
+}: {
+  me: Me;
+  mode?: WorkspaceMode;
+  // Goals the server loaded for the signed-in user. Workspace owns the state
+  // from here; server actions return the updated list on each change.
+  initialGoals?: SavedGoal[];
+}) {
   const agent = useEveAgent();
   const owner = ownerFor(me);
+  const [savedGoals, setSavedGoals] = useState<SavedGoal[]>(initialGoals);
   // The header's "Mock data" toggle: mock fixture only, or live data.
   const mockData = useMockData();
   setActiveMockData(mockData);
@@ -356,6 +476,26 @@ export function Workspace({ me }: { me: Me }) {
     setJustSent(true);
     void agent.send(text);
   }
+
+  // Route-level mode: /plaza opens the 3D stage; /brand kicks off brand-deals
+  // research if the agent has nothing to show yet. Runs once on mount per
+  // route, so navigating sets the view the URL promises.
+  const bootedFor = useRef<WorkspaceMode | null>(null);
+  useEffect(() => {
+    if (bootedFor.current === mode) return;
+    bootedFor.current = mode;
+    if (mode === "plaza") {
+      setView("plaza");
+      setInspected(null);
+    } else if (mode === "brand") {
+      setView("map");
+      if (agent.status === "idle") void agent.send("Find brand deals for me");
+    } else {
+      setView("map");
+    }
+    // agent is stable; only re-run when the route mode changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   let latest: { callId: string; search: Search } | null = null;
   // Brand deals take over the stage until a newer route search arrives.
@@ -588,7 +728,9 @@ export function Workspace({ me }: { me: Me }) {
   const contentId = panelId ?? (shownId && result.people[shownId] ? shownId : null);
   // With no one's panel open, Path's reply or error gets the panel instead.
   const pathNotice = !panelId ? notice : null;
-  const panelOpen = !!panelId || !!pathNotice;
+  // On /brand the right-side panel stays open with its own composer so the
+  // bottom composer doesn't float over the scrolling deals table.
+  const panelOpen = !!panelId || !!pathNotice || showDeals;
 
   // Walk up to someone in the plaza and start rehearsing with them. Their
   // info panel stays open beside the conversation.
@@ -643,50 +785,31 @@ export function Workspace({ me }: { me: Me }) {
         </div>
 
         <div className="flex rounded-full bg-foreground/[0.06] p-0.5 text-[13px] font-medium">
-          {networks().map((network) => (
-            <button
-              key={network.id}
-              type="button"
-              aria-pressed={view === "map" && search.networkId === network.id}
-              onClick={() => {
-                setView("map");
-                setPractice(null);
-                setFocus(null);
-                setNetworkId(network.id);
-                update({ networkId: network.id, excluded: [] });
-                // Back to the network: Path's last reply closes too.
-                setDismissedNotice(noticeKey);
-              }}
-              className="rounded-full px-3 py-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
-            >
-              {network.id === "personal" ? "My network" : network.name}
-            </button>
-          ))}
+          <Link
+            href="/network"
+            aria-current={mode === "network" ? "page" : undefined}
+            className="rounded-full px-3 py-1 text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
+          >
+            Network
+          </Link>
+          <Link
+            href="/brand"
+            aria-current={mode === "brand" ? "page" : undefined}
+            className="rounded-full px-3 py-1 text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
+          >
+            Brand
+          </Link>
           {PLAZA ? (
-            <button
-              type="button"
-              aria-pressed={view === "plaza"}
-              onClick={() => {
-                setView("plaza");
-                setInspected(null);
-              }}
-              className="rounded-full px-3 py-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
+            <Link
+              href="/plaza"
+              aria-current={mode === "plaza" ? "page" : undefined}
+              className="rounded-full px-3 py-1 text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
             >
               Plaza
-            </button>
+            </Link>
           ) : null}
         </div>
 
-        {!mockData ? (
-          <Link
-            href="/teammates"
-            aria-label="Find teammates"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
-          >
-            <UsersRound className="size-4" aria-hidden />
-            <span className="hidden sm:inline">Find teammates</span>
-          </Link>
-        ) : null}
         <button
           type="button"
           aria-pressed={mockData}
@@ -706,7 +829,7 @@ export function Workspace({ me }: { me: Me }) {
             setFocus(null);
             setView("map");
           }}
-          className={`${mockData ? "ml-auto " : ""}inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground aria-pressed:bg-brand aria-pressed:text-brand-foreground`}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.06] px-2.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground aria-pressed:bg-brand aria-pressed:text-brand-foreground"
         >
           <span
             aria-hidden
@@ -724,7 +847,7 @@ export function Workspace({ me }: { me: Me }) {
         </Link>
       </header>
 
-      {!hasInteracted && !(PLAZA && view === "plaza") ? (
+      {!hasInteracted && !(PLAZA && view === "plaza") && mode !== "brand" ? (
         <Landing
           owner={me.name ? { ...result.owner, name: me.name } : result.owner}
           people={landingPeople}
@@ -771,6 +894,15 @@ export function Workspace({ me }: { me: Me }) {
                   ? `Routes to ${result.target.name}`
                   : "Who do you want to reach?"}
             </motion.h1>
+            {showDeals ? (
+              <span className="group relative inline-flex self-center">
+                <Info className="size-4 text-muted-foreground" aria-hidden />
+                <span className="pointer-events-none absolute top-full left-1/2 z-50 mt-2 w-64 -translate-x-1/2 rounded-lg border bg-card p-3 text-[12px] leading-relaxed text-foreground/80 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+                  These brands are picked from your closest connections — people in your network who already work with them, or creators you know who did a sponsored post.
+                </span>
+                <span className="sr-only">Why these brands</span>
+              </span>
+            ) : null}
             {showDeals ? null : pendingTarget ? (
               <p className="text-[14px] text-muted-foreground">Finding routes…</p>
             ) : result.target ? (
@@ -800,6 +932,8 @@ export function Workspace({ me }: { me: Me }) {
               busy={agent.status !== "idle"}
               onSend={send}
             />
+          ) : mode === "brand" ? (
+            <BrandSkeleton busy={agent.status !== "idle"} />
           ) : PLAZA && view === "plaza" ? (
             <Plaza
               result={result}
@@ -879,10 +1013,10 @@ export function Workspace({ me }: { me: Me }) {
             }}
           />
           )}
-          {hasInteracted ? (
+          {hasInteracted && mode !== "brand" ? (
             <BottomComposer
               busy={agent.status !== "idle"}
-              align={showDeals ? "right" : "center"}
+              align={showDeals || view === "plaza" ? "right" : "center"}
               examples={
                 mockData
                   ? MOCK_EXAMPLES[search.networkId] ?? []
@@ -893,6 +1027,8 @@ export function Workspace({ me }: { me: Me }) {
                 .filter((n): n is string => Boolean(n && n.trim()))}
               onSend={send}
               onStop={() => void agent.cancel().catch(() => {})}
+              goals={savedGoals}
+              onGoalsChange={setSavedGoals}
             />
           ) : null}
         </main>
@@ -906,7 +1042,7 @@ export function Workspace({ me }: { me: Me }) {
           }`}
         >
         <AnimatePresence mode="wait" initial={false}>
-        {!panelId && pathNotice ? (
+        {!panelId && (pathNotice || mode === "brand") ? (
           <motion.div
             key="path"
             className="h-full"
@@ -921,6 +1057,8 @@ export function Workspace({ me }: { me: Me }) {
               recipient={replyTo}
               busy={agent.status !== "idle"}
               onClose={() => setDismissedNotice(noticeKey)}
+              onSend={mode === "brand" ? send : undefined}
+              composerPlaceholder={mode === "brand" ? "Ask about a brand…" : undefined}
             />
           </motion.div>
         ) : contentId ? (

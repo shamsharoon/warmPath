@@ -1,25 +1,9 @@
 "use client";
 
-import { ArrowUp, Handshake, Waypoints } from "lucide-react";
-
-// Brand marks (lucide-react dropped these in newer versions). All 16x16.
-const LinkedInIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-    <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5V8h3v11zM6.5 6.75A1.75 1.75 0 118.25 5 1.75 1.75 0 016.5 6.75zM19 19h-3v-5.6c0-1.33-.47-2.24-1.67-2.24a1.81 1.81 0 00-1.69 1.21 2.25 2.25 0 00-.11.8V19h-3V8h3v1.3a3 3 0 012.7-1.5c2 0 3.46 1.3 3.46 4.1V19z" />
-  </svg>
-);
-const GithubIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-    <path d="M12 2a10 10 0 00-3.16 19.49c.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.26-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0112 6.84c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.39.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.86 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10 10 0 0012 2z" />
-  </svg>
-);
-const XIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-  </svg>
-);
+import { ArrowUp, ChevronDown, Handshake, Sparkles, Waypoints } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Avatar, firstPhotoFor } from "./avatar";
 import { PathAvatar } from "./path-avatar";
 import type { Person } from "./graph";
@@ -65,13 +49,61 @@ export function Landing({
   onMapNetwork?: () => void;
 }) {
   const [draft, setDraft] = useState("");
-  // All three sources lit by default — Path spreads out across everything
-  // unless the user narrows the search by toggling one off.
-  const [sources, setSources] = useState<Record<"linkedin" | "x" | "github", boolean>>({
-    linkedin: true,
-    x: true,
-    github: true,
-  });
+  // What the user is looking for. Shapes the placeholder and the message Path
+  // sends to the agent.
+  const [mode, setMode] = useState<"connection" | "brand" | "skills">("connection");
+  const [modeOpen, setModeOpen] = useState(false);
+  const modeRef = useRef<HTMLDivElement | null>(null);
+  const modeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  // Dropdown is portaled to document.body so it escapes path-composer's
+  // stacking context. We track the chip button's position to anchor it.
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!modeOpen) return;
+    function place() {
+      const rect = modeBtnRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setMenuPos({ top: rect.bottom + 8, left: rect.left });
+    }
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [modeOpen]);
+  useEffect(() => {
+    if (!modeOpen) return;
+    function onDown(event: MouseEvent) {
+      const target = event.target as Node;
+      if (modeRef.current?.contains(target)) return;
+      if (menuRef.current?.contains(target)) return;
+      setModeOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setModeOpen(false);
+    }
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [modeOpen]);
+  const MODES = [
+    { key: "connection" as const, label: "Connection", Icon: Waypoints },
+    { key: "brand" as const, label: "Brand", Icon: Handshake },
+    { key: "skills" as const, label: "Skills", Icon: Sparkles },
+  ];
+  const currentMode = MODES.find((m) => m.key === mode)!;
+  const placeholder =
+    mode === "brand"
+      ? "What brand do you want to work with?"
+      : mode === "skills"
+        ? "What skills are you looking for?"
+        : `Who do you want to reach, ${owner.name.split(" ")[0]}?`;
 
   // Inline ghost completion. Matches the last typed word against any word
   // in a network person's name. Shows the rest of the name as ghost text
@@ -108,16 +140,15 @@ export function Landing({
   function submit() {
     const text = draft.trim();
     if (!text || busy) return;
-    // If the user narrowed the search by turning any source off, append a
-    // hint the agent can pick up (its instructions pass it through to
-    // Autumn's probe brief).
-    const enabled = (["linkedin", "x", "github"] as const)
-      .filter((key) => sources[key])
-      .map((key) => (key === "x" ? "X" : key === "github" ? "GitHub" : "LinkedIn"));
-    const narrowed = enabled.length > 0 && enabled.length < 3;
-    const message = narrowed
-      ? `${text} (search: ${enabled.join(", ")} only)`
-      : text;
+    // Mode reshapes the message so the agent picks the right tool:
+    // connection (default), brand (find a sponsor/brand), skills (find someone
+    // with specific skills).
+    const message =
+      mode === "brand"
+        ? `Find a brand deal: ${text}`
+        : mode === "skills"
+          ? `Find someone with these skills: ${text}`
+          : text;
     onSend(message);
     setDraft("");
   }
@@ -149,58 +180,73 @@ export function Landing({
   const showPeople = !loading && picks.length > 0 && readyKey === picksKey;
   const waiting = loading || (picks.length > 0 && !showPeople);
 
+  const modeMenu =
+    modeOpen && menuPos && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            style={{ position: "fixed", top: menuPos.top, left: menuPos.left, zIndex: 100 }}
+            className="w-44 overflow-hidden rounded-xl border bg-card shadow-lg"
+          >
+            {MODES.map(({ key, label, Icon }) => (
+              <button
+                key={key}
+                type="button"
+                role="menuitemradio"
+                aria-checked={mode === key}
+                onClick={() => {
+                  setMode(key);
+                  setModeOpen(false);
+                }}
+                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] transition ${
+                  mode === key
+                    ? "bg-brand/10 text-foreground"
+                    : "text-foreground/80 hover:bg-foreground/[0.05]"
+                }`}
+              >
+                <Icon className="size-4 text-brand" />
+                <span>Find {label.toLowerCase()}</span>
+              </button>
+            ))}
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
     <div className="flex h-full flex-col items-center justify-start overflow-hidden px-6 pt-[14vh] pb-6">
+      {modeMenu}
       <div className="flex w-full max-w-xl flex-col items-center gap-3">
         <PathAvatar className="mb-2 size-20" />
         <p className="text-[13px] font-medium text-muted-foreground">
           Ask Path who to introduce you to
         </p>
 
-        <div className="relative z-20 mb-3 flex items-center gap-3">
-          {[
-            { key: "linkedin" as const, Icon: LinkedInIcon, label: "Search LinkedIn" },
-            { key: "x" as const, Icon: XIcon, label: "Search X" },
-            { key: "github" as const, Icon: GithubIcon, label: "Search GitHub" },
-          ].map(({ key, Icon, label }) => {
-            const on = sources[key];
-            // The last-lit source can't be turned off — otherwise Path has
-            // nowhere to search. Cursor + title hint at why.
-            const lastLit = on && Object.values(sources).filter(Boolean).length === 1;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  if (lastLit) return;
-                  setSources((prev) => ({ ...prev, [key]: !prev[key] }));
-                }}
-                aria-pressed={on}
-                aria-label={label}
-                title={lastLit ? `${label} (keep at least one source on)` : label}
-                className={`relative z-20 grid size-12 place-items-center rounded-full transition-all active:scale-[0.95] ${
-                  on
-                    ? `liquid-purple text-white shadow-[0_2px_10px_-2px_rgb(99_85_255_/_0.6)] ${
-                        lastLit ? "cursor-not-allowed" : "cursor-pointer"
-                      }`
-                    : "cursor-pointer bg-foreground/[0.06] text-foreground/40 hover:bg-foreground/[0.12] hover:text-foreground/70"
-                }`}
-              >
-                <Icon className="size-[18px]" />
-              </button>
-            );
-          })}
-        </div>
-
         <form
-          className="w-full"
+          className="relative z-30 w-full"
           onSubmit={(event) => {
             event.preventDefault();
             submit();
           }}
         >
           <div className="path-composer" data-busy={busy || undefined}>
-            <div className="flex items-center gap-2 rounded-[17px] bg-card h-14 pr-2 pl-5">
+            <div className="flex items-center gap-2 rounded-[17px] bg-card h-14 pr-2 pl-2">
+              <div ref={modeRef} className="relative">
+                <button
+                  ref={modeBtnRef}
+                  type="button"
+                  onClick={() => setModeOpen((v) => !v)}
+                  aria-haspopup="menu"
+                  aria-expanded={modeOpen}
+                  aria-label={`Find ${currentMode.label.toLowerCase()}`}
+                  title={`Find ${currentMode.label.toLowerCase()}`}
+                  className="flex h-10 items-center gap-0.5 rounded-xl bg-foreground/[0.05] pl-2.5 pr-1.5 text-foreground/80 transition hover:bg-foreground/[0.08]"
+                >
+                  <currentMode.Icon className="size-[18px] text-brand" />
+                  <ChevronDown className="size-3.5 text-foreground/40" />
+                </button>
+              </div>
               <div className="relative flex-1">
                 {/* Ghost text layer behind the input. Same font metrics so
                     letters line up; typed portion is transparent so it
@@ -235,7 +281,7 @@ export function Landing({
                       submit();
                     }
                   }}
-                  placeholder={`Who do you want to reach, ${owner.name.split(" ")[0]}?`}
+                  placeholder={placeholder}
                   className="relative block w-full bg-transparent text-[15px] leading-none outline-none placeholder:text-muted-foreground"
                   disabled={busy}
                   autoComplete="off"

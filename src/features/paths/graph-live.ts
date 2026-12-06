@@ -111,6 +111,10 @@ function toUiHop(edge: Edge, from: PersonId, to: PersonId): Hop {
   // Autumn research.
   const confirmed = edge.strength === 3 && edge.observations.some((o) => o.summary);
   const kind: Hop["kind"] = confirmed ? "known" : "researched";
+  // A claim with no source URL is still shown, but marked unverified so the
+  // UI never reads an unresolved citation as an established fact.
+  const hasUnresolvedSource =
+    !confirmed && rep !== null && rep.summary !== null && rep.sourceUrl === null;
   return {
     from: idOf(from),
     to: idOf(to),
@@ -121,6 +125,7 @@ function toUiHop(edge: Edge, from: PersonId, to: PersonId): Hop {
     context: null,
     date: edge.mostRecentDate,
     sourceUrl: rep?.sourceUrl ?? null,
+    hasUnresolvedSource,
   };
 }
 
@@ -245,9 +250,13 @@ function rankContacts(
       const score = companyScore(role.company) * (isCurrentRole(role) ? 1 : 0.75);
       company = Math.max(company, score);
     }
+    // A contact with zero researched second-hop reach is a dead end for warm
+    // introductions until we research their network — downrank hard so they
+    // don't dominate the browse row ahead of real connectors.
+    const reachBonus = reach.size === 0 ? -12 : Math.min(reach.size, 6);
     scores.set(
       url,
-      contact.strength * 2 + Math.min(kinds, 3) + Math.min(reach.size, 6) + company * 1.5,
+      contact.strength * 2 + Math.min(kinds, 3) + reachBonus + company * 1.5,
     );
   }
   return [...contacts].sort(
