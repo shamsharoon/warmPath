@@ -19,20 +19,29 @@ export function initials(name: string) {
   return (parts[0][0] + (parts[1]?.[0] ?? "")).toUpperCase();
 }
 
-// GitHub has a stable `.png` endpoint per profile; LinkedIn goes through
-// unavatar.io (free public proxy; `fallback=false` makes a miss a 404 so we
-// can try the next source). Anything else returns null.
+const PHOTO_HOSTS = ["licdn.com", "mixrank.com"];
+
+// Goes through /api/photo, which only passes real photos (LinkedIn sources
+// sometimes answer with a login page or a placeholder).
+function checkedPhoto(url: string) {
+  return `/api/photo?url=${encodeURIComponent(url)}`;
+}
+
+// GitHub has a stable `.png` endpoint per profile. LinkedIn photos come from
+// what Autumn saved (src/features/paths/linkedin-photos.ts) or through
+// unavatar.io. Anything else returns null.
 export function avatarUrlFor(profileUrl: string | null | undefined): string | null {
   if (!profileUrl) return null;
   try {
     const url = new URL(profileUrl);
+    if (PHOTO_HOSTS.some((host) => url.hostname.endsWith(host))) return checkedPhoto(profileUrl);
     if (url.hostname.endsWith("github.com")) {
       const user = url.pathname.replace(/^\/+/, "").split("/")[0];
       if (user) return `https://github.com/${user}.png?size=80`;
     }
     if (url.hostname.includes("linkedin.com")) {
       const match = url.pathname.match(/\/in\/([^/]+)/);
-      if (match) return `https://unavatar.io/linkedin/${match[1]}?fallback=false`;
+      if (match) return checkedPhoto(`https://unavatar.io/linkedin/${match[1]}?fallback=false`);
     }
   } catch {
     return null;
@@ -47,12 +56,24 @@ export function setAvatarLinks(id: string, links: (string | null | undefined)[] 
   extraLinks.set(id, (links ?? []).filter((link): link is string => Boolean(link)));
 }
 
-// Every photo we could show, LinkedIn first, then GitHub, then the rest.
-function photoCandidates(id: string, profileUrl: string | null | undefined): string[] {
-  const links = [profileUrl, ...(extraLinks.get(id) ?? [])].filter(
+// Every photo we could show: a saved LinkedIn photo, then the LinkedIn
+// profile's photo, then GitHub, then the rest.
+function photoCandidates(
+  id: string,
+  profileUrl: string | null | undefined,
+  more: (string | null | undefined)[] = [],
+): string[] {
+  const links = [profileUrl, ...more, ...(extraLinks.get(id) ?? [])].filter(
     (link): link is string => Boolean(link),
   );
-  const rank = (link: string) => (link.includes("linkedin.com") ? 0 : link.includes("github.com") ? 1 : 2);
+  const rank = (link: string) =>
+    PHOTO_HOSTS.some((host) => link.includes(host))
+      ? 0
+      : link.includes("linkedin.com")
+        ? 1
+        : link.includes("github.com")
+          ? 2
+          : 3;
   const urls: string[] = [];
   for (const link of [...new Set(links)].sort((a, b) => rank(a) - rank(b))) {
     const url = avatarUrlFor(link);
@@ -65,14 +86,23 @@ type Props = {
   id: string;
   name: string;
   profileUrl?: string | null;
+  // Other profiles of the same person (GitHub, LinkedIn) to take a photo from.
+  links?: (string | null | undefined)[];
   className?: string;
   size?: number;
 };
 
-export function Avatar({ id, name, profileUrl, className, size = 36 }: Props) {
-  const candidates = photoCandidates(id, profileUrl);
-  // How many sources failed to load; falls through to the next one.
+export function Avatar({ id, name, profileUrl, links, className, size = 36 }: Props) {
+  const candidates = photoCandidates(id, profileUrl, links);
+  // How many sources failed to load; falls through to the next one. Starts
+  // over when the sources change (e.g. a LinkedIn photo was just found).
+  const sourcesKey = candidates.join("|");
   const [failed, setFailed] = useState(0);
+  const [seenKey, setSeenKey] = useState(sourcesKey);
+  if (seenKey !== sourcesKey) {
+    setSeenKey(sourcesKey);
+    setFailed(0);
+  }
   const url = candidates[failed] ?? null;
   const classes = `grid shrink-0 place-items-center rounded-full overflow-hidden text-[11px] font-medium text-foreground/70 ${className ?? ""}`;
   const sized = { width: size, height: size };

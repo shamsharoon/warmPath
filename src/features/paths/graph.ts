@@ -70,6 +70,9 @@ export type PathResult = {
   ties?: Record<string, Hop[]>;
   // Per-person breakdown (roles + school + interests) keyed by short id.
   about?: Record<string, PersonAbout>;
+  // Saved LinkedIn photo and profile per person, keyed by short id, best
+  // first. Avatars try these before the person's own profile URL.
+  photos?: Record<string, string[]>;
 };
 
 export function goals(): Record<string, string> {

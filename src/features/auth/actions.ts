@@ -91,7 +91,19 @@ export async function saveProfileAction(
   const profileUrl = mainProfileUrl(profile);
   const admin = createAdminClient();
   if (profileUrl && admin.ok) {
-    await admin.val.from("people").upsert({ profile_url: profileUrl, name: profile.name });
+    const db = admin.val;
+    await db.from("people").upsert({ profile_url: profileUrl, name: profile.name });
+    // Your LinkedIn is known, so everyone sees your LinkedIn photo and
+    // Autumn never pays to look you up (src/features/paths/linkedin-photos.ts).
+    if (profile.linkedinUrl) {
+      const { data } = await db.from("people").select("info").eq("profile_url", profileUrl).maybeSingle();
+      const info = {
+        ...((data?.info as Record<string, unknown> | null) ?? {}),
+        linkedin_url: profile.linkedinUrl,
+        linkedin_lookup_at: new Date().toISOString(),
+      };
+      await db.from("people").update({ info }).eq("profile_url", profileUrl);
+    }
   }
 
   redirect("/");

@@ -8,6 +8,7 @@ import type {
   RankedPath,
 } from "@/features/graph/types";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { savedPhotoLinks } from "./linkedin-photos";
 import type {
   Hop,
   PathResult,
@@ -318,14 +319,19 @@ export async function findPaths(
       }
     : graph;
 
-  const [result, about] = await Promise.all([
+  const [result, about, saved] = await Promise.all([
     findConnection({
       graph: filteredGraph,
       targetId: targetUrl,
       query: search.topic ?? null,
     }),
     loadAbout(filteredGraph),
+    savedPhotoLinks(Object.keys(graph.people)),
   ]);
+  const photos: Record<string, string[]> = {};
+  for (const [url, links] of Object.entries(saved)) {
+    photos[idOf(url)] = [links.photoUrl, links.linkedinUrl].filter((link): link is string => Boolean(link));
+  }
 
   const routes: Route[] = [];
   if (result.default) routes.push(toRoute(result.default));
@@ -366,5 +372,6 @@ export async function findPaths(
     people,
     ties: buildTiesIndex(filteredGraph),
     about,
+    photos,
   };
 }

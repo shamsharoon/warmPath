@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/features/auth/actions";
 import { getMe } from "@/features/auth/me";
 import { ProfileForm } from "@/features/auth/profile-form";
+import { Avatar } from "@/features/paths/avatar";
 import { PathAvatar } from "@/features/paths/path-avatar";
 
 export default function ProfilePage() {
@@ -24,7 +25,17 @@ async function Profile() {
   return (
     <>
       <div className="flex flex-col items-center gap-3 text-center">
-        <PathAvatar className="size-14" />
+        {me.profile ? (
+          <Avatar
+            id={me.userId}
+            name={me.profile.name}
+            links={[me.profile.linkedinUrl, me.profile.githubUrl]}
+            size={64}
+            className="text-[18px]"
+          />
+        ) : (
+          <PathAvatar className="size-14" />
+        )}
         <h1 className="text-2xl font-semibold tracking-tight">
           {me.profile ? "Your profile" : "Tell Path who you are"}
         </h1>

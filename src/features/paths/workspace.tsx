@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useState } from "react";
-import { fetchPathResult } from "./actions";
+import { fetchPathResult, lookUpPhotos } from "./actions";
 import { ChatPanel } from "./chat-panel";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Search } from "./graph";
@@ -105,7 +105,6 @@ function pendingResultFor(
 export function Workspace({ me }: { me: Me }) {
   const agent = useEveAgent();
   const owner = ownerFor(me);
-  setAvatarLinks(owner.id, me.links);
   // The header's "Mock data" toggle: mock fixture only, or live data.
   const mockData = useMockData();
   setActiveMockData(mockData);
@@ -152,6 +151,11 @@ export function Workspace({ me }: { me: Me }) {
   // fixture (no brand data in Supabase yet).
   const useLive = !mockData && search.networkId === "personal";
   const [liveResult, setLiveResult] = useState<PathResult | null>(null);
+  // LinkedIn photos Autumn found this visit; reloads the graph to show them.
+  const [photosFound, setPhotosFound] = useState(0);
+  // The researchDone count photos were last asked for: research that adds
+  // people (e.g. a new user's "Map my network") asks again for them.
+  const [askedPhotos, setAskedPhotos] = useState(-1);
   const searchKey = JSON.stringify(search);
   useEffect(() => {
     if (!useLive) {
@@ -166,7 +170,7 @@ export function Workspace({ me }: { me: Me }) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchKey, useLive, researchDone]);
+  }, [searchKey, useLive, researchDone, photosFound]);
   // When the user picks a new person, the search changes instantly but the
   // server action takes a tick to return. The *previous* liveResult has the
   // old target (or no target) and all the old contacts — showing it would
@@ -183,6 +187,22 @@ export function Workspace({ me }: { me: Me }) {
       ? pendingResultFor(search, owner, liveResult?.people[search.targetId!]?.name)
       : (liveResult ?? emptyResultFor(search, owner))
     : findPaths(search);
+  // Saved LinkedIn photos first, and your own links for your avatar.
+  for (const [id, links] of Object.entries(result.photos ?? {})) setAvatarLinks(id, links);
+  setAvatarLinks(owner.id, me.links);
+
+  // Once per visit, and again after research adds people, have Autumn find
+  // LinkedIn photos for anyone in the graph not looked up yet (GitHub stays
+  // the fallback), then reload the graph to show them.
+  useEffect(() => {
+    if (!useLive || !liveResult || askedPhotos === researchDone) return;
+    setAskedPhotos(researchDone);
+    lookUpPhotos()
+      .then((found) => {
+        if (found > 0) setPhotosFound((count) => count + found);
+      })
+      .catch(() => {});
+  }, [useLive, liveResult, askedPhotos, researchDone]);
 
   const everyRoute = [...result.routes, ...result.leads];
   const route =
