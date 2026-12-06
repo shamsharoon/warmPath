@@ -5,6 +5,25 @@ import { Avatar } from "./avatar";
 import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
 
 const STRENGTH_WORDS = ["Thin", "Weak", "Medium", "Strong"];
+const MAX_TOPICS = 3;
+// Topics are saved lower case ("hackathon ai builds"); show them as
+// "Hackathon AI builds".
+const SPELLINGS: Record<string, string> = Object.fromEntries(
+  ["AI", "ML", "LLM", "LLMs", "API", "APIs", "UI", "UX", "AR", "VR", "NLP", "SQL", "AWS", "GPU", "iOS", "CLI", "SaaS", "SEO"].map(
+    (word) => [word.toLowerCase(), word],
+  ),
+);
+function topicLabel(topic: string): string {
+  const words = topic
+    .trim()
+    .split(/\s+/)
+    .map((word) => SPELLINGS[word.toLowerCase()] ?? word);
+  // Capital first letter, unless it's a set spelling like "iOS".
+  if (words[0] && !SPELLINGS[words[0].toLowerCase()]) {
+    words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
+  }
+  return words.join(" ");
+}
 
 function sourceLabel(url: string): string {
   try {
@@ -131,7 +150,7 @@ export function PersonPanel({
 
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pb-5">
         {about && (workLine || about.school || about.topics.length > 0) ? (
-          <div className="flex flex-col gap-2 rounded-xl border px-3 py-2.5">
+          <div className="flex flex-col gap-2">
             {workLine ? (
               <div className="flex items-start gap-2 text-[13px]">
                 <Briefcase className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
@@ -147,7 +166,12 @@ export function PersonPanel({
             {about.topics.length > 0 ? (
               <div className="flex items-start gap-2 text-[13px]">
                 <Sparkles className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-                <span className="text-foreground/85">{about.topics.join(" · ")}</span>
+                {/* What they're into: three at most, one per line. */}
+                <ul className="flex flex-col gap-0.5 text-foreground/85">
+                  {about.topics.slice(0, MAX_TOPICS).map((topic) => (
+                    <li key={topic}>{topicLabel(topic)}</li>
+                  ))}
+                </ul>
               </div>
             ) : null}
           </div>
