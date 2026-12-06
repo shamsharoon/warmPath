@@ -145,12 +145,16 @@ export function StrengthChart({
   const maxY = Math.max(0, ...homes.map((b) => b.y + b.r));
   const legendR = radiusFor(100);
   const wide = box.width > 900;
-  // Room for the legend on the right and the composer at the bottom.
-  const usableW = Math.max(0, box.width - 48 - (wide ? 200 : 0));
+  // Room for the composer at the bottom, and for the legend on the right
+  // (kept on both sides so the cluster sits in the middle of the card).
+  // Every circle drifts toward 0,0, so 0,0 goes at the center.
+  const usableW = Math.max(0, box.width - 48 - (wide ? 400 : 0));
   const usableH = Math.max(0, box.height - 160);
-  const k = Math.min(usableW / (maxX - minX || 1), usableH / (maxY - minY || 1), 140);
-  const originX = 24 + usableW / 2 - ((minX + maxX) / 2) * k;
-  const originY = 16 + usableH / 2 - ((minY + maxY) / 2) * k;
+  const halfW = Math.max(-minX, maxX) || 1;
+  const halfH = Math.max(-minY, maxY) || 1;
+  const k = Math.min(usableW / (2 * halfW), usableH / (2 * halfH), 140);
+  const originX = box.width / 2;
+  const originY = 16 + usableH / 2;
 
   // The simulation: every circle drifts toward the middle, circles push
   // each other apart, and the one you hold stays under your pointer. It
