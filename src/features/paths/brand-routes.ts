@@ -82,11 +82,16 @@ function networkOf(graph: Graph): Map<string, WarmPerson | null> {
   return network;
 }
 
+// "2026-09-01" -> "2026-09". Other formats ("Sep 2023") stay as they are.
+function shortDate(date: string): string {
+  return /^\d{4}-\d{2}-\d{2}/.test(date) ? date.slice(0, 7) : date;
+}
+
 function roleDetail(role: RoleRow): string | null {
   const parts: string[] = [];
   if (role.role) parts.push(role.role);
-  if (role.end_date === null && role.start_date) parts.push(`since ${role.start_date.slice(0, 7)}`);
-  if (role.end_date !== null && role.end_date) parts.push(`until ${role.end_date.slice(0, 7)}`);
+  if (role.end_date === null && role.start_date) parts.push(`since ${shortDate(role.start_date)}`);
+  if (role.end_date !== null && role.end_date) parts.push(`until ${shortDate(role.end_date)}`);
   return parts.length > 0 ? parts.join(", ") : null;
 }
 

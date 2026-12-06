@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { BrandDeal, SponsoredPost } from "@/features/autumn/brand-deals-brief";
 import { youTubeVideoId } from "@/features/autumn/youtube-videos";
-import { fetchBrandRoutes } from "./actions";
+import { fetchBrandRoutes, fetchPostPreviews } from "./actions";
 import { Avatar } from "./avatar";
 import type { BrandRoute } from "./brand-routes";
 
@@ -41,6 +41,15 @@ function instagramPostPath(url: string | null): string | null {
   if (!match) return null;
   const kind = match[1] === "reels" ? "reel" : match[1];
   return `${kind}/${match[2]}`;
+}
+
+// The video id of a TikTok post, for TikTok's embedded player.
+const TIKTOK_VIDEO = /tiktok\.com\/@[^/]+\/video\/(\d+)/;
+
+function tikTokVideoId(url: string | null): string | null {
+  if (url === null) return null;
+  const match = url.match(TIKTOK_VIDEO);
+  return match ? match[1] : null;
 }
 
 function BrandLogo({ brand, url, small }: { brand: string; url: string | null; small?: boolean }) {
@@ -109,6 +118,17 @@ function PostPlayer({ post }: { post: SponsoredPost }) {
       />
     );
   }
+  const tikTokId = tikTokVideoId(post.url);
+  if (tikTokId !== null) {
+    return (
+      <iframe
+        src={`https://www.tiktok.com/player/v1/${tikTokId}?autoplay=1&description=1`}
+        title={post.title ?? "Sponsored video"}
+        allow="autoplay; encrypted-media; fullscreen"
+        className={`h-[36rem] w-full max-w-[20rem] ${frame}`}
+      />
+    );
+  }
   if (instagramPath !== null) {
     return (
       <iframe
@@ -123,29 +143,58 @@ function PostPlayer({ post }: { post: SponsoredPost }) {
 }
 
 // Thumbnail that opens the row's player.
-function PostThumb({ post, open, onToggle }: { post: SponsoredPost; open: boolean; onToggle: () => void }) {
+function PostThumb({
+  post,
+  preview,
+  open,
+  onToggle,
+}: {
+  post: SponsoredPost;
+  // og:image for TikTok, Instagram and LinkedIn posts (fetchPostPreviews).
+  preview: string | null;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const videoId = youTubeVideoId(post.url);
-  const playable = videoId !== null || instagramPostPath(post.url) !== null;
+  const playable = videoId !== null || tikTokVideoId(post.url) !== null || instagramPostPath(post.url) !== null;
   const label = `${open ? "Close" : "Play"} ${post.title ?? "sponsored video"}`;
-  const inner = videoId ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`}
-      alt=""
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      className="size-full object-cover"
-    />
-  ) : (
-    <span className="absolute bottom-1.5 left-2 text-[10px] font-medium text-foreground/55">
-      {post.platform ?? hostOf(post.url) ?? "Post"}
-    </span>
+  const image = videoId ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg` : preview;
+  const platform = videoId ? null : (post.platform ?? hostOf(post.url));
+  const inner = (
+    <>
+      {image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
+      ) : null}
+      {platform ? (
+        <span
+          className={`absolute bottom-1.5 left-1.5 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+            image ? "bg-black/60 text-white" : "text-foreground/55"
+          }`}
+        >
+          {platform}
+        </span>
+      ) : null}
+    </>
   );
   const classes = `group relative block aspect-video w-full overflow-hidden rounded-md bg-foreground/[0.06] ${
     open ? "ring-2 ring-brand ring-offset-2 ring-offset-card" : ""
   }`;
   if (!playable) {
-    return <div className={classes}>{inner}</div>;
+    // LinkedIn and the rest can't play here, so the preview opens the post.
+    return post.url ? (
+      <a
+        href={post.url}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Open ${post.title ?? "sponsored post"}`}
+        className={`${classes} cursor-pointer transition-opacity duration-150 hover:opacity-90`}
+      >
+        {inner}
+      </a>
+    ) : (
+      <div className={classes}>{inner}</div>
+    );
   }
   return (
     <button
@@ -171,12 +220,14 @@ type Row = { deal: BrandDeal; post: SponsoredPost; key: string };
 // the ask. The creator is the way in, so the row leads with them.
 function CreatorRow({
   row,
+  preview,
   open,
   busy,
   onToggle,
   onIntro,
 }: {
   row: Row;
+  preview: string | null;
   open: boolean;
   busy: boolean;
   onToggle: () => void;
@@ -195,7 +246,7 @@ function CreatorRow({
   return (
     <li className="flex flex-col gap-3 py-3">
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_9.5rem_auto]">
-        <PostThumb post={post} open={open} onToggle={onToggle} />
+        <PostThumb post={post} preview={preview} open={open} onToggle={onToggle} />
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2">
             <Avatar id={creator.profileUrl ?? name} name={name} profileUrl={creator.profileUrl} size={22} />
@@ -304,25 +355,53 @@ const ROUTE_TAG: Record<BrandRoute["kind"], string> = {
   creator: "did a post for them",
 };
 
+// The graph's id for a profile URL: its last path segment, which is also
+// where saved LinkedIn photos are keyed.
+function personId(profileUrl: string): string {
+  const trimmed = profileUrl.replace(/\/+$/, "");
+  return trimmed.slice(trimmed.lastIndexOf("/") + 1).toLowerCase();
+}
+
+function firstName(name: string): string {
+  return name.split(" ")[0];
+}
+
+// One step of the intro chain: a name, with what they are there.
+function ChainStep({ name, note, faint }: { name: string; note?: string; faint?: boolean }) {
+  return (
+    <span className={`inline-flex items-baseline gap-1 ${faint ? "text-foreground/45" : ""}`}>
+      <span className={faint ? "" : "font-medium text-foreground/85"}>{name}</span>
+      {note ? <span className="text-foreground/45">({note})</span> : null}
+    </span>
+  );
+}
+
+function ChainArrow() {
+  return <span className="text-foreground/30" aria-hidden>→</span>;
+}
+
 // One warm way in: someone you know who knows the brand. Same columns as
-// a creator row, so the two kinds mix in one list.
+// a creator row, so the two kinds mix in one list. The chain spells out
+// who introduces whom.
 function WarmRouteRow({ route, busy, onAsk }: { route: BrandRoute; busy: boolean; onAsk: () => void }) {
-  const first = route.through ?? route.via;
-  const detail: string[] = [];
-  if (route.through) detail.push(`Through ${route.through.name}`);
-  if (route.detail) detail.push(route.detail);
-  if (route.target) detail.push(`can reach ${route.target.name}`);
+  const ask = route.through ?? route.via;
+  const where = route.kind === "worked_there" ? `ex-${route.brand}` : route.brand;
   return (
     <li className="py-3">
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_9.5rem_auto]">
-        <div className="grid aspect-video w-full place-items-center rounded-md bg-brand/[0.07]">
-          <div className="flex items-center">
-            {route.through ? (
-              <Avatar id={route.through.profileUrl} name={route.through.name} profileUrl={route.through.profileUrl} size={36} />
-            ) : null}
-            <span className={route.through ? "-ml-2.5 rounded-full ring-2 ring-card" : ""}>
-              <Avatar id={route.via.profileUrl} name={route.via.name} profileUrl={route.via.profileUrl} size={40} />
-            </span>
+        <div className="flex aspect-video w-full overflow-hidden rounded-md bg-brand/[0.07]">
+          {route.through ? (
+            <div className="h-full w-1/2 border-r-2 border-card">
+              <Avatar
+                id={personId(route.through.profileUrl)}
+                name={route.through.name}
+                profileUrl={route.through.profileUrl}
+                fill
+              />
+            </div>
+          ) : null}
+          <div className={route.through ? "h-full w-1/2" : "size-full"}>
+            <Avatar id={personId(route.via.profileUrl)} name={route.via.name} profileUrl={route.via.profileUrl} fill />
           </div>
         </div>
         <div className="flex min-w-0 flex-col gap-1">
@@ -338,10 +417,27 @@ function WarmRouteRow({ route, busy, onAsk }: { route: BrandRoute; busy: boolean
             <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">
               {route.through ? "Friend of a friend" : "You know them"}
             </span>
+            {route.detail ? (
+              <span className="truncate text-[12px] text-foreground/45">{route.detail}</span>
+            ) : null}
           </div>
-          {detail.length > 0 ? (
-            <p className="line-clamp-1 text-[12px] text-foreground/55">{detail.join(" · ")}</p>
-          ) : null}
+          <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-[12px] text-foreground/55">
+            <ChainStep name="You" />
+            <ChainArrow />
+            {route.through ? (
+              <>
+                <ChainStep name={firstName(route.through.name)} />
+                <ChainArrow />
+              </>
+            ) : null}
+            <ChainStep name={firstName(route.via.name)} note={where} />
+            {route.target ? (
+              <>
+                <ChainArrow />
+                <ChainStep name={route.target.name} note="runs creator deals" faint />
+              </>
+            ) : null}
+          </p>
         </div>
         <div className="hidden min-w-0 items-center gap-2 md:flex">
           <BrandLogo brand={route.brand} url={route.brandUrl} />
@@ -357,7 +453,7 @@ function WarmRouteRow({ route, busy, onAsk }: { route: BrandRoute; busy: boolean
           className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[12px] font-medium text-brand-foreground transition-[opacity,transform] duration-150 hover:bg-brand/90 active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
         >
           <RouteIcon className="size-3.5" />
-          Ask {first.name.split(" ")[0]}
+          Ask {firstName(ask.name)}
         </button>
       </div>
     </li>
@@ -437,6 +533,24 @@ export function BrandDeals({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandsKey]);
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let cancelled = false;
+    const urls: string[] = [];
+    for (const deal of output.brands) {
+      for (const post of deal.posts) {
+        if (post.url && youTubeVideoId(post.url) === null) urls.push(post.url);
+      }
+    }
+    if (urls.length === 0) return;
+    fetchPostPreviews(urls).then((found) => {
+      if (!cancelled) setPreviews(found);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brandsKey]);
   const filterBrand = brandFilter === null ? null : output.brands[brandFilter]?.brand;
   const shownRoutes = (routes ?? []).filter((route) => filterBrand == null || route.brand === filterBrand);
 
@@ -494,6 +608,7 @@ export function BrandDeals({
               <CreatorRow
                 key={row.key}
                 row={row}
+                preview={row.post.url ? (previews[row.post.url] ?? null) : null}
                 open={openKey === row.key}
                 busy={busy}
                 onToggle={() => setOpenKey(openKey === row.key ? null : row.key)}

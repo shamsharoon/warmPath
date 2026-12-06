@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: Warm rows show the intro chain (You → Jonathan → Sunny (IBM) → Ryan Bares (runs creator deals)) and the person's photo fills the tile. TikTok, Instagram and LinkedIn thumbnails come from each page's og:image, fetched when the page shows (the links expire); TikTok plays through its player embed.
+
 - 2026-12-05: A cheap model pass (`likelySponsors`) picks up to 8 of the network's companies that plausibly pay creators before paid research. For Shams's 28 companies it picked Notion, Shopify, Google, Microsoft, Lyft, Intuit, Staples Canada, Questrade.
 
 - 2026-12-05: Brands come from the user's network (Shams): the companies people they know (or friends of friends) work or worked at, minus schools, government and clubs, current colleagues first, up to 10. Research only checks which pay creators. Saves are marked `source: network`; older saves research again. With no network, it falls back to niche discovery.
@@ -61,6 +63,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 - 2026-12-05: Reuse `get_warm_lead` for the route to the partnerships contact instead of a new route search.
 
 ## Surprises
+
+- First network run for Shams: 7 brands (Notion, Staples Canada, IBM, Intuit, Shopify, Scotiabank, Lyft), each with a named partnerships contact and someone he knows. Most posts are TikTok, Instagram or LinkedIn, not YouTube. TikTok's oEmbed no longer returns a thumbnail.
 
 - Shams's own login ran niche research (task `892a2ffcffb34aec`): Hostinger and Warp, 2 posts, no one in his network at either. That's what led to network-first brands.
 

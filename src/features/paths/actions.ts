@@ -3,6 +3,7 @@
 import { getMe } from "@/features/auth/me";
 import { findPaths as findPathsLive } from "./graph-live";
 import type { PathResult, Search } from "./graph";
+import { postPreviews } from "./post-previews";
 import { findBrandRoutes, type BrandInput, type BrandRoute } from "./brand-routes";
 
 // Exposed to client components so they can read the Supabase-backed graph.
@@ -44,5 +45,16 @@ export async function fetchBrandRoutes(brands: BrandInput[]): Promise<BrandRoute
   } catch (error) {
     console.error("fetchBrandRoutes failed", error);
     return [];
+  }
+}
+
+// Preview images for TikTok, Instagram and LinkedIn posts on the brand
+// deals stage. Fetched fresh because the image links expire.
+export async function fetchPostPreviews(urls: string[]): Promise<Record<string, string>> {
+  try {
+    return await postPreviews(urls);
+  } catch (error) {
+    console.error("fetchPostPreviews failed", error);
+    return {};
   }
 }

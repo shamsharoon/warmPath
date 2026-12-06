@@ -101,9 +101,11 @@ type Props = {
   links?: (string | null | undefined)[];
   className?: string;
   size?: number;
+  // Square photo that covers its parent (a tile), instead of a circle.
+  fill?: boolean;
 };
 
-export function Avatar({ id, name, profileUrl, links, className, size = 36 }: Props) {
+export function Avatar({ id, name, profileUrl, links, className, size = 36, fill = false }: Props) {
   const candidates = photoCandidates(id, profileUrl, links);
   // How many sources failed to load; falls through to the next one. Starts
   // over when the sources change (e.g. a LinkedIn photo was just found).
@@ -115,8 +117,9 @@ export function Avatar({ id, name, profileUrl, links, className, size = 36 }: Pr
     setFailed(0);
   }
   const url = candidates[failed] ?? null;
-  const classes = `grid shrink-0 place-items-center rounded-full overflow-hidden text-[11px] font-medium text-foreground/70 ${className ?? ""}`;
-  const sized = { width: size, height: size };
+  const shape = fill ? "" : "rounded-full";
+  const classes = `grid shrink-0 place-items-center ${shape} overflow-hidden text-[11px] font-medium text-foreground/70 ${className ?? ""}`;
+  const sized = fill ? { width: "100%", height: "100%" } : { width: size, height: size };
 
   if (url) {
     return (
