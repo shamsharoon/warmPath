@@ -176,12 +176,18 @@ export default defineWorkflowTool({
       .describe(
         "Brands the user named, as they wrote them: ['Wealthsimple']. Leave out to find brands from their network.",
       ),
+    brandDomains: z
+      .array(z.string())
+      .optional()
+      .describe(
+        "With brands: each brand's main website domain, in the same order: ['palantir.com']. Shown as its logo. Always pass it when you know it.",
+      ),
     refresh: z
       .boolean()
       .default(false)
       .describe("Research again even if saved deals exist. Costs credits."),
   }),
-  async *task({ me, niche, audience, maxBrands, brands, refresh }, ctx) {
+  async *task({ me, niche, audience, maxBrands, brands, brandDomains, refresh }, ctx) {
     "use workflow";
     const userId = signedInUserId(ctx.session);
     if (userId === null) {
@@ -190,7 +196,8 @@ export default defineWorkflowTool({
 
     const named = brands ?? [];
     if (named.length > 0) {
-      return yield* findNamedBrands(userId, named, refresh, me, ctx);
+      const result = yield* findNamedBrands(userId, named, refresh, me, ctx);
+      return { ...result, brands: withDomains(result.brands, named, brandDomains ?? []) };
     }
 
     const saved = await loadSaved(userId);
@@ -446,6 +453,31 @@ async function* findNetworkBrands(
     ...deals,
     saveErrors,
   };
+}
+
+// Saved research sometimes has no website, and the page draws the logo
+// from it. Fill it from the domains the agent passed, by brand name.
+function withDomains(brands: BrandDeal[], names: string[], domains: string[]): BrandDeal[] {
+  const filled: BrandDeal[] = [];
+  for (const deal of brands) {
+    if (deal.brandUrl !== null) {
+      filled.push(deal);
+      continue;
+    }
+    let domain: string | undefined;
+    for (let i = 0; i < names.length; i += 1) {
+      if (sameBrand(deal.brand, names[i])) {
+        domain = domains[i];
+      }
+    }
+    if (!domain) {
+      filled.push(deal);
+      continue;
+    }
+    const host = domain.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    filled.push({ ...deal, brandUrl: `https://${host}` });
+  }
+  return filled;
 }
 
 // A saved list is a snapshot of one run, often with empty contacts. Each
