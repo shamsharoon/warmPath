@@ -7,8 +7,8 @@ import { RouteTransition } from "./route-transition";
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "Warm Path",
-  description: "Find the warm path to anyone through people you already know.",
+  title: "Euodos",
+  description: "Find a warm route to anyone through people you already know.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

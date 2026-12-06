@@ -1,4 +1,4 @@
-# Warm Path
+# Euodos
 
 Find the warm path to anyone through people you already know. Built for HackAI by Stan.
 

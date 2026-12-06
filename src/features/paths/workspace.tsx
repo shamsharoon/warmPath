@@ -1114,7 +1114,7 @@ export function Workspace({
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 sm:gap-4 sm:px-4">
         <div className="flex items-center gap-2.5">
           <PathMark className="size-6" />
-          <span className="text-sm font-semibold tracking-tight sm:text-base">Warm Path</span>
+          <span className="text-sm font-semibold tracking-tight sm:text-base">Euodos</span>
         </div>
 
         <div className="flex rounded-full bg-foreground/[0.06] p-0.5 text-[13px] font-medium">
