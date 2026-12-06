@@ -195,7 +195,8 @@ export default defineWorkflowTool({
       // Saves from before brands came from the network (no source) are
       // researched again.
       if (saved !== null && saved.source !== undefined) {
-        return { fromSaved: true, ...upgradeSavedDeals(saved) };
+        const upgraded = upgradeSavedDeals(saved);
+        return { fromSaved: true, ...upgraded, brands: await withLatest(upgraded.brands) };
       }
     }
 
@@ -438,6 +439,25 @@ async function* findNetworkBrands(
     ...deals,
     saveErrors,
   };
+}
+
+// A saved list is a snapshot of one run, often with empty contacts. Each
+// brand is swapped for what the database knows now (research plus saved
+// contacts and creators), keeping this user's fit reason.
+async function withLatest(brands: BrandDeal[]): Promise<BrandDeal[]> {
+  const names: string[] = [];
+  for (const deal of brands) {
+    if (deal.brand !== null) {
+      names.push(deal.brand);
+    }
+  }
+  const shared = await loadShared(names);
+  const latest: BrandDeal[] = [];
+  for (const deal of brands) {
+    const found = deal.brand === null ? undefined : shared[brandKeyOf(deal.brand)];
+    latest.push(found ? { ...found, fitReason: deal.fitReason } : deal);
+  }
+  return latest;
 }
 
 async function loadShared(names: string[]): Promise<Shared> {
