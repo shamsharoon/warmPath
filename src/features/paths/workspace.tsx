@@ -630,6 +630,8 @@ export function Workspace({ me }: { me: Me }) {
                 setFocus(null);
                 setNetworkId(network.id);
                 update({ networkId: network.id, excluded: [] });
+                // Back to the network: Path's last reply closes too.
+                setDismissedNotice(noticeKey);
               }}
               className="rounded-full px-3 py-1 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
             >
