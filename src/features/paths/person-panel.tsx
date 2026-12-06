@@ -5,9 +5,6 @@ import { Avatar } from "./avatar";
 import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
 
 const STRENGTH_WORDS = ["Thin", "Weak", "Medium", "Strong"];
-// Route-level label from the weakest hop — positive phrasing so "Strong"
-// doesn't sit next to the word "weakest".
-const ROUTE_WORDS = ["Thin route", "Weak route", "Solid route", "Strong route"];
 const MAX_TOPICS = 3;
 // Topics are saved lower case ("hackathon ai builds"); show them as
 // "Hackathon AI builds".
@@ -319,74 +316,12 @@ export function PersonPanel({
                         </span>
                       ) : null}
                     </div>
-                    <span className="text-[12px] text-muted-foreground">
-                      {entry.status === "lead"
-                        ? "Lead to verify"
-                        : ROUTE_WORDS[Math.min(3, Math.max(0, Math.round(entry.weakest)))]}
-                    </span>
                   </button>
 
-                  {isPicked && entry.status === "route" ? (
-                    <ol className="flex flex-col gap-2 border-t border-foreground/10 px-3 py-2.5">
-                      {entry.hops.map((hop, index) => {
-                        const fromName =
-                          index === 0 && youName === "you"
-                            ? "You"
-                            : result.people[hop.from]?.name ?? hop.from;
-                        const toName = result.people[hop.to]?.name ?? hop.to;
-                        // On a single-hop (direct) route, the hop header
-                        // just repeats the route summary above — skip it.
-                        const showHopHeader = entry.hops.length > 1;
-                        return (
-                          <li
-                            key={`${hop.from}>${hop.to}`}
-                            className="flex flex-col gap-0.5"
-                          >
-                            {showHopHeader ? (
-                              <p className="text-[12px] font-medium text-foreground/90">
-                                {fromName} → {toName}
-                              </p>
-                            ) : null}
-                            {hop.evidence ? (
-                              <p className="text-[12px] leading-snug text-muted-foreground">
-                                {hop.evidence}
-                              </p>
-                            ) : (
-                              <p className="text-[12px] italic text-muted-foreground">
-                                {hop.label} · no verified claim yet
-                              </p>
-                            )}
-                            {hop.sourceUrl ? (
-                              <a
-                                href={hop.sourceUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex w-fit items-center gap-1 text-[11px] text-brand underline-offset-2 hover:underline"
-                              >
-                                {sourceLabel(hop.sourceUrl)}
-                                <ArrowUpRight className="size-3" />
-                              </a>
-                            ) : null}
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  ) : null}
                 </li>
                 );
               })}
             </ul>
-          </div>
-        ) : null}
-
-        {isTarget && result.notes.length > 0 ? (
-          <div className="flex flex-col gap-1.5">
-            <Eyebrow>Check first</Eyebrow>
-            {result.notes.map((note) => (
-              <p key={note} className="text-[13px] text-muted-foreground">
-                {note}
-              </p>
-            ))}
           </div>
         ) : null}
 

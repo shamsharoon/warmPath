@@ -11,6 +11,7 @@ import type {
 import { createAdminClient } from "@/lib/supabase/admin";
 import { type CompanyQuery, cleanDomain, companyIdFor, companyMatcher } from "./company";
 import { companyLogos } from "./company-logo";
+import { companyScore } from "./company-rank";
 import { savedPhotoLinks } from "./linkedin-photos";
 import type {
   Hop,
@@ -168,6 +169,47 @@ function contactsOf(graph: Graph, requester: PersonId): PathResult["contacts"] {
       b.strength - a.strength || a.person.name.localeCompare(b.person.name),
   );
   return out;
+}
+
+// The people you know, best first: how well you know them (tie strength,
+// and how many kinds of evidence back it), how many people they can reach
+// that you can't, and the companies on their record (current roles count
+// most; well-known tech companies most of all). Ties go by name.
+function rankContacts(
+  graph: Graph,
+  requester: PersonId,
+  rolesByPerson: Map<string, RoleRow[]>,
+): PathResult["contacts"] {
+  const contacts = contactsOf(graph, requester);
+  const known = new Set([requester, ...contacts.map((contact) => contact.person.profileUrl)]);
+  const scores = new Map<string, number>();
+  for (const contact of contacts) {
+    const url = contact.person.profileUrl;
+    const tie = graph.edges.find(
+      (edge) => (edge.a === requester && edge.b === url) || (edge.b === requester && edge.a === url),
+    );
+    const kinds = new Set(tie?.observations.map((obs) => obs.relationshipType).filter(Boolean)).size;
+    const reach = new Set<string>();
+    for (const edge of edgesTouching(graph, url)) {
+      if (edge.strength < 2 || edge.isLead) continue;
+      const other = edge.a === url ? edge.b : edge.a;
+      if (!known.has(other)) reach.add(other);
+    }
+    let company = 0;
+    for (const role of rolesByPerson.get(url) ?? []) {
+      const score = companyScore(role.company) * (isCurrentRole(role) ? 1 : 0.75);
+      company = Math.max(company, score);
+    }
+    scores.set(
+      url,
+      contact.strength * 2 + Math.min(kinds, 3) + Math.min(reach.size, 6) + company * 1.5,
+    );
+  }
+  return [...contacts].sort(
+    (a, b) =>
+      (scores.get(b.person.profileUrl) ?? 0) - (scores.get(a.person.profileUrl) ?? 0) ||
+      a.person.name.localeCompare(b.person.name),
+  );
 }
 
 function leadsAround(graph: Graph, requester: PersonId, target: PersonId): Route[] {
@@ -559,7 +601,7 @@ export async function findPaths(
     return {
       search: { ...search, networkId: search.networkId || "personal", targetId: found.target.id },
       owner,
-      contacts: contactsOf(filteredGraph, requesterUrl),
+      contacts: rankContacts(filteredGraph, requesterUrl, rolesByPerson),
       target: found.target,
       candidates: [],
       routes: found.routes,
@@ -598,7 +640,7 @@ export async function findPaths(
   return {
     search: { ...search, networkId: search.networkId || "personal" },
     owner,
-    contacts: contactsOf(filteredGraph, requesterUrl),
+    contacts: rankContacts(filteredGraph, requesterUrl, rolesByPerson),
     target: targetUrl ? (people[idOf(targetUrl)] ?? null) : null,
     candidates: [],
     routes,

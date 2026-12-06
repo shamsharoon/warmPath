@@ -135,18 +135,22 @@ export function PathColumns({
       if (allowedConnectors.size >= MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) break;
     }
   }
-  // Browsing (no target): cap the contacts column so it doesn't overrun
-  // the floating bottom composer. With a target we're already filtering
-  // down to connectors.
+  // Browsing (no target): the best 8 people you know (graph-live ranks
+  // them: closeness, reach, companies), with a button for the rest. With a
+  // target we're already filtering down to connectors.
   const BROWSE_CAP = 8;
+  const [showAll, setShowAll] = useState(false);
+  const browseContacts = result.contacts.filter((c) => !targetIds.has(c.person.id));
+  const capped = !(targets.length > 0 && !pending) && !showAll && browseContacts.length > BROWSE_CAP;
   const visibleContacts =
     targets.length > 0 && !pending
       ? result.contacts.filter(
           (c) => !targetIds.has(c.person.id) && allowedConnectors.has(c.person.id),
         )
-      : result.contacts
-          .filter((c) => !targetIds.has(c.person.id))
-          .slice(0, BROWSE_CAP);
+      : capped
+        ? browseContacts.slice(0, BROWSE_CAP)
+        : browseContacts;
+  const canToggle = !(targets.length > 0 && !pending) && browseContacts.length > BROWSE_CAP;
 
   // Browsing: each person you open gets a column of who they know.
   const browsing = targets.length === 0;
@@ -406,7 +410,7 @@ export function PathColumns({
           >
             <ColumnTitle>
               {targets.length > 0 && !pending ? "Who can get you there" : `People ${isPerson ? "you" : "they"} know`} ·{" "}
-              {visibleContacts.length}
+              {capped ? `top ${visibleContacts.length} of ${browseContacts.length}` : visibleContacts.length}
             </ColumnTitle>
           </motion.div>
           <AnimatePresence mode="popLayout">
@@ -446,6 +450,15 @@ export function PathColumns({
             );
           })}
           </AnimatePresence>
+          {canToggle ? (
+            <button
+              type="button"
+              onClick={() => setShowAll(!showAll)}
+              className="w-fit rounded-full px-3 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
+            >
+              {showAll ? `Show top ${BROWSE_CAP}` : `Show all ${browseContacts.length}`}
+            </button>
+          ) : null}
         </div>
         ) : null}
 
