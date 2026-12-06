@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: Tried two-column brand cards (option C), then went back to one row per brand (Shams). Kept from it: people pills open their LinkedIn and use the saved LinkedIn photo and name (`people.info.linkedin_url`, `stored_photo_url`, `linkedin_name`). Creator rows lost the brand column and the platform badge; the brand now shows as a round logo badge on the video.
+
 - 2026-12-05: Brand row tidied (Shams: "a bit messy"): title is just the brand; people you know are pills with a short "ex" or "via Jonathan" inside and the job on hover; the partnerships contact sits on the right as "→ [pill] runs creator deals" in a fixed-width column, then the Ask button.
 
 - 2026-12-05: Warm ways in: one row per brand (Shams, option A of 4 mockups). Title names the brand and who runs creator deals; everyone you know there is a person pill with "works there" or "via Jonathan, worked there"; one outline Ask button for the warmest. Replaces one row per route and the intro chain line.

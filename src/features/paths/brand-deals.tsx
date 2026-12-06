@@ -218,17 +218,11 @@ function PostThumb({
   const playable = videoId !== null || tikTokVideoId(post.url) !== null || instagramPostPath(post.url) !== null;
   const label = `${open ? "Close" : "Play"} ${post.title ?? "sponsored video"}`;
   const image = videoId ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg` : preview;
-  const platform = videoId ? null : (post.platform ?? hostOf(post.url));
   const inner = (
     <>
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
-      ) : null}
-      {platform ? (
-        <span className="absolute bottom-1.5 left-1.5 grid size-5 place-items-center rounded-md bg-white/90 shadow-sm">
-          <PlatformLogo platform={post.platform} url={post.url} className="size-3.5" />
-        </span>
       ) : null}
       <BrandBadge deal={deal} />
     </>
@@ -292,12 +286,11 @@ function CreatorRow({
   const { deal, post } = row;
   const creator = post.creator;
   const name = creator.name ?? "Unknown creator";
-  const brand = deal.brand ?? "Unnamed brand";
   const meta: string[] = [];
   if (creator.audience) meta.push(creator.audience);
   return (
     <li className="flex flex-col gap-3 py-3">
-      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_9.5rem_auto]">
+      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_auto]">
         <PostThumb post={post} deal={deal} preview={preview} open={open} onToggle={onToggle} />
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2">
@@ -322,13 +315,6 @@ function CreatorRow({
           {post.title ? (
             <p className="line-clamp-1 text-[12px] text-foreground/55">{post.title}</p>
           ) : null}
-        </div>
-        <div className="hidden min-w-0 items-center gap-2 md:flex">
-          <BrandLogo brand={brand} url={deal.brandUrl} />
-          <div className="flex min-w-0 flex-col">
-            <p className="truncate text-[13px] font-medium">{brand}</p>
-            <p className="text-[11px] text-foreground/45">paid them</p>
-          </div>
         </div>
         <button
           type="button"
@@ -358,11 +344,17 @@ function CreatorRow({
 function PersonPill({
   name,
   profileUrl,
+  linkedinUrl,
+  photoUrl,
   note,
   title,
 }: {
   name: string;
   profileUrl: string | null;
+  // Where a click goes when known; the profile URL otherwise.
+  linkedinUrl?: string | null;
+  // Their saved LinkedIn photo, tried first.
+  photoUrl?: string | null;
   // A short grey word inside the pill: "ex", "via Jonathan".
   note?: string | null;
   // Shown on hover: their exact job and dates.
@@ -370,14 +362,21 @@ function PersonPill({
 }) {
   const body = (
     <>
-      <Avatar id={profileUrl ? personId(profileUrl) : name} name={name} profileUrl={profileUrl} size={22} />
+      <Avatar
+        id={profileUrl ? personId(profileUrl) : name}
+        name={name}
+        profileUrl={profileUrl}
+        links={[photoUrl, linkedinUrl].filter((link): link is string => Boolean(link))}
+        size={22}
+      />
       <span className="truncate">{name}</span>
       {note ? <span className="shrink-0 font-normal text-foreground/45">{note}</span> : null}
     </>
   );
   const classes =
     "inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full bg-foreground/[0.05] py-0.5 pr-2.5 pl-0.5 text-[13px] font-medium";
-  if (!profileUrl) {
+  const href = linkedinUrl ?? profileUrl;
+  if (!href) {
     return (
       <span className={classes} title={title ?? undefined}>
         {body}
@@ -387,7 +386,7 @@ function PersonPill({
   return (
     <a
       title={title ?? undefined}
-      href={profileUrl}
+      href={href}
       target="_blank"
       rel="noreferrer"
       className={`${classes} cursor-pointer transition-colors duration-150 hover:bg-foreground/[0.09]`}
@@ -488,7 +487,13 @@ function RouteTile({ routes }: { routes: BrandRoute[] }) {
       <div className="relative flex items-center">
         {people.slice(0, 3).map((person, index) => (
           <span key={person.profileUrl} className={`${index > 0 ? "-ml-2.5" : ""} ${ring}`}>
-            <Avatar id={personId(person.profileUrl)} name={person.name} profileUrl={person.profileUrl} size={40} />
+            <Avatar
+              id={personId(person.profileUrl)}
+              name={person.name}
+              profileUrl={person.profileUrl}
+              links={[person.photoUrl, person.linkedinUrl].filter((link): link is string => Boolean(link))}
+              size={40}
+            />
           </span>
         ))}
         <span className="-ml-2.5 grid size-[40px] place-items-center rounded-full bg-card shadow-[0_1px_4px_rgba(0,0,0,0.08)] ring-2 ring-card">
@@ -538,6 +543,8 @@ function BrandRouteRow({ routes, busy, onAsk }: { routes: BrandRoute[]; busy: bo
                 key={`${route.via.profileUrl}-${route.kind}`}
                 name={route.via.name}
                 profileUrl={route.via.profileUrl}
+                linkedinUrl={route.via.linkedinUrl}
+                photoUrl={route.via.photoUrl}
                 note={routeNote(route)}
                 title={routeTitle(route)}
               />
@@ -550,7 +557,7 @@ function BrandRouteRow({ routes, busy, onAsk }: { routes: BrandRoute[]; busy: bo
               →
             </span>
             <div className="flex min-w-0 flex-col items-start gap-0.5">
-              <PersonPill name={target.name} profileUrl={target.profileUrl} title={target.role} />
+              <PersonPill name={target.name} profileUrl={target.profileUrl} linkedinUrl={target.profileUrl} title={target.role} />
               <span className="pl-1 text-[11px] text-foreground/45">runs creator deals</span>
             </div>
           </div>

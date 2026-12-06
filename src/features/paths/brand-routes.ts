@@ -12,7 +12,14 @@ export type BrandInput = {
   contact: { name: string | null; profileUrl: string | null; role: string | null };
 };
 
-export type WarmPerson = { name: string; profileUrl: string };
+export type WarmPerson = {
+  name: string;
+  profileUrl: string;
+  // From people.info when known: their LinkedIn (where a click goes) and
+  // the photo saved from it.
+  linkedinUrl?: string | null;
+  photoUrl?: string | null;
+};
 
 export type BrandRoute = {
   brand: string;
@@ -39,7 +46,16 @@ type RoleRow = {
 
 type SponsoredPost = { brand?: string | null; title?: string | null; url?: string | null; date?: string | null };
 
-type PersonRow = { profile_url: string; name: string | null; info: { sponsored_post?: SponsoredPost } | null };
+type PersonRow = {
+  profile_url: string;
+  name: string | null;
+  info: {
+    sponsored_post?: SponsoredPost;
+    linkedin_url?: string;
+    linkedin_name?: string;
+    stored_photo_url?: string;
+  } | null;
+};
 
 function nameKey(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -168,6 +184,23 @@ export async function findBrandRoutes(
       postUrl: post.url ?? null,
       target: targetFor(brand),
     });
+  }
+
+  // LinkedIn link, photo and name for everyone on a route.
+  const people = new Map<string, PersonRow>();
+  for (const person of peopleRes.data ?? []) people.set(person.profile_url, person);
+  function withLinkedIn(person: WarmPerson): WarmPerson {
+    const info = people.get(person.profileUrl)?.info;
+    return {
+      ...person,
+      name: info?.linkedin_name || person.name,
+      linkedinUrl: info?.linkedin_url || null,
+      photoUrl: info?.stored_photo_url || null,
+    };
+  }
+  for (const route of routes) {
+    route.via = withLinkedIn(route.via);
+    if (route.through) route.through = withLinkedIn(route.through);
   }
 
   routes.sort((a, b) => {
