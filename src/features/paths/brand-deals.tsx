@@ -169,13 +169,46 @@ function PlatformLogo({ platform, url, className }: { platform: string | null; u
   );
 }
 
+// Round badge in the video's corner with the logo of the brand that paid.
+// Hovering it opens into a pill with the brand's name.
+function BrandBadge({ deal }: { deal: BrandDeal }) {
+  const host = hostOf(deal.brandUrl);
+  const brand = deal.brand ?? host ?? "Brand";
+  return (
+    <span
+      title={`Paid by ${brand}`}
+      className="group/badge absolute right-1.5 bottom-1.5 flex h-6 items-center rounded-full bg-white/95 p-0.5 text-[11px] font-medium text-foreground shadow-sm"
+    >
+      <span className="grid size-5 place-items-center overflow-hidden rounded-full">
+        {host ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={`https://www.google.com/s2/favicons?domain=${host}&sz=64`}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="size-4 object-contain"
+          />
+        ) : (
+          <span className="text-[10px]">{brand[0]}</span>
+        )}
+      </span>
+      <span className="max-w-0 overflow-hidden whitespace-nowrap transition-[max-width,padding] duration-200 ease-out group-hover/badge:max-w-[9rem] group-hover/badge:pr-2 group-hover/badge:pl-1">
+        {brand}
+      </span>
+    </span>
+  );
+}
+
 function PostThumb({
   post,
+  deal,
   preview,
   open,
   onToggle,
 }: {
   post: SponsoredPost;
+  // The brand that paid for the post, shown as a badge on the video.
+  deal: BrandDeal;
   // og:image for TikTok, Instagram and LinkedIn posts (fetchPostPreviews).
   preview: string | null;
   open: boolean;
@@ -197,6 +230,7 @@ function PostThumb({
           <PlatformLogo platform={post.platform} url={post.url} className="size-3.5" />
         </span>
       ) : null}
+      <BrandBadge deal={deal} />
     </>
   );
   const classes = `group relative block aspect-video w-full overflow-hidden rounded-md bg-foreground/[0.06] ${
@@ -264,7 +298,7 @@ function CreatorRow({
   return (
     <li className="flex flex-col gap-3 py-3">
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_9.5rem_auto]">
-        <PostThumb post={post} preview={preview} open={open} onToggle={onToggle} />
+        <PostThumb post={post} deal={deal} preview={preview} open={open} onToggle={onToggle} />
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2">
             <Avatar id={creator.profileUrl ?? name} name={name} profileUrl={creator.profileUrl} size={22} />
