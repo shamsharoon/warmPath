@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, Briefcase, GraduationCap, Info, Mic, PenLine, Route as RouteIcon, Sparkles, Undo2, UserX, X } from "lucide-react";
+import { ArrowUpRight, Briefcase, Check, Copy, GraduationCap, Info, Mic, PenLine, Route as RouteIcon, Sparkles, Undo2, UserX, X } from "lucide-react";
+import { useState } from "react";
 import { Avatar } from "./avatar";
 import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
 
@@ -93,6 +94,50 @@ export function RichReply({ text, names }: { text: string; names: string[] }) {
   );
 }
 
+// Who a "Draft my ask to Vincent Wong for…" request is for, so the reply
+// shows as a message to send, not as Path talking. Null for other requests.
+export function draftRecipient(request: string | null): string | null {
+  if (!request) return null;
+  const match = /\bDraft (?:my|the) (?:ask|pitch) to (.+?)(?: for | at |\.|$)/i.exec(request);
+  return match ? match[1].trim() : null;
+}
+
+// Path's reply: plain text, or a message the user can copy and send.
+export function ReplyBody({ text, names, recipient }: { text: string; names: string[]; recipient: string | null }) {
+  const [copied, setCopied] = useState(false);
+  if (!recipient) {
+    return (
+      <>
+        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Path says</p>
+        <RichReply text={text} names={names} />
+      </>
+    );
+  }
+  const message = text.replace(/\*\*(.+?)\*\*/g, "$1");
+  return (
+    <>
+      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        Message to {recipient.split(" ")[0]}
+      </p>
+      <div className="rounded-xl bg-background px-3 py-2.5 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_10%,transparent)]">
+        <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-foreground/85">{message}</p>
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          void navigator.clipboard.writeText(message);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        }}
+        className="mt-1 inline-flex cursor-pointer items-center gap-1.5 self-start rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground/80 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_16%,transparent)] hover:bg-foreground/[0.06] hover:text-foreground"
+      >
+        {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+        {copied ? "Copied" : "Copy message"}
+      </button>
+    </>
+  );
+}
+
 export function PersonPanel({
   personId,
   result,
@@ -108,6 +153,7 @@ export function PersonPanel({
   talking = false,
   reply = null,
   replyError = false,
+  replyTo = null,
   onAsk,
 }: {
   personId: string;
@@ -129,6 +175,8 @@ export function PersonPanel({
   reply?: string | null;
   // The reply is an error message: shown in red.
   replyError?: boolean;
+  // The reply is a drafted message to this person: shown as one to copy.
+  replyTo?: string | null;
   // Sends Path a message, for the next steps offered when there's no route.
   onAsk?: (message: string) => void;
 }) {
@@ -415,19 +463,16 @@ export function PersonPanel({
               replyError ? "border-destructive/30 bg-destructive/[0.04]" : "border-foreground/[0.08] bg-foreground/[0.03]"
             }`}
           >
-            <p
-              className={`text-[11px] font-medium uppercase tracking-wide ${
-                replyError ? "text-destructive" : "text-muted-foreground"
-              }`}
-            >
-              {replyError ? "Something went wrong" : "Path says"}
-            </p>
             {replyError ? (
-              <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-destructive">{reply}</p>
+              <>
+                <p className="text-[11px] font-medium uppercase tracking-wide text-destructive">Something went wrong</p>
+                <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-destructive">{reply}</p>
+              </>
             ) : (
-              <RichReply
+              <ReplyBody
                 text={reply}
                 names={Object.values(result.people).map((p) => p.name).filter((n): n is string => Boolean(n))}
+                recipient={replyTo}
               />
             )}
           </div>

@@ -17,7 +17,7 @@ import { Landing } from "./landing";
 import { PathColumns } from "./path-columns";
 import { PathAvatar } from "./path-avatar";
 import { PathMark } from "./path-mark";
-import { PersonPanel, RichReply } from "./person-panel";
+import { PersonPanel, ReplyBody, draftRecipient } from "./person-panel";
 import { practiceContextFor } from "@/features/practice/context";
 import { unlockAudio } from "@/features/practice/use-voice";
 import { Plaza } from "@/features/plaza/plaza";
@@ -134,11 +134,14 @@ type Notice = { kind: "reply" | "error"; text: string };
 function PathPanel({
   notice,
   names,
+  recipient,
   busy,
   onClose,
 }: {
   notice: Notice;
   names: string[];
+  // The reply is a drafted message to this person.
+  recipient: string | null;
   // Path is still working (research runs for minutes).
   busy: boolean;
   onClose: () => void;
@@ -161,17 +164,13 @@ function PathPanel({
         </button>
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-5 pb-5" role={error ? "alert" : undefined}>
-        <p
-          className={`text-[11px] font-medium uppercase tracking-wide ${
-            error ? "text-destructive" : "text-muted-foreground"
-          }`}
-        >
-          {error ? "Something went wrong" : "Path says"}
-        </p>
         {error ? (
-          <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-destructive">{notice.text}</p>
+          <>
+            <p className="text-[11px] font-medium uppercase tracking-wide text-destructive">Something went wrong</p>
+            <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-destructive">{notice.text}</p>
+          </>
         ) : (
-          <RichReply text={notice.text} names={names} />
+          <ReplyBody text={notice.text} names={names} recipient={recipient} />
         )}
         {busy ? <p className="path-shimmer mt-2 text-[13px] font-medium">Still working…</p> : null}
       </div>
@@ -405,6 +404,15 @@ export function Workspace({ me }: { me: Me }) {
     lastReply = { text, busy: false };
     break;
   }
+  // Who the newest request asked Path to draft a message to, if anyone.
+  let lastRequest: string | null = null;
+  for (let i = agent.messages.length - 1; i >= 0; i -= 1) {
+    const message = agent.messages[i];
+    if (message.role !== "user") continue;
+    lastRequest = message.parts.map((part) => (part.type === "text" ? part.text : "")).join(" ");
+    break;
+  }
+  const replyTo = draftRecipient(lastRequest);
   // If the agent is busy but hasn't produced a tool part yet (still thinking
   // about which tool to call), also show the pulse. That kills the flash of
   // "People you know" between sending a chat and the tool starting.
@@ -910,6 +918,7 @@ export function Workspace({ me }: { me: Me }) {
             <PathPanel
               notice={pathNotice}
               names={Object.values(result.people).map((person) => person.name)}
+              recipient={replyTo}
               busy={agent.status !== "idle"}
               onClose={() => setDismissedNotice(noticeKey)}
             />
@@ -935,6 +944,7 @@ export function Workspace({ me }: { me: Me }) {
             }}
             reply={notice?.kind === "error" ? notice.text : (lastReply?.text ?? null)}
             replyError={notice?.kind === "error"}
+            replyTo={replyTo}
             onClose={() => {
               // The target's card can't just close (the panel falls back to
               // it), so closing it clears the view, same as "Clear view".
