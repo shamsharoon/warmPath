@@ -7,7 +7,7 @@ import type { BrandDeal, SponsoredPost } from "@/features/autumn/brand-deals-bri
 import { youTubeVideoId } from "@/features/autumn/youtube-videos";
 import { fetchBrandRoutes, fetchPostPreviews } from "./actions";
 import { Avatar } from "./avatar";
-import type { BrandRoute } from "./brand-routes";
+import type { BrandRoute, WarmPerson } from "./brand-routes";
 
 // The stage for the user's brand deals: one card per brand, with real
 // sponsored posts and the creators who made them. Asking one of those
@@ -381,26 +381,17 @@ function firstName(name: string): string {
   return name.split(" ")[0];
 }
 
-// One step of the intro chain: a name, with what they are there.
-function ChainStep({ name, note, faint }: { name: string; note?: string; faint?: boolean }) {
-  return (
-    <span className={`inline-flex items-baseline gap-1 ${faint ? "text-foreground/45" : ""}`}>
-      <span className={faint ? "" : "font-medium text-foreground/85"}>{name}</span>
-      {note ? <span className="text-foreground/45">({note})</span> : null}
-    </span>
-  );
-}
-
-function ChainArrow() {
-  return <span className="text-foreground/30" aria-hidden>→</span>;
-}
-
-// The warm row's picture: the people on the route as circles, then the
+// The brand row's picture: the people you know there as circles, then the
 // brand's logo, over a soft wash made from the logo's own colours.
-function RouteTile({ route }: { route: BrandRoute }) {
-  const host = hostOf(route.brandUrl);
+function RouteTile({ routes }: { routes: BrandRoute[] }) {
+  const first = routes[0];
+  const host = hostOf(first.brandUrl);
   const logo = host ? `https://www.google.com/s2/favicons?domain=${host}&sz=128` : null;
   const ring = "rounded-full ring-2 ring-card";
+  const people: WarmPerson[] = [];
+  for (const route of routes) {
+    if (!people.some((person) => person.profileUrl === route.via.profileUrl)) people.push(route.via);
+  }
   return (
     <div className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-md bg-foreground/[0.04]">
       {logo ? (
@@ -424,25 +415,17 @@ function RouteTile({ route }: { route: BrandRoute }) {
         </div>
       ) : null}
       <div className="relative flex items-center">
-        {route.through ? (
-          <span className={ring}>
-            <Avatar
-              id={personId(route.through.profileUrl)}
-              name={route.through.name}
-              profileUrl={route.through.profileUrl}
-              size={44}
-            />
+        {people.slice(0, 3).map((person, index) => (
+          <span key={person.profileUrl} className={`${index > 0 ? "-ml-2.5" : ""} ${ring}`}>
+            <Avatar id={personId(person.profileUrl)} name={person.name} profileUrl={person.profileUrl} size={40} />
           </span>
-        ) : null}
-        <span className={`${route.through ? "-ml-2.5" : ""} ${ring}`}>
-          <Avatar id={personId(route.via.profileUrl)} name={route.via.name} profileUrl={route.via.profileUrl} size={44} />
-        </span>
-        <span className="-ml-2.5 grid size-[44px] place-items-center rounded-full bg-card shadow-[0_1px_4px_rgba(0,0,0,0.08)] ring-2 ring-card">
+        ))}
+        <span className="-ml-2.5 grid size-[40px] place-items-center rounded-full bg-card shadow-[0_1px_4px_rgba(0,0,0,0.08)] ring-2 ring-card">
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt="" aria-hidden referrerPolicy="no-referrer" className="size-6 object-contain" />
+            <img src={logo} alt="" aria-hidden referrerPolicy="no-referrer" className="size-[22px] object-contain" />
           ) : (
-            <BrandLogo brand={route.brand} url={route.brandUrl} small />
+            <BrandLogo brand={first.brand} url={first.brandUrl} small />
           )}
         </span>
       </div>
@@ -450,63 +433,49 @@ function RouteTile({ route }: { route: BrandRoute }) {
   );
 }
 
-// One warm way in: someone you know who knows the brand. Same columns as
-// a creator row, so the two kinds mix in one list. The chain spells out
-// who introduces whom.
-function WarmRouteRow({ route, busy, onAsk }: { route: BrandRoute; busy: boolean; onAsk: () => void }) {
-  const ask = route.through ?? route.via;
-  const where = route.kind === "worked_there" ? `ex-${route.brand}` : route.brand;
+// "via Jonathan, works there"
+function routeNote(route: BrandRoute): string {
+  const how = ROUTE_TAG[route.kind];
+  return route.through ? `via ${firstName(route.through.name)}, ${how}` : how;
+}
+
+// One brand you can get into, once: everyone you know there as person
+// pills, the partnerships contact in the title, and one ask for the
+// warmest of them (routes come sorted warmest first).
+function BrandRouteRow({ routes, busy, onAsk }: { routes: BrandRoute[]; busy: boolean; onAsk: (route: BrandRoute) => void }) {
+  const best = routes[0];
+  const ask = best.through ?? best.via;
+  const target = routes.find((route) => route.target !== null)?.target ?? null;
   return (
     <li className="py-3">
-      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_9.5rem_auto]">
-        <RouteTile route={route} />
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex min-w-0 items-center gap-2">
-            <a
-              href={route.via.profileUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="truncate text-[14px] font-medium underline-offset-2 hover:underline"
-            >
-              {route.via.name}
-            </a>
-            <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">
-              {route.through ? "Friend of a friend" : "You know them"}
-            </span>
-            {route.detail ? (
-              <span className="truncate text-[12px] text-foreground/45">{route.detail}</span>
-            ) : null}
-          </div>
-          <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-[12px] text-foreground/55">
-            <ChainStep name="You" />
-            <ChainArrow />
-            {route.through ? (
-              <>
-                <ChainStep name={firstName(route.through.name)} />
-                <ChainArrow />
-              </>
-            ) : null}
-            <ChainStep name={firstName(route.via.name)} note={where} />
-            {route.target ? (
-              <>
-                <ChainArrow />
-                <ChainStep name={route.target.name} note="runs creator deals" faint />
-              </>
+      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_auto]">
+        <RouteTile routes={routes} />
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="truncate text-[14px]">
+            <span className="font-medium">{best.brand}</span>
+            {target ? (
+              <span className="text-foreground/55">
+                {" · "}
+                {target.name} runs creator deals
+              </span>
             ) : null}
           </p>
-        </div>
-        <div className="hidden min-w-0 items-center gap-2 md:flex">
-          <BrandLogo brand={route.brand} url={route.brandUrl} />
-          <div className="flex min-w-0 flex-col">
-            <p className="truncate text-[13px] font-medium">{route.brand}</p>
-            <p className="text-[11px] text-foreground/45">{ROUTE_TAG[route.kind]}</p>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+            {routes.map((route) => (
+              <span key={`${route.via.profileUrl}-${route.kind}`} className="inline-flex min-w-0 items-center gap-1.5">
+                <PersonPill name={route.via.name} profileUrl={route.via.profileUrl} />
+                <span className="truncate text-[11px] text-foreground/45" title={route.detail ?? undefined}>
+                  {routeNote(route)}
+                </span>
+              </span>
+            ))}
           </div>
         </div>
         <button
           type="button"
           disabled={busy}
-          onClick={onAsk}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[12px] font-medium text-brand-foreground transition-[opacity,transform] duration-150 hover:bg-brand/90 active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
+          onClick={() => onAsk(best)}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground/80 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.04] hover:text-foreground active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
         >
           <RouteIcon className="size-3.5" />
           Ask {firstName(ask.name)}
@@ -609,6 +578,17 @@ export function BrandDeals({
   }, [brandsKey]);
   const filterBrand = brandFilter === null ? null : output.brands[brandFilter]?.brand;
   const shownRoutes = (routes ?? []).filter((route) => filterBrand == null || route.brand === filterBrand);
+  // One row per brand, in the order their warmest route comes.
+  const routeGroups: BrandRoute[][] = [];
+  for (const route of shownRoutes) {
+    const group = routeGroups.find((entry) => entry[0].brand === route.brand);
+    if (!group) {
+      routeGroups.push([route]);
+      continue;
+    }
+    // Someone who both works and worked there shows once, at their warmest.
+    if (!group.some((seen) => seen.via.profileUrl === route.via.profileUrl)) group.push(route);
+  }
 
   const rows: Row[] = [];
   output.brands.forEach((deal, brandIndex) => {
@@ -649,15 +629,15 @@ export function BrandDeals({
         className="flex shrink-0 flex-col rounded-[10px] bg-card px-5 pt-4 pb-2"
       >
         <SectionLabel>Who can get you in</SectionLabel>
-        {shownRoutes.length + rows.length > 0 ? (
+        {routeGroups.length + rows.length > 0 ? (
           <ul className="flex flex-col divide-y divide-foreground/[0.07]">
             {/* People you know first: they're the warmest way in. */}
-            {shownRoutes.map((route) => (
-              <WarmRouteRow
-                key={`${route.brand}-${route.via.profileUrl}-${route.kind}`}
-                route={route}
+            {routeGroups.map((group) => (
+              <BrandRouteRow
+                key={group[0].brand}
+                routes={group}
                 busy={busy}
-                onAsk={() => onSend(askForRoute(route))}
+                onAsk={(route) => onSend(askForRoute(route))}
               />
             ))}
             {rows.map((row) => (
