@@ -16,8 +16,10 @@ import { autumn } from "./autumn";
 //
 // Rows are read whenever Autumn saves some. Once there are `enough`, the run
 // stops Autumn and returns: the last row or two often take as long as the
-// rest. There is no time limit otherwise: the task runs until Autumn
-// finishes, the rows are enough, or the user cancels.
+// rest. Otherwise the task runs until Autumn finishes, the user cancels, or
+// it hits the time cap (`maxMs`, default 5 minutes). At the cap the run
+// stops Autumn and returns the rows found so far, so a stuck task can't
+// hold the chat forever.
 
 const FEED_WAIT_MS = 20_000;
 const STATE_WAIT_SECONDS = 25; // the client times out at 30s
@@ -25,13 +27,16 @@ const ACTIVITY_LINES = 6;
 // Without a count from the caller, stop at three quarters of the rows asked
 // for: 4 of 5, 3 of 4, 8 of 10.
 const ENOUGH_SHARE = 0.75;
+const DEFAULT_MAX_MS = 5 * 60_000;
 
 export type AutumnRunResult = {
   taskId: string;
   rows: AutumnRow[];
   creditsUsed: number;
-  // True when the run stopped Autumn early because it had enough rows.
+  // True when the run stopped Autumn early: enough rows, or the time cap.
   stoppedEarly: boolean;
+  // True when the time cap stopped it. The rows may be incomplete.
+  timedOut: boolean;
 };
 
 export type AutumnProgress = {
@@ -45,12 +50,12 @@ export type AutumnProgress = {
 };
 
 // `enough`: return once this many rows are saved (default: three quarters
-// of targetCount).
+// of targetCount). `maxMs`: stop and return what was found after this long.
 //
 // There is no continue variant on purpose: once a run stops Autumn early,
 // Autumn leaves a follow-up message queued forever (seen 2026-12-05). For
 // "find more", start a new task that skips the earlier rows (readTaskRows).
-export type AutumnRunSpec = { start: AutumnStartInput; enough?: number };
+export type AutumnRunSpec = { start: AutumnStartInput; enough?: number; maxMs?: number };
 
 export async function* streamAutumnTask(
   spec: AutumnRunSpec,
@@ -58,6 +63,7 @@ export async function* streamAutumnTask(
 ): AsyncGenerator<AutumnProgress, AutumnRunResult> {
   const { taskId, startedAt } = await startStep(spec.start);
   const enough = spec.enough ?? Math.max(1, Math.ceil(spec.start.targetCount * ENOUGH_SHARE));
+  const deadline = startedAt + (spec.maxMs ?? DEFAULT_MAX_MS);
   let rows: AutumnRow[] = [];
 
   const activity: string[] = ["Starting Autumn"];
@@ -71,11 +77,14 @@ export async function* streamAutumnTask(
       throw new Error("Autumn research was cancelled.");
     }
 
-    const feed = await feedStep(taskId, lastEventId);
+    const check = await feedStep(taskId, lastEventId);
+    const feed = check.read;
+    let now = check.at;
     let turnEnded = false;
     if (feed === null) {
       // No live feed: fall back to waiting on the task state.
       const status = await stateStep(taskId, STATE_WAIT_SECONDS);
+      now = status.at;
       turnEnded = status.done;
       if (status.rows !== savedRows) {
         savedRows = status.rows;
@@ -107,14 +116,22 @@ export async function* streamAutumnTask(
           );
         }
         const finalRows = await rowsStep(taskId);
-        return { taskId, rows: finalRows, creditsUsed: status.creditsUsed, stoppedEarly: false };
+        return { taskId, rows: finalRows, creditsUsed: status.creditsUsed, stoppedEarly: false, timedOut: false };
       }
     }
 
     if (rows.length >= enough) {
       await stopStep(taskId);
       const status = await stateStep(taskId, 0);
-      return { taskId, rows, creditsUsed: status.creditsUsed, stoppedEarly: true };
+      return { taskId, rows, creditsUsed: status.creditsUsed, stoppedEarly: true, timedOut: false };
+    }
+
+    if (now >= deadline) {
+      await stopStep(taskId);
+      // Autumn may have saved rows since the last read.
+      const finalRows = await rowsStep(taskId);
+      const status = await stateStep(taskId, 0);
+      return { taskId, rows: finalRows, creditsUsed: status.creditsUsed, stoppedEarly: true, timedOut: true };
     }
 
     yield { taskId, startedAt, activity: [...activity], rows };
@@ -168,8 +185,9 @@ export async function* researchWithProgress<Preview = PreviewItem[]>(
 export async function runAutumnTask(
   input: AutumnStartInput,
   signal: AbortSignal,
+  maxMs?: number,
 ): Promise<AutumnRunResult> {
-  const stream = streamAutumnTask({ start: input }, signal);
+  const stream = streamAutumnTask({ start: input, maxMs }, signal);
   for (;;) {
     const next = await stream.next();
     if (next.done) {
@@ -202,15 +220,13 @@ async function startStep(input: AutumnStartInput) {
   return { taskId: started.val.taskId, startedAt: Date.now() };
 }
 
-// Null when the live feed can't be read; the caller then polls the state.
+// `read` is null when the live feed can't be read; the caller then polls
+// the state. `at` is the clock after the read, for the time cap.
 async function feedStep(taskId: string, lastEventId: string | null) {
   "use step";
   const client = await autumn();
   const read = await client.readActivity(taskId, lastEventId, FEED_WAIT_MS);
-  if (read.err) {
-    return null;
-  }
-  return read.val;
+  return { read: read.err ? null : read.val, at: Date.now() };
 }
 
 async function stateStep(taskId: string, waitSeconds: number) {
@@ -220,7 +236,7 @@ async function stateStep(taskId: string, waitSeconds: number) {
   if (state.err) {
     throw toStepError(state.val);
   }
-  return state.val;
+  return { ...state.val, at: Date.now() };
 }
 
 // The rows of an earlier task, for "find more" searches that skip them.
