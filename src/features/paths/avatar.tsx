@@ -21,6 +21,10 @@ export function initials(name: string) {
 
 const PHOTO_HOSTS = ["licdn.com", "mixrank.com"];
 
+function isSavedPhoto(url: URL) {
+  return url.hostname.endsWith(".supabase.co") && url.pathname.startsWith("/storage/");
+}
+
 // Goes through /api/photo, which only passes real photos (LinkedIn sources
 // sometimes answer with a login page or a placeholder).
 function checkedPhoto(url: string) {
@@ -34,6 +38,8 @@ export function avatarUrlFor(profileUrl: string | null | undefined): string | nu
   if (!profileUrl) return null;
   try {
     const url = new URL(profileUrl);
+    // A LinkedIn photo we saved: served from our own storage, as is.
+    if (isSavedPhoto(url)) return profileUrl;
     if (PHOTO_HOSTS.some((host) => url.hostname.endsWith(host))) return checkedPhoto(profileUrl);
     if (url.hostname.endsWith("github.com")) {
       const user = url.pathname.replace(/^\/+/, "").split("/")[0];
@@ -67,7 +73,7 @@ function photoCandidates(
     (link): link is string => Boolean(link),
   );
   const rank = (link: string) =>
-    PHOTO_HOSTS.some((host) => link.includes(host))
+    link.includes(".supabase.co/storage/") || PHOTO_HOSTS.some((host) => link.includes(host))
       ? 0
       : link.includes("linkedin.com")
         ? 1

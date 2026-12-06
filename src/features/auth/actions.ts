@@ -97,11 +97,17 @@ export async function saveProfileAction(
     // Autumn never pays to look you up (src/features/paths/linkedin-photos.ts).
     if (profile.linkedinUrl) {
       const { data } = await db.from("people").select("info").eq("profile_url", profileUrl).maybeSingle();
-      const info = {
-        ...((data?.info as Record<string, unknown> | null) ?? {}),
+      const saved = (data?.info as Record<string, unknown> | null) ?? {};
+      const info: Record<string, unknown> = {
+        ...saved,
         linkedin_url: profile.linkedinUrl,
         linkedin_lookup_at: new Date().toISOString(),
       };
+      // A different LinkedIn means a different photo: fetch it again.
+      if (saved.linkedin_url !== profile.linkedinUrl) {
+        delete info.photo_checked_at;
+        delete info.stored_photo_url;
+      }
       await db.from("people").update({ info }).eq("profile_url", profileUrl);
     }
   }
