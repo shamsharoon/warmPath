@@ -12,7 +12,7 @@ import { ChatPanel } from "./chat-panel";
 import { ArrowUp, Square, UserRound, Sparkles, UsersRound, X } from "lucide-react";
 import { companyIdFor } from "./company";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
-import { findPaths, goals, networks, type PathResult, type Search } from "./graph";
+import { findPaths, goals, networks, type PathResult, type Route, type Search } from "./graph";
 import { Landing } from "./landing";
 import { PathColumns } from "./path-columns";
 import { PathMark } from "./path-mark";
@@ -323,6 +323,9 @@ export function Workspace({ me }: { me: Me }) {
   // on the stage (corrections, candidates) adjust it without a round trip.
   const [local, setLocal] = useState<{ callId: string; search: Search } | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  // When the user clicks an alt connector pill that has no ranked route,
+  // we synthesize a route (You → them → target) and treat it as picked.
+  const [pickedConnector, setPickedConnector] = useState<string | null>(null);
   const [inspected, setInspected] = useState<string | null>(null);
   // People opened up while browsing with no search running.
   const [trail, setTrail] = useState<string[]>([]);
@@ -514,7 +517,26 @@ export function Workspace({ me }: { me: Me }) {
   }, [useLive, liveResult, askedPhotos, researchDone]);
 
   const everyRoute = [...result.routes, ...result.leads];
+  // When the user explicitly clicked an alt connector, synthesize a route
+  // (You → them → target) from the ties graph and treat it as the picked
+  // route. Overrides anything else so the drawn line moves to them.
+  const synthetic = (() => {
+    if (!pickedConnector || !result.target) return null;
+    const ownerToConnector = (result.ties?.[result.owner.id] ?? []).find((hop) => hop.to === pickedConnector);
+    const connectorToTarget = (result.ties?.[pickedConnector] ?? []).find((hop) => hop.to === result.target!.id);
+    if (!ownerToConnector || !connectorToTarget) return null;
+    const weakest = Math.min(ownerToConnector.strength, connectorToTarget.strength);
+    const route: Route = {
+      id: `alt-${pickedConnector}`,
+      people: [result.owner.id, pickedConnector, result.target.id],
+      hops: [ownerToConnector, connectorToTarget],
+      status: "route",
+      weakest,
+    };
+    return route;
+  })();
   const route =
+    synthetic ??
     everyRoute.find((entry) => entry.id === picked) ??
     result.routes[0] ??
     result.leads[0] ??
@@ -557,6 +579,7 @@ export function Workspace({ me }: { me: Me }) {
   function update(next: Search) {
     setLocal({ callId: newestCallId, search: next });
     setPicked(null);
+    setPickedConnector(null);
     setTrail([]);
   }
 
@@ -821,6 +844,10 @@ export function Workspace({ me }: { me: Me }) {
             onPickTarget={(id) => {
               update({ ...search, targetId: id });
               setInspected(id);
+            }}
+            onPickConnector={(id) => {
+              setPickedConnector(id);
+              setPicked(null);
             }}
           />
           )}

@@ -188,9 +188,9 @@ export function Landing({
           type="button"
           disabled={busy}
           onClick={() => onSend("Find brand deals for me")}
-          className="inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.06] px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150 hover:bg-foreground/[0.1] focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none disabled:opacity-40"
+          className="relative z-10 mt-6 inline-flex items-center gap-2 rounded-full bg-foreground/[0.06] px-5 py-2.5 text-[13px] font-medium transition-colors duration-150 hover:bg-foreground/[0.1] focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <Handshake className="size-3.5 text-brand" />
+          <Handshake className="size-4 text-brand" />
           Find brand deals for me
         </button>
 

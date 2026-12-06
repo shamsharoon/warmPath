@@ -315,7 +315,7 @@ function CreatorRow({
           type="button"
           disabled={busy || !creator.name}
           onClick={onIntro}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[12px] font-medium text-brand-foreground transition-[opacity,transform] duration-150 hover:bg-brand/90 active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-[13px] font-medium text-brand-foreground shadow-sm transition-[opacity,transform,background-color] duration-150 hover:bg-brand/90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RouteIcon className="size-3.5" />
           Ask for an intro
@@ -414,7 +414,7 @@ function PitchRow({ deal, busy, onPitch }: { deal: BrandDeal; busy: boolean; onP
         type="button"
         disabled={busy}
         onClick={onPitch}
-        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground/70 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_12%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.04] hover:text-foreground active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
+        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium text-foreground/80 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.06] hover:text-foreground active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <PenLine className="size-3.5" />
         Draft pitch
@@ -563,7 +563,7 @@ function BrandRouteRow({ routes, busy, onAsk }: { routes: BrandRoute[]; busy: bo
           type="button"
           disabled={busy}
           onClick={() => onAsk(best)}
-          className="inline-flex shrink-0 justify-self-end cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground/80 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.04] hover:text-foreground active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
+          className="inline-flex shrink-0 justify-self-end cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium text-foreground/80 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_16%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.06] hover:text-foreground active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RouteIcon className="size-3.5" />
           Ask {firstName(ask.name)}

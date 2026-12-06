@@ -52,6 +52,7 @@ export function PathColumns({
   onInspect,
   onFollow,
   onPickTarget,
+  onPickConnector,
 }: {
   result: PathResult;
   route: Route | null;
@@ -65,6 +66,9 @@ export function PathColumns({
   // Opens the info panel for a person, and follows their route if they have one.
   onInspect: (personId: string, routeId?: string) => void;
   onPickTarget: (personId: string) => void;
+  // Click an alt connector pill with no routed path to route through them.
+  // Used so the drawn route line redraws through the clicked person.
+  onPickConnector?: (connectorId: string | null) => void;
 }) {
   const canvas = useRef<HTMLDivElement>(null);
   const [boxes, setBoxes] = useState<Record<string, Box>>({});
@@ -124,7 +128,7 @@ export function PathColumns({
   const allowedConnectors = new Set<string>();
   if (pickedConnectorId) allowedConnectors.add(pickedConnectorId);
   if (targets.length > 0 && !pending) {
-    // Sorted by route strength desc so the strongest alternates win.
+    // Alt connectors from any 3+ hop route the ranker still returned.
     const altRoutes = [...everyRoute]
       .filter((r) => r.people.length >= 3)
       .sort((a, b) => (b.weakest ?? 0) - (a.weakest ?? 0));
@@ -133,6 +137,27 @@ export function PathColumns({
       if (!first || targetIds.has(first) || allowedConnectors.has(first)) continue;
       allowedConnectors.add(first);
       if (allowedConnectors.size >= MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) break;
+    }
+    // Backfill from the raw tie graph for direct routes where the ranker
+    // dropped detours. Lets us surface alt intros without the ranker's say.
+    if (allowedConnectors.size < MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) {
+      const ownerTies = new Set(
+        (result.ties?.[result.owner.id] ?? [])
+          .filter((hop) => hop.strength >= 2)
+          .map((hop) => hop.to),
+      );
+      for (const target of targets) {
+        const theirTies = result.ties?.[target.id] ?? [];
+        const ranked = [...theirTies]
+          .filter((hop) => ownerTies.has(hop.to) && !targetIds.has(hop.to) && hop.to !== result.owner.id)
+          .sort((a, b) => b.strength - a.strength);
+        for (const hop of ranked) {
+          if (allowedConnectors.has(hop.to)) continue;
+          allowedConnectors.add(hop.to);
+          if (allowedConnectors.size >= MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) break;
+        }
+        if (allowedConnectors.size >= MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) break;
+      }
     }
   }
   // Browsing (no target): the best 8 people you know (graph-live ranks
@@ -439,7 +464,20 @@ export function PathColumns({
                   ease: EASE,
                   layout: { duration: SETTLE_S, delay: SETTLE_DELAY_S, ease: EASE },
                 }}
-                onClick={() => (browsing ? onFollow(id, 0) : onInspect(id, entry?.id))}
+                onClick={() => {
+                  if (browsing) {
+                    onFollow(id, 0);
+                    return;
+                  }
+                  if (entry?.id) {
+                    onInspect(id, entry.id);
+                  } else {
+                    // No ranked route through this alt — ask the workspace
+                    // to synthesize one so the drawn line routes through them.
+                    onPickConnector?.(id);
+                    onInspect(id);
+                  }
+                }}
                 aria-pressed={inspected === id}
                 data-lit={on}
                 className={`${rowClass(on, onOther)} transition-all hover:-translate-y-[1px] hover:shadow-sm`}
