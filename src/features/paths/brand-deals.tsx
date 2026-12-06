@@ -177,7 +177,7 @@ function BrandBadge({ deal }: { deal: BrandDeal }) {
   return (
     <span
       title={`Paid by ${brand}`}
-      className="group/badge absolute right-1.5 bottom-1.5 flex h-6 items-center rounded-full bg-white/95 p-0.5 text-[11px] font-medium text-foreground shadow-sm"
+      className="group/badge absolute right-1.5 bottom-1.5 z-10 flex h-6 items-center rounded-full bg-white/95 p-0.5 text-[11px] font-medium text-foreground shadow-sm"
     >
       <span className="grid size-5 place-items-center overflow-hidden rounded-full">
         {host ? (
