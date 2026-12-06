@@ -143,6 +143,32 @@ function PostPlayer({ post }: { post: SponsoredPost }) {
 }
 
 // Thumbnail that opens the row's player.
+const PLATFORM_HOSTS: Record<string, string> = {
+  YouTube: "youtube.com",
+  TikTok: "tiktok.com",
+  Instagram: "instagram.com",
+  Facebook: "facebook.com",
+  X: "x.com",
+  LinkedIn: "linkedin.com",
+};
+
+// The platform's logo; hovering it shows the platform's name.
+function PlatformLogo({ platform, url, className }: { platform: string | null; url: string | null; className?: string }) {
+  const host = (platform ? PLATFORM_HOSTS[platform] : null) ?? hostOf(url);
+  const name = platform ?? host ?? "Post";
+  if (!host) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`https://www.google.com/s2/favicons?domain=${host}&sz=64`}
+      alt={name}
+      title={name}
+      referrerPolicy="no-referrer"
+      className={`shrink-0 object-contain ${className ?? "size-4"}`}
+    />
+  );
+}
+
 function PostThumb({
   post,
   preview,
@@ -167,12 +193,8 @@ function PostThumb({
         <img src={image} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
       ) : null}
       {platform ? (
-        <span
-          className={`absolute bottom-1.5 left-1.5 rounded px-1.5 py-0.5 text-[10px] font-medium ${
-            image ? "bg-black/60 text-white" : "text-foreground/55"
-          }`}
-        >
-          {platform}
+        <span className="absolute bottom-1.5 left-1.5 grid size-5 place-items-center rounded-md bg-white/90 shadow-sm">
+          <PlatformLogo platform={post.platform} url={post.url} className="size-3.5" />
         </span>
       ) : null}
     </>
@@ -238,11 +260,7 @@ function CreatorRow({
   const name = creator.name ?? "Unknown creator";
   const brand = deal.brand ?? "Unnamed brand";
   const meta: string[] = [];
-  // The thumbnail already says YouTube; other platforms are worth naming.
-  const platform = post.platform === "YouTube" ? null : post.platform;
-  for (const part of [creator.audience, platform]) {
-    if (part) meta.push(part);
-  }
+  if (creator.audience) meta.push(creator.audience);
   return (
     <li className="flex flex-col gap-3 py-3">
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_9.5rem_auto]">
@@ -262,6 +280,7 @@ function CreatorRow({
             ) : (
               <p className="truncate text-[14px] font-medium">{name}</p>
             )}
+            <PlatformLogo platform={post.platform} url={post.url} className="size-3.5" />
             {meta.length > 0 ? (
               <span className="shrink-0 text-[12px] text-foreground/45 tabular-nums">{meta.join(" · ")}</span>
             ) : null}
