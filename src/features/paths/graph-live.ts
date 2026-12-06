@@ -1,5 +1,6 @@
 import { findConnection } from "@/features/graph/find-connection";
 import { loadGraphFromSupabase } from "@/features/graph/load-supabase";
+import { findAllPaths, pickDefault } from "@/features/graph/rank";
 import type {
   Edge,
   Graph,
@@ -8,6 +9,9 @@ import type {
   RankedPath,
 } from "@/features/graph/types";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { type CompanyQuery, cleanDomain, companyIdFor, companyMatcher } from "./company";
+import { companyLogos } from "./company-logo";
+import { companyScore } from "./company-rank";
 import { savedPhotoLinks } from "./linkedin-photos";
 import type {
   Hop,
@@ -167,6 +171,47 @@ function contactsOf(graph: Graph, requester: PersonId): PathResult["contacts"] {
   return out;
 }
 
+// The people you know, best first: how well you know them (tie strength,
+// and how many kinds of evidence back it), how many people they can reach
+// that you can't, and the companies on their record (current roles count
+// most; well-known tech companies most of all). Ties go by name.
+function rankContacts(
+  graph: Graph,
+  requester: PersonId,
+  rolesByPerson: Map<string, RoleRow[]>,
+): PathResult["contacts"] {
+  const contacts = contactsOf(graph, requester);
+  const known = new Set([requester, ...contacts.map((contact) => contact.person.profileUrl)]);
+  const scores = new Map<string, number>();
+  for (const contact of contacts) {
+    const url = contact.person.profileUrl;
+    const tie = graph.edges.find(
+      (edge) => (edge.a === requester && edge.b === url) || (edge.b === requester && edge.a === url),
+    );
+    const kinds = new Set(tie?.observations.map((obs) => obs.relationshipType).filter(Boolean)).size;
+    const reach = new Set<string>();
+    for (const edge of edgesTouching(graph, url)) {
+      if (edge.strength < 2 || edge.isLead) continue;
+      const other = edge.a === url ? edge.b : edge.a;
+      if (!known.has(other)) reach.add(other);
+    }
+    let company = 0;
+    for (const role of rolesByPerson.get(url) ?? []) {
+      const score = companyScore(role.company) * (isCurrentRole(role) ? 1 : 0.75);
+      company = Math.max(company, score);
+    }
+    scores.set(
+      url,
+      contact.strength * 2 + Math.min(kinds, 3) + Math.min(reach.size, 6) + company * 1.5,
+    );
+  }
+  return [...contacts].sort(
+    (a, b) =>
+      (scores.get(b.person.profileUrl) ?? 0) - (scores.get(a.person.profileUrl) ?? 0) ||
+      a.person.name.localeCompare(b.person.name),
+  );
+}
+
 function leadsAround(graph: Graph, requester: PersonId, target: PersonId): Route[] {
   const results: Route[] = [];
   for (const edge of edgesTouching(graph, requester)) {
@@ -246,9 +291,9 @@ type InterestRow = { profile_url: string; topic: string | null };
 
 async function loadAbout(
   graph: Graph,
-): Promise<Record<string, PersonAbout>> {
+): Promise<{ about: Record<string, PersonAbout>; rolesByPerson: Map<string, RoleRow[]> }> {
   const admin = createAdminClient();
-  if (admin.err) return {};
+  if (admin.err) return { about: {}, rolesByPerson: new Map() };
   const supabase = admin.val;
   const [rolesRes, interestsRes] = await Promise.all([
     supabase
@@ -312,7 +357,178 @@ async function loadAbout(
       topics: (topicsByPerson.get(profileUrl) ?? []).slice(0, 4),
     };
   }
+  return { about: out, rolesByPerson };
+}
+
+function isCurrentRole(role: RoleRow): boolean {
+  return !role.end_date || /present|current|now/i.test(role.end_date);
+}
+
+function roleText(role: RoleRow): string {
+  const what = [role.role, role.team ? `on ${role.team}` : null, `at ${role.company}`]
+    .filter(Boolean)
+    .join(" ");
+  const when = role.start_date ? ` (${role.start_date} to ${role.end_date ?? "now"})` : "";
+  return `${what}${when}`;
+}
+
+type Employee = { current: boolean; evidence: string; sourceUrl: string | null; date: string | null };
+
+// Everyone in the graph who works or worked at the company: from their saved
+// roles first, then from "shared employer" evidence that names it.
+function employeesOf(
+  graph: Graph,
+  company: CompanyQuery,
+  rolesByPerson: Map<string, RoleRow[]>,
+): Map<PersonId, Employee> {
+  const matches = companyMatcher(company);
+  const out = new Map<PersonId, Employee>();
+  for (const url of Object.keys(graph.people)) {
+    const roles = (rolesByPerson.get(url) ?? []).filter((role) => matches(role.company));
+    if (roles.length === 0) continue;
+    const role =
+      roles.find(isCurrentRole) ??
+      [...roles].sort((a, b) => (b.start_date ?? "").localeCompare(a.start_date ?? ""))[0];
+    out.set(url, {
+      current: isCurrentRole(role),
+      evidence: roleText(role),
+      sourceUrl: null,
+      date: role.start_date,
+    });
+  }
+  for (const edge of graph.edges) {
+    for (const obs of edge.observations) {
+      if (obs.relationshipType !== "work_overlap" || !matches(obs.summary)) continue;
+      for (const url of [edge.a, edge.b]) {
+        if (out.has(url) || !graph.people[url]) continue;
+        out.set(url, { current: false, evidence: obs.summary!, sourceUrl: obs.sourceUrl, date: obs.date });
+      }
+    }
+  }
   return out;
+}
+
+// Routes to a company: the best route to each person who works or worked
+// there, plus one last step from them to the company. Routes reach the
+// employee in at most two hops, so the whole route fits the stage's columns
+// (you, who you know, who they know, the company).
+function companyRoutes(
+  graph: Graph,
+  requester: PersonId,
+  company: CompanyQuery,
+  rolesByPerson: Map<string, RoleRow[]>,
+) {
+  const companyId = companyIdFor(company.name);
+  const domain = cleanDomain(company.domain);
+  const target: Person = {
+    id: companyId,
+    name: company.name,
+    profileUrl: domain ? `https://${domain}` : "",
+  };
+  const employees = employeesOf(graph, company, rolesByPerson);
+  const notes: string[] = [];
+
+  const own = employees.get(requester);
+  employees.delete(requester);
+  const others = [...employees.keys()].map((url) => personFor(url, graph.people).name);
+  if (own) {
+    notes.push(`You ${own.current ? "work" : "worked"} there yourself: ${own.evidence}.`);
+  }
+  // You're already in: show that one tie, and leave routes through other
+  // people until the user asks for them.
+  if (own && !company.throughOthers) {
+    const hop: Hop = {
+      from: idOf(requester),
+      to: companyId,
+      kind: "known",
+      label: `${own.current ? "Work" : "Worked"} at ${company.name}`,
+      strength: 3,
+      evidence: own.evidence,
+      context: null,
+      date: own.date,
+      sourceUrl: own.sourceUrl,
+    };
+    const people = [idOf(requester), companyId];
+    notes.push(
+      others.length > 0
+        ? `${others.length} other ${others.length === 1 ? "person" : "people"} in your graph also worked there. Routes through them are not shown: only if the user asks, call again with companyThroughOthers: true.`
+        : "No one else in your graph has worked there.",
+    );
+    return {
+      target,
+      routes: [{ id: people.join(">"), people, hops: [hop], status: "route" as const, weakest: 3 }],
+      companyTies: [{ ...hop, from: companyId, to: idOf(requester) }],
+      employeeTies: { [idOf(requester)]: hop },
+      notes,
+    };
+  }
+
+  const routes: (Route & { current: boolean })[] = [];
+  const companyTies: Hop[] = [];
+  const employeeTies: Record<string, Hop> = {};
+  const noRoute: string[] = [];
+  for (const [url, employee] of employees) {
+    const hop: Hop = {
+      from: idOf(url),
+      to: companyId,
+      kind: "researched",
+      label: `${employee.current ? "Works" : "Worked"} at ${company.name}`,
+      strength: employee.current ? 3 : 2,
+      evidence: employee.evidence,
+      context: null,
+      date: employee.date,
+      sourceUrl: employee.sourceUrl,
+    };
+    employeeTies[idOf(url)] = hop;
+    companyTies.push({ ...hop, from: companyId, to: idOf(url) });
+
+    const best = pickDefault(findAllPaths(graph, url).filter((path) => path.hops.length <= 2));
+    if (!best) {
+      noRoute.push(personFor(url, graph.people).name);
+      continue;
+    }
+    const base = toRoute(best);
+    const people = [...base.people, companyId];
+    routes.push({
+      id: people.join(">"),
+      people,
+      hops: [...base.hops, hop],
+      status: "route",
+      weakest: Math.min(base.weakest, hop.strength),
+      current: employee.current,
+    });
+  }
+
+  routes.sort(
+    (a, b) =>
+      b.weakest - a.weakest ||
+      Number(b.current) - Number(a.current) ||
+      a.people.length - b.people.length ||
+      a.id.localeCompare(b.id),
+  );
+
+  if (employees.size === 0) {
+    notes.push(`No one in your saved graph has ${company.name} in their saved work history.`);
+  } else {
+    notes.push(`People in your graph who work or worked at ${company.name}: ${others.join(", ")}.`);
+  }
+  if (noRoute.length > 0) {
+    notes.push(`No route with strong enough evidence to: ${noRoute.join(", ")}.`);
+  }
+
+  return {
+    target,
+    routes: routes.slice(0, 6).map((route): Route => ({
+      id: route.id,
+      people: route.people,
+      hops: route.hops,
+      status: route.status,
+      weakest: route.weakest,
+    })),
+    companyTies,
+    employeeTies,
+    notes,
+  };
 }
 
 function buildTiesIndex(graph: Graph): Record<string, Hop[]> {
@@ -336,8 +552,14 @@ export async function findPaths(
   const people = peopleIndex(graph);
   const notes: string[] = [];
 
-  const targetUrl = search.targetId ? resolveUrlByQuery(graph, search.targetId) : null;
-  if (search.targetId && !targetUrl) {
+  // A company search, unless someone has since picked a person instead.
+  const company =
+    search.company && (!search.targetId || search.targetId === companyIdFor(search.company.name))
+      ? search.company
+      : null;
+  const targetUrl =
+    search.targetId && !company ? resolveUrlByQuery(graph, search.targetId) : null;
+  if (search.targetId && !company && !targetUrl) {
     notes.push(`No one matching "${search.targetId}" in the graph.`);
   }
 
@@ -356,7 +578,7 @@ export async function findPaths(
       }
     : graph;
 
-  const [result, about] = await Promise.all([
+  const [result, { about, rolesByPerson }] = await Promise.all([
     findConnection({
       graph: filteredGraph,
       targetId: targetUrl,
@@ -367,6 +589,30 @@ export async function findPaths(
   const photos: Record<string, string[]> = {};
   for (const [url, links] of Object.entries(saved)) {
     photos[idOf(url)] = [links.photoUrl, links.linkedinUrl].filter((link): link is string => Boolean(link));
+  }
+
+  if (company) {
+    const found = companyRoutes(filteredGraph, requesterUrl, company, rolesByPerson);
+    const logos = await companyLogos(company);
+    const ties = buildTiesIndex(filteredGraph);
+    ties[found.target.id] = found.companyTies;
+    for (const [id, hop] of Object.entries(found.employeeTies)) (ties[id] ??= []).push(hop);
+    if (logos.length > 0) photos[found.target.id] = logos;
+    return {
+      search: { ...search, networkId: search.networkId || "personal", targetId: found.target.id },
+      owner,
+      contacts: rankContacts(filteredGraph, requesterUrl, rolesByPerson),
+      target: found.target,
+      candidates: [],
+      routes: found.routes,
+      leads: [],
+      picks: { best: found.routes[0]?.id ?? null, closest: null, context: null },
+      notes: [...notes, ...found.notes],
+      people: { ...people, [found.target.id]: found.target },
+      ties,
+      about,
+      photos,
+    };
   }
 
   const routes: Route[] = [];
@@ -394,7 +640,7 @@ export async function findPaths(
   return {
     search: { ...search, networkId: search.networkId || "personal" },
     owner,
-    contacts: contactsOf(filteredGraph, requesterUrl),
+    contacts: rankContacts(filteredGraph, requesterUrl, rolesByPerson),
     target: targetUrl ? (people[idOf(targetUrl)] ?? null) : null,
     candidates: [],
     routes,

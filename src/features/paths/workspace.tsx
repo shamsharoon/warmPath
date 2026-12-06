@@ -10,6 +10,7 @@ import { fetchPathResult } from "./actions";
 import { BrandDeals, type BrandDealsOutput } from "./brand-deals";
 import { ChatPanel } from "./chat-panel";
 import { ArrowUp, Square, UserRound, Sparkles } from "lucide-react";
+import { companyIdFor } from "./company";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Search } from "./graph";
 import { Landing } from "./landing";
@@ -31,16 +32,30 @@ const MOCK_EXAMPLES: Record<string, string[]> = {
   brand: ["Find a running creator for our campaign"],
 };
 
-const LIVE_EXAMPLES: Record<string, string[]> = {
+const LIVE_EXAMPLE_FALLBACKS: Record<string, string[]> = {
   personal: [
-    "Who can introduce me to Julian Cruzet?",
-    "Who else works on pricing at Shopify?",
-    "Tell me about Jonathan McKesey",
+    "Who do I know who's hiring?",
     "Find a teammate who's shipped something with vector databases",
     "Find brand deals for me",
   ],
   brand: ["Find a running creator for our campaign"],
 };
+
+// Build live examples from the signed-in user's actual graph so prompts
+// don't read like one person's hardcodes. Picks the two strongest-tie
+// contacts and templates generic questions around them.
+function liveExamplesFor(result: PathResult, networkId: string): string[] {
+  if (networkId !== "personal") return LIVE_EXAMPLE_FALLBACKS[networkId] ?? [];
+  const names = result.contacts
+    .map((c) => c.person.name)
+    .filter((n): n is string => Boolean(n && n.trim()))
+    .slice(0, 2);
+  if (names.length === 0) return LIVE_EXAMPLE_FALLBACKS.personal;
+  const examples: string[] = [`Who can introduce me to ${names[0]}?`];
+  if (names[1]) examples.push(`Tell me about ${names[1]}`);
+  else examples.push("Find a teammate who's shipped something with vector databases");
+  return examples;
+}
 
 const RESEARCH_TOOLS = new Set(["research_my_network", "get_warm_lead"]);
 
@@ -129,7 +144,9 @@ function BottomComposer({
     setDraft("");
   }
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
+    // Sits in the graph stage, centered on it, so it stays in the middle of
+    // the graph when the side panel opens.
+    <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex justify-center px-4">
       <div className="pointer-events-auto flex w-full max-w-xl flex-col items-center gap-2.5">
         {examples.length > 0 ? (
           <div className="flex max-w-full flex-wrap justify-center gap-1.5 px-2 pb-1">
@@ -205,7 +222,7 @@ export function Workspace({ me }: { me: Me }) {
   // The header's "Mock data" toggle: mock fixture only, or live data.
   const mockData = useMockData();
   setActiveMockData(mockData);
-  const EXAMPLES = mockData ? MOCK_EXAMPLES : LIVE_EXAMPLES;
+  // Derive live examples after `result` is in scope below.
   const [networkId, setNetworkId] = useState("personal");
   // What the stage shows. The agent's latest graph search sets it; clicks
   // on the stage (corrections, candidates) adjust it without a round trip.
@@ -341,7 +358,13 @@ export function Workspace({ me }: { me: Me }) {
 
   const result = useLive
     ? pendingTarget
-      ? pendingResultFor(search, owner, liveResult, liveResult?.people[search.targetId!]?.name)
+      ? pendingResultFor(
+          search,
+          owner,
+          liveResult,
+          liveResult?.people[search.targetId!]?.name ??
+            (search.company && search.targetId === companyIdFor(search.company.name) ? search.company.name : undefined),
+        )
       : (liveResult ?? emptyResultFor(search, owner))
     : findPaths(search);
   // Saved LinkedIn photos first, and your own links for your avatar.
@@ -429,8 +452,10 @@ export function Workspace({ me }: { me: Me }) {
   }, [hasInteracted, sawStage]);
   const landingPeople = result.contacts.map((entry) => entry.person);
 
+  // minmax(0,1fr), not 1fr: the stage stays inside the window, so the graph
+  // scrolls in it instead of running off the bottom.
   return (
-    <div className="grid h-dvh grid-rows-[auto_1fr]">
+    <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)]">
       <header className="flex items-center gap-4 px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <PathMark className="size-6" />
@@ -658,6 +683,18 @@ export function Workspace({ me }: { me: Me }) {
             }}
           />
           )}
+          {hasInteracted ? (
+            <BottomComposer
+              busy={agent.status !== "idle"}
+              examples={
+                mockData
+                  ? MOCK_EXAMPLES[search.networkId] ?? []
+                  : liveExamplesFor(result, search.networkId)
+              }
+              onSend={send}
+              onStop={() => void agent.cancel().catch(() => {})}
+            />
+          ) : null}
         </main>
 
         {/* Slides open and shut by animating its width; the stage reflows with it. */}
@@ -685,6 +722,12 @@ export function Workspace({ me }: { me: Me }) {
             busy={agent.status !== "idle"}
             reply={lastReply?.text ?? null}
             onClose={() => {
+              // The target's card can't just close (the panel falls back to
+              // it), so closing it clears the view, same as "Clear view".
+              if (contentId === defaultPanelId && !practice) {
+                clearView();
+                return;
+              }
               setInspected(null);
               // Mid-conversation, closing the panel keeps you with them.
               if (!practice) setFocus(null);
@@ -718,14 +761,6 @@ export function Workspace({ me }: { me: Me }) {
 
       </div>
       )}
-      {hasInteracted ? (
-        <BottomComposer
-          busy={agent.status !== "idle"}
-          examples={EXAMPLES[search.networkId] ?? []}
-          onSend={send}
-          onStop={() => void agent.cancel().catch(() => {})}
-        />
-      ) : null}
     </div>
   );
 }
