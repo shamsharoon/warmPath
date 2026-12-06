@@ -372,7 +372,13 @@ export function PathColumns({
           transition={{ type: "spring", stiffness: 280, damping: 32 }}
           className="relative z-10 flex shrink-0 flex-col items-center gap-1.5"
         >
-          <div data-node={result.owner.id} data-avatar>
+          <div
+            data-node={result.owner.id}
+            data-avatar
+            className="path-composer rounded-full"
+            data-busy
+            style={{ borderRadius: 9999 }}
+          >
             <Avatar
               id={result.owner.id}
               name={result.owner.name ?? "You"}
