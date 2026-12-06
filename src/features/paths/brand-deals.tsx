@@ -286,8 +286,6 @@ function CreatorRow({
   const { deal, post } = row;
   const creator = post.creator;
   const name = creator.name ?? "Unknown creator";
-  const meta: string[] = [];
-  if (creator.audience) meta.push(creator.audience);
   return (
     <li className="flex flex-col gap-3 py-3">
       <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_auto]">
@@ -308,9 +306,6 @@ function CreatorRow({
               <p className="truncate text-[14px] font-medium">{name}</p>
             )}
             <PlatformLogo platform={post.platform} url={post.url} className="size-3.5" />
-            {meta.length > 0 ? (
-              <span className="shrink-0 text-[12px] text-foreground/45 tabular-nums">{meta.join(" · ")}</span>
-            ) : null}
           </div>
           {post.title ? (
             <p className="line-clamp-1 text-[12px] text-foreground/55">{post.title}</p>
