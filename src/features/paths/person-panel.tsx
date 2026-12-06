@@ -45,6 +45,47 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Escape a user-supplied string for safe use inside a RegExp.
+function escapeRe(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Render plain text with two kinds of emphasis:
+//   1. markdown **bold**  ⇒  <strong>
+//   2. any known-name term (people in the current graph)  ⇒  <strong>
+// Falls back to raw text when nothing matches.
+function RichReply({ text, names }: { text: string; names: string[] }) {
+  // Build a single alternation regex: either **...** or one of the names.
+  const sortedNames = [...new Set(names.filter((n) => n && n.length > 1))]
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRe);
+  const namePattern = sortedNames.length ? `(${sortedNames.join("|")})` : null;
+  const patterns = ["\\*\\*(.+?)\\*\\*"];
+  if (namePattern) patterns.push(`\\b${namePattern}\\b`);
+  const splitter = new RegExp(patterns.join("|"), "g");
+
+  const nodes: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+  while ((match = splitter.exec(text)) !== null) {
+    if (match.index > lastIndex) nodes.push(text.slice(lastIndex, match.index));
+    const bold = match[1] ?? match[2] ?? match[0];
+    nodes.push(
+      <strong key={key++} className="font-semibold text-foreground">
+        {bold}
+      </strong>,
+    );
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) nodes.push(text.slice(lastIndex));
+  return (
+    <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-foreground/85">
+      {nodes}
+    </p>
+  );
+}
+
 export function PersonPanel({
   personId,
   result,
@@ -250,15 +291,19 @@ export function PersonPanel({
                 })
                 .map((entry) => {
                 const isBest = entry.id === result.picks.best;
+                const isPicked = entry.id === route?.id;
                 return (
-                <li key={entry.id}>
+                <li
+                  key={entry.id}
+                  className={`overflow-hidden rounded-xl border transition ${
+                    isPicked ? "border-brand" : "border-foreground/10"
+                  } ${isBest ? "bg-brand/[0.06]" : ""}`}
+                >
                   <button
                     type="button"
                     onClick={() => onSelect(entry.id)}
-                    aria-pressed={entry.id === route?.id}
-                    className={`flex w-full flex-col gap-0.5 rounded-xl border px-3 py-2 text-left transition hover:border-foreground/40 aria-pressed:border-brand ${
-                      isBest ? "border-brand/50 bg-brand/[0.06]" : ""
-                    }`}
+                    aria-pressed={isPicked}
+                    className="flex w-full flex-col gap-0.5 px-3 py-2 text-left transition hover:bg-foreground/[0.02]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className={`text-[13px] ${isBest ? "font-semibold" : ""}`}>
@@ -280,6 +325,53 @@ export function PersonPanel({
                         : ROUTE_WORDS[Math.min(3, Math.max(0, Math.round(entry.weakest)))]}
                     </span>
                   </button>
+
+                  {isPicked && entry.status === "route" ? (
+                    <ol className="flex flex-col gap-2 border-t border-foreground/10 px-3 py-2.5">
+                      {entry.hops.map((hop, index) => {
+                        const fromName =
+                          index === 0 && youName === "you"
+                            ? "You"
+                            : result.people[hop.from]?.name ?? hop.from;
+                        const toName = result.people[hop.to]?.name ?? hop.to;
+                        // On a single-hop (direct) route, the hop header
+                        // just repeats the route summary above — skip it.
+                        const showHopHeader = entry.hops.length > 1;
+                        return (
+                          <li
+                            key={`${hop.from}>${hop.to}`}
+                            className="flex flex-col gap-0.5"
+                          >
+                            {showHopHeader ? (
+                              <p className="text-[12px] font-medium text-foreground/90">
+                                {fromName} → {toName}
+                              </p>
+                            ) : null}
+                            {hop.evidence ? (
+                              <p className="text-[12px] leading-snug text-muted-foreground">
+                                {hop.evidence}
+                              </p>
+                            ) : (
+                              <p className="text-[12px] italic text-muted-foreground">
+                                {hop.label} · no verified claim yet
+                              </p>
+                            )}
+                            {hop.sourceUrl ? (
+                              <a
+                                href={hop.sourceUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex w-fit items-center gap-1 text-[11px] text-brand underline-offset-2 hover:underline"
+                              >
+                                {sourceLabel(hop.sourceUrl)}
+                                <ArrowUpRight className="size-3" />
+                              </a>
+                            ) : null}
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  ) : null}
                 </li>
                 );
               })}
@@ -303,9 +395,10 @@ export function PersonPanel({
             <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               Path says
             </p>
-            <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-foreground/90">
-              {reply}
-            </p>
+            <RichReply
+              text={reply}
+              names={Object.values(result.people).map((p) => p.name).filter((n): n is string => Boolean(n))}
+            />
           </div>
         ) : null}
       </div>

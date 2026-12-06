@@ -135,12 +135,18 @@ export function PathColumns({
       if (allowedConnectors.size >= MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) break;
     }
   }
+  // Browsing (no target): cap the contacts column so it doesn't overrun
+  // the floating bottom composer. With a target we're already filtering
+  // down to connectors.
+  const BROWSE_CAP = 8;
   const visibleContacts =
     targets.length > 0 && !pending
       ? result.contacts.filter(
           (c) => !targetIds.has(c.person.id) && allowedConnectors.has(c.person.id),
         )
-      : result.contacts.filter((c) => !targetIds.has(c.person.id));
+      : result.contacts
+          .filter((c) => !targetIds.has(c.person.id))
+          .slice(0, BROWSE_CAP);
 
   // Browsing: each person you open gets a column of who they know.
   const browsing = targets.length === 0;

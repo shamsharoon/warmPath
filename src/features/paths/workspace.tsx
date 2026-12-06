@@ -30,15 +30,29 @@ const MOCK_EXAMPLES: Record<string, string[]> = {
   brand: ["Find a running creator for our campaign"],
 };
 
-const LIVE_EXAMPLES: Record<string, string[]> = {
+const LIVE_EXAMPLE_FALLBACKS: Record<string, string[]> = {
   personal: [
-    "Who can introduce me to Julian Cruzet?",
-    "Who else works on pricing at Shopify?",
-    "Tell me about Jonathan McKesey",
+    "Who do I know who's hiring?",
     "Find a teammate who's shipped something with vector databases",
   ],
   brand: ["Find a running creator for our campaign"],
 };
+
+// Build live examples from the signed-in user's actual graph so prompts
+// don't read like one person's hardcodes. Picks the two strongest-tie
+// contacts and templates generic questions around them.
+function liveExamplesFor(result: PathResult, networkId: string): string[] {
+  if (networkId !== "personal") return LIVE_EXAMPLE_FALLBACKS[networkId] ?? [];
+  const names = result.contacts
+    .map((c) => c.person.name)
+    .filter((n): n is string => Boolean(n && n.trim()))
+    .slice(0, 2);
+  if (names.length === 0) return LIVE_EXAMPLE_FALLBACKS.personal;
+  const examples: string[] = [`Who can introduce me to ${names[0]}?`];
+  if (names[1]) examples.push(`Tell me about ${names[1]}`);
+  else examples.push("Find a teammate who's shipped something with vector databases");
+  return examples;
+}
 
 const RESEARCH_TOOLS = new Set(["research_my_network", "get_warm_lead"]);
 
@@ -203,7 +217,7 @@ export function Workspace({ me }: { me: Me }) {
   // The header's "Mock data" toggle: mock fixture only, or live data.
   const mockData = useMockData();
   setActiveMockData(mockData);
-  const EXAMPLES = mockData ? MOCK_EXAMPLES : LIVE_EXAMPLES;
+  // Derive live examples after `result` is in scope below.
   const [networkId, setNetworkId] = useState("personal");
   // What the stage shows. The agent's latest graph search sets it; clicks
   // on the stage (corrections, candidates) adjust it without a round trip.
@@ -699,7 +713,11 @@ export function Workspace({ me }: { me: Me }) {
       {hasInteracted ? (
         <BottomComposer
           busy={agent.status !== "idle"}
-          examples={EXAMPLES[search.networkId] ?? []}
+          examples={
+            mockData
+              ? MOCK_EXAMPLES[search.networkId] ?? []
+              : liveExamplesFor(result, search.networkId)
+          }
           onSend={(message) => {
             setJustSent(true);
             void agent.send(message);
