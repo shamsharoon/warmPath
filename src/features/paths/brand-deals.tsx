@@ -120,7 +120,56 @@ function PostVideo({ post }: { post: SponsoredPost }) {
   );
 }
 
-function PostRow({
+// Small picks under the big video. YouTube posts show their thumbnail;
+// anything else shows its platform name.
+function PostThumbs({
+  posts,
+  selected,
+  onSelect,
+}: {
+  posts: SponsoredPost[];
+  selected: number;
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <ul className="grid grid-cols-3 gap-2">
+      {posts.map((post, index) => {
+        const videoId = youTubeVideoId(post.url);
+        const isSelected = index === selected;
+        return (
+          <li key={post.url ?? `${post.creator.name}-${index}`}>
+            <button
+              type="button"
+              onClick={() => onSelect(index)}
+              aria-label={`Show ${post.creator.name ?? "post"}: ${post.title ?? "sponsored post"}`}
+              aria-pressed={isSelected}
+              className={`relative block aspect-video w-full overflow-hidden rounded-lg bg-foreground/[0.06] transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+                isSelected ? "ring-2 ring-brand" : "opacity-60 hover:opacity-100"
+              }`}
+            >
+              {videoId ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`}
+                  alt=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="size-full object-cover"
+                />
+              ) : (
+                <span className="grid size-full place-items-center text-[11px] font-medium text-muted-foreground">
+                  {post.platform ?? hostOf(post.url) ?? "Post"}
+                </span>
+              )}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function SelectedPost({
   post,
   busy,
   onIntro,
@@ -136,7 +185,7 @@ function PostRow({
     if (part) meta.push(part);
   }
   return (
-    <li className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-2.5">
       <PostVideo post={post} />
       {post.title ? (
         <p className="line-clamp-2 text-[13px] leading-snug font-medium">{post.title}</p>
@@ -175,7 +224,7 @@ function PostRow({
           Paid: &ldquo;{post.disclosure}&rdquo;
         </p>
       ) : null}
-    </li>
+    </div>
   );
 }
 
@@ -194,6 +243,8 @@ function BrandCard({
 }) {
   const brand = deal.brand ?? "Unnamed brand";
   const contact = deal.contact;
+  const [selected, setSelected] = useState(0);
+  const post = deal.posts[selected] ?? deal.posts[0];
   return (
     <motion.article
       initial={{ opacity: 0, y: 8 }}
@@ -217,17 +268,19 @@ function BrandCard({
 
       <div className="flex flex-col gap-3">
         <Label>Creators they paid</Label>
-        {deal.posts.length > 0 ? (
-          <ul className="flex flex-col gap-6">
-            {deal.posts.map((post, postIndex) => (
-              <PostRow
-                key={post.url ?? `${post.creator.name}-${postIndex}`}
-                post={post}
-                busy={busy}
-                onIntro={(chosen) => onIntro(deal, chosen)}
-              />
-            ))}
-          </ul>
+        {post ? (
+          <>
+            {/* The key resets the player when another post is picked. */}
+            <SelectedPost
+              key={post.url ?? selected}
+              post={post}
+              busy={busy}
+              onIntro={(chosen) => onIntro(deal, chosen)}
+            />
+            {deal.posts.length > 1 ? (
+              <PostThumbs posts={deal.posts} selected={selected} onSelect={setSelected} />
+            ) : null}
+          </>
         ) : (
           <p className="text-[13px] text-muted-foreground">No sponsored posts found.</p>
         )}

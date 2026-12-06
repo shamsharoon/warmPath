@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: One big video per brand card, with small thumbnails of the other sponsored posts underneath to switch (Shams). Keeps cards short.
+
 - 2026-12-05: Show the sponsored videos themselves (Shams). YouTube posts show a thumbnail that plays on the card, and YouTube's free oEmbed lookup replaces Autumn's title and creator. It caught a wrong creator (CodeRabbit video credited to Sonny Sangha, really ByteGrad).
 
 - 2026-12-05: Don't save who the user is while testing (Shams). Brand deals are saved on the Supabase login (auth `app_metadata.brand_deals`); Path passes the user's name as `me` and it is looked up fresh. Replaces `set_my_profile` and `app_metadata.public_profile`, both removed.
