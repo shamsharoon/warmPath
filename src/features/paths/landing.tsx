@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Waypoints } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Avatar } from "./avatar";
 import { PathAvatar } from "./path-avatar";
@@ -17,12 +17,14 @@ export function Landing({
   busy,
   onSend,
   onPickPerson,
+  onViewGraph,
 }: {
   owner: Person;
   people: Person[];
   busy: boolean;
   onSend: (text: string) => void;
   onPickPerson: (id: string) => void;
+  onViewGraph: () => void;
 }) {
   const [draft, setDraft] = useState("");
 
@@ -110,6 +112,15 @@ export function Landing({
             </div>
           </>
         ) : null}
+
+        <button
+          type="button"
+          onClick={onViewGraph}
+          className="mt-8 inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.06] px-3.5 py-1.5 text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.1] hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          <Waypoints className="size-3.5" />
+          View graph
+        </button>
       </div>
     </div>
   );

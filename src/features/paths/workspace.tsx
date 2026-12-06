@@ -281,6 +281,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
           people={landingPeople}
           busy={agent.status !== "idle"}
           onSend={(text) => void agent.send(text)}
+          onViewGraph={() => setSawStage(true)}
           onPickPerson={(id) => {
             update({ ...search, targetId: id });
             setInspected(id);
