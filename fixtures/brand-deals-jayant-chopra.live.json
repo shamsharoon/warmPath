@@ -1,0 +1,282 @@
+{
+  "task_id": "bcda972111824027",
+  "prompt": "The creator is Jayant Chopra , works at Stan (stan.store).\nFirst work out what content they make from their public profiles and posts (YouTube, TikTok, Instagram, X, LinkedIn, newsletter, Stan store).\nFind up to 5 distinct brands that have paid creators in this niche in the last two years and would plausibly sponsor this creator.\nPrefer brands that work with small and mid-size creators, not only celebrities.\nOnly include a brand when you can cite a specific past creator partnership.\nFor each brand, find the named person who runs creator, influencer, or partnership marketing there, with their public profile.\nDo not rank the brands.",
+  "output": {
+    "total": 5,
+    "rows": [
+      {
+        "brand_name": {
+          "value": "Supabase",
+          "source_id": "7cdc9"
+        },
+        "brand_url": {
+          "value": "https://supabase.com",
+          "source_id": "7cdc9"
+        },
+        "sponsorship_evidence": {
+          "value": "This tutorial is sponsored by Supabase. Transcript: \"thank you very much super base for sponsoring this video they invited me for their content storm specifically for AI content\"",
+          "source_id": "7cdc9"
+        },
+        "sponsored_creator": {
+          "value": "Vadim Savin (notJust.dev)",
+          "source_id": "7cdc9"
+        },
+        "creator_niche": {
+          "value": "AI startup build-in-public content: AI QA product (Polarity), dev tools and startup engineering, small-to-mid creator",
+          "source_id": "5a03d"
+        },
+        "contact_name": {
+          "value": "Craig Cannon",
+          "source_id": "90f03"
+        },
+        "contact_profile_url": {
+          "value": "https://linkedin.com/in/craigrcannon",
+          "source_id": "90f03"
+        },
+        "contact_role": {
+          "value": "Head of Developer Relations and Marketing",
+          "source_id": "90f03"
+        },
+        "creator_program_url": {
+          "value": "https://supabase.com/blog/the-supabase-content-storm",
+          "source_id": "3a24d"
+        },
+        "fit_reason": {
+          "value": "He builds AI dev-tool content as a startup founder, and Supabase's Content Storm already pays small-to-mid dev creators like Vadim Savin (notJust.dev) to demo building with Supabase.",
+          "source_id": "7cdc9",
+          "source_ids": [
+            "5a03d"
+          ]
+        }
+      },
+      {
+        "brand_name": {
+          "value": "Railway",
+          "source_id": "f38d5"
+        },
+        "brand_url": {
+          "value": "https://railway.app/",
+          "source_id": "f38d5"
+        },
+        "sponsorship_evidence": {
+          "value": "Sponsored YouTube video 'I thought AI was gonna get cheaper?' listed under 'Latest videos sponsored by Railway'",
+          "source_id": "f38d5"
+        },
+        "sponsored_creator": {
+          "value": "Theo - t3․gg",
+          "source_id": "f38d5"
+        },
+        "creator_niche": {
+          "value": "AI startup build-in-public content: AI QA product (Polarity), dev tools and startup engineering, small-to-mid creator",
+          "source_id": "5a03d"
+        },
+        "contact_name": {
+          "value": "David Banys",
+          "source_id": "ef5e2"
+        },
+        "contact_profile_url": {
+          "value": "https://linkedin.com/in/davidbanys",
+          "source_id": "ef5e2"
+        },
+        "contact_role": {
+          "value": "Marketer",
+          "source_id": "ef5e2"
+        },
+        "fit_reason": {
+          "value": "He ships and demos startup infra in build-in-public videos, and Railway sponsors small-to-mid dev YouTubers (Theo t3.gg, Fireship) on exactly that kind of deployment/AI-cost content.",
+          "source_id": "f38d5",
+          "source_ids": [
+            "5a03d"
+          ]
+        }
+      },
+      {
+        "brand_name": {
+          "value": "Testmu Ai",
+          "source_id": "60fa5"
+        },
+        "brand_url": {
+          "value": "https://www.testmuai.com",
+          "source_id": "60fa5"
+        },
+        "sponsorship_evidence": {
+          "value": "Sponsored YouTube video titled \"Why Big Tech Is Suddenly So Scared\" with note \"Huge thanks to KaneAI for sponsoring this video\"",
+          "source_id": "60fa5"
+        },
+        "sponsored_creator": {
+          "value": "Namanh Kapur",
+          "source_id": "60fa5"
+        },
+        "creator_niche": {
+          "value": "AI startup build-in-public content: AI QA product (Polarity), dev tools and startup engineering, small-to-mid creator",
+          "source_id": "5a03d"
+        },
+        "contact_name": {
+          "value": "Payam Masood",
+          "source_id": "985cf"
+        },
+        "contact_profile_url": {
+          "value": "https://linkedin.com/in/payammasood",
+          "source_id": "985cf"
+        },
+        "contact_role": {
+          "value": "Growth Marketing Manager",
+          "source_id": "985cf"
+        },
+        "fit_reason": {
+          "value": "His Polarity AI-QA background is a direct match for KaneAI, and TestMu AI already sponsors AI/dev YouTubers (Namanh Kapur, Eigi and AI) on QA-testing topics.",
+          "source_id": "60fa5",
+          "source_ids": [
+            "5a03d"
+          ]
+        }
+      },
+      {
+        "brand_name": {
+          "value": "Replit",
+          "source_id": "68b55"
+        },
+        "brand_url": {
+          "value": "https://replit.com",
+          "source_id": "68b55"
+        },
+        "sponsorship_evidence": {
+          "value": "SponsorRadar lists Joseph Chandler (7.1K subscribers) as a YouTube channel sponsored by Replit, 2×.",
+          "source_id": "68b55"
+        },
+        "sponsored_creator": {
+          "value": "Joseph Chandler",
+          "source_id": "68b55"
+        },
+        "creator_niche": {
+          "value": "AI startup build-in-public content: AI QA product (Polarity), dev tools and startup engineering, small-to-mid creator",
+          "source_id": "5a03d"
+        },
+        "contact_name": {
+          "value": "Justin Lee",
+          "source_id": "4dddc"
+        },
+        "contact_profile_url": {
+          "value": "https://linkedin.com/in/justinymlee",
+          "source_id": "4dddc"
+        },
+        "contact_role": {
+          "value": "Creator Marketing",
+          "source_id": "4dddc"
+        },
+        "fit_reason": {
+          "value": "He codes on camera about building AI products, and Replit sponsors small creators (Joseph Chandler, 7.1K subscribers) doing exactly that kind of build-along content.",
+          "source_id": "68b55",
+          "source_ids": [
+            "5a03d"
+          ]
+        }
+      },
+      {
+        "brand_name": {
+          "value": "Neon",
+          "source_id": "6b52a"
+        },
+        "brand_url": {
+          "value": "https://neon.com",
+          "source_id": "6b52a"
+        },
+        "sponsorship_evidence": {
+          "value": "Sponsored video: \"I Tried To Break Deepseek V4.1 Flash On 6 Backend Tasks\" — \"This video is sponsored by Neon. Try Neon for free: https://get.neon.com/VQPkVEm\"",
+          "source_id": "6b52a"
+        },
+        "sponsored_creator": {
+          "value": "Zero to MVP",
+          "source_id": "6b52a"
+        },
+        "creator_niche": {
+          "value": "AI startup build-in-public content: AI QA product (Polarity), dev tools and startup engineering, small-to-mid creator",
+          "source_id": "5a03d"
+        },
+        "contact_name": {
+          "value": "Phoebe Caplan",
+          "source_id": "c4348"
+        },
+        "contact_profile_url": {
+          "value": "https://linkedin.com/in/phoebe-caplan-2393b0177",
+          "source_id": "c4348"
+        },
+        "contact_role": {
+          "value": "Content Marketing Manager - Creator & Influencer",
+          "source_id": "c4348"
+        },
+        "fit_reason": {
+          "value": "He builds on Postgres-backed AI apps and Neon sponsors small dev YouTubers (Zero to MVP) on backend/AI build content.",
+          "source_id": "6b52a",
+          "source_ids": [
+            "5a03d"
+          ]
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "creator_niche": {
+          "type": "str",
+          "description": "What the creator makes, in a few words, from their public content. Same value on every row."
+        },
+        "brand_name": {
+          "type": "str",
+          "description": "Brand name."
+        },
+        "brand_url": {
+          "type": "url",
+          "description": "Brand website."
+        },
+        "sponsorship_evidence": {
+          "type": "str",
+          "description": "One sentence naming a specific recent paid partnership or sponsored post between this brand and a creator in the same niche: who, what, when."
+        },
+        "sponsored_creator": {
+          "type": "str",
+          "description": "Name or handle of the creator in that partnership."
+        },
+        "creator_program_url": {
+          "type": "url",
+          "description": "The brand's creator, ambassador, affiliate, or influencer program page, if one exists."
+        },
+        "contact_name": {
+          "type": "str",
+          "description": "Full name of the person at the brand who runs creator, influencer, or partnership marketing. Must be a real named person with a public profile."
+        },
+        "contact_profile_url": {
+          "type": "url",
+          "description": "That person's public profile URL: LinkedIn, then X, then personal site."
+        },
+        "contact_role": {
+          "type": "str",
+          "description": "That person's job title at the brand."
+        },
+        "fit_reason": {
+          "type": "str",
+          "description": "One sentence on why this creator fits this brand, using the creator's actual content and the brand's past campaigns."
+        }
+      },
+      "schema_order": [
+        "creator_niche",
+        "brand_name",
+        "brand_url",
+        "sponsorship_evidence",
+        "sponsored_creator",
+        "creator_program_url",
+        "contact_name",
+        "contact_profile_url",
+        "contact_role",
+        "fit_reason"
+      ],
+      "target_count": 5,
+      "created_at": "2026-12-05T22:51:04.596730+00:00",
+      "updated_at": "2026-12-05T22:52:52.825229+00:00"
+    },
+    "offset": 0
+  }
+}

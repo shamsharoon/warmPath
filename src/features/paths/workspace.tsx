@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useState } from "react";
 import { fetchPathResult } from "./actions";
+import { BrandDeals, type BrandDealsOutput } from "./brand-deals";
 import { ChatPanel } from "./chat-panel";
 import { ArrowUp, Square, UserRound, Sparkles, UsersRound } from "lucide-react";
 import { companyIdFor } from "./company";
@@ -35,6 +36,7 @@ const LIVE_EXAMPLE_FALLBACKS: Record<string, string[]> = {
   personal: [
     "Who do I know who's hiring?",
     "Find a teammate who's shipped something with vector databases",
+    "Find brand deals for me",
   ],
   brand: ["Find a running creator for our campaign"],
 };
@@ -288,7 +290,14 @@ export function Workspace({ me }: { me: Me }) {
     if (justSent && agent.status === "idle") setJustSent(false);
   }, [agent.status, justSent]);
 
+  function send(text: string) {
+    setJustSent(true);
+    void agent.send(text);
+  }
+
   let latest: { callId: string; search: Search } | null = null;
+  // Brand deals take over the stage until a newer route search arrives.
+  let deals: { callId: string; output: BrandDealsOutput } | null = null;
   // Research saves new people and links; reload the graph after each one.
   let researchDone = 0;
   // Whether a connection/research tool is actively running right now — used
@@ -307,9 +316,17 @@ export function Workspace({ me }: { me: Me }) {
       if (part.name === "find_warm_path" && part.state === "completed") {
         const output = part.output as { search: Search };
         latest = { callId: part.callId, search: output.search };
+        deals = null;
+      }
+      if (part.name === "find_brand_deals" && part.state === "completed") {
+        deals = { callId: part.callId, output: part.output as BrandDealsOutput };
       }
     }
   }
+  // The agent's newest stage result. A click on the stage records it as
+  // seen, so the click wins until the agent sends something newer.
+  const newestCallId = deals?.callId ?? latest?.callId ?? "";
+  const showDeals = deals !== null && local?.callId !== newestCallId;
   // Last assistant text reply, so the person panel can show it (drafted asks,
   // explanations) in its empty vertical space instead of the removed chat log.
   let lastReply: { text: string; busy: boolean } | null = null;
@@ -337,7 +354,7 @@ export function Workspace({ me }: { me: Me }) {
     searching = true;
   }
 
-  const fromAgent = latest !== null && local?.callId !== latest.callId;
+  const fromAgent = latest !== null && deals === null && local?.callId !== latest.callId;
   const search: Search = fromAgent
     ? latest!.search
     : (local?.search ?? { networkId, excluded: [] });
@@ -353,8 +370,8 @@ export function Workspace({ me }: { me: Me }) {
   const [askedPhotos, setAskedPhotos] = useState(-1);
   const searchKey = JSON.stringify(search);
   useEffect(() => {
+    // The fixture network never reads liveResult, so there's nothing to reset.
     if (!useLive) {
-      setLiveResult(null);
       return;
     }
     let cancelled = false;
@@ -454,7 +471,7 @@ export function Workspace({ me }: { me: Me }) {
   }
 
   function update(next: Search) {
-    setLocal({ callId: latest?.callId ?? "", search: next });
+    setLocal({ callId: newestCallId, search: next });
     setPicked(null);
     setTrail([]);
   }
@@ -577,10 +594,7 @@ export function Workspace({ me }: { me: Me }) {
           people={landingPeople}
           loading={useLive && !liveResult}
           busy={agent.status !== "idle"}
-          onSend={(text) => {
-            setJustSent(true);
-            void agent.send(text);
-          }}
+          onSend={send}
           onViewGraph={() => setSawStage(true)}
           onMapNetwork={
             useLive && liveResult && liveResult.contacts.length === 0
@@ -607,19 +621,21 @@ export function Workspace({ me }: { me: Me }) {
         <main className="relative grid min-h-0 min-w-0 flex-1 grid-rows-[auto_minmax(0,1fr)] rounded-2xl bg-stage">
           <div className="flex items-baseline gap-3 px-6 pt-5">
             <motion.h1
-              key={search.goal ?? result.target?.id ?? "start"}
+              key={showDeals ? `deals-${deals!.callId}` : (search.goal ?? result.target?.id ?? "start")}
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
               className="text-[20px] font-semibold tracking-tight"
             >
-              {search.goal
+              {showDeals
+                ? "Your brand deals"
+                : search.goal
                 ? (goals()[search.goal] ?? search.goal)
                 : result.target
                   ? `Routes to ${result.target.name}`
                   : "Who do you want to reach?"}
             </motion.h1>
-            {pendingTarget ? (
+            {showDeals ? null : pendingTarget ? (
               <p className="text-[14px] text-muted-foreground">Finding routes…</p>
             ) : result.target ? (
               <p className="text-[14px] text-muted-foreground">
@@ -642,7 +658,13 @@ export function Workspace({ me }: { me: Me }) {
               </button>
             ) : null}
           </div>
-          {PLAZA && view === "plaza" ? (
+          {showDeals ? (
+            <BrandDeals
+              output={deals!.output}
+              busy={agent.status !== "idle"}
+              onSend={send}
+            />
+          ) : PLAZA && view === "plaza" ? (
             <Plaza
               result={result}
               route={route}
@@ -728,10 +750,7 @@ export function Workspace({ me }: { me: Me }) {
               names={Object.values(result.people)
                 .map((p) => p.name)
                 .filter((n): n is string => Boolean(n && n.trim()))}
-              onSend={(message) => {
-                setJustSent(true);
-                void agent.send(message);
-              }}
+              onSend={send}
               onStop={() => void agent.cancel().catch(() => {})}
             />
           ) : null}

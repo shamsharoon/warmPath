@@ -24,3 +24,15 @@ export function meOrSignedIn(ctx: WithAuth, given: PersonInput | undefined): Per
   if (given) return given;
   throw new Error("Ask the user for their full name, or to add their GitHub or LinkedIn on their profile.");
 }
+
+// The signed-in Supabase login's id, where brand deals are saved. Null for
+// callers that aren't a Supabase user, such as the local `eve dev` terminal.
+export function signedInUserId(session: {
+  auth: { current?: { authenticator?: string; principalId?: string } | null };
+}): string | null {
+  const current = session.auth.current;
+  if (!current || current.authenticator !== "supabase" || !current.principalId) {
+    return null;
+  }
+  return current.principalId;
+}

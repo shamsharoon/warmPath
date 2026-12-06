@@ -8,6 +8,8 @@
 
 ## Where I stopped
 
+2026-12-05, branch `brand-deals`: brand deals, creator side. Plan: [docs/plans/active/2026-12-05-brand-deals.md](docs/plans/active/2026-12-05-brand-deals.md). The brand deals page lists warm ways in first (people you know who work at a brand, or creators you know who did a sponsored post), then the creators each brand paid, then brand contacts. Rebased on main (2026-12-05, after 7a5a9a1); warm ways in and find_brand_deals start from the signed-in profile. Next: brand side with real research.
+
 2026-12-05: Autumn is faster and streams. Tasks run on `scout`; the chat shows Autumn's live thoughts and searches, a timer, and names as they land; runs return once 75% of rows are saved; first batches are small with "find more"; briefs say where to look. People search about 28s / 7 credits, route search about 66s / 17 credits. Plan: [docs/plans/active/2026-12-05-autumn-speed.md](docs/plans/active/2026-12-05-autumn-speed.md). Next: hand check the live feed in chat, then add live brand cards on `brand-deals`.
 
 2026-12-05: scaffold deployed to https://warm-path-tawny.vercel.app (Vercel project `warm-path`, Supabase project `warm-path` via the Vercel integration, CLI linked). Stock shadcn. No tables yet. Email confirmation is off on hosted Supabase (hackathon). Sign-up proven on the live site. AI SDK (AI Gateway) and an Autumn client added; one real call to each worked. Model is Claude Haiku 5.5 for cheap testing (2026-12-05); switch `src/features/ai/model.ts` and `agent/agent.ts` back to Sonnet 5.5 or Gemini 4 Hydrogen for the demo. `pnpm dev` signs in automatically as `dev@warmpath.test`, no password.

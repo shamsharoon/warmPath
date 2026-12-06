@@ -16,6 +16,7 @@ const TOOL_STEPS: Record<string, { running: string; done: string }> = {
   get_information: { running: "Looking this person up on Autumn", done: "Pulled their public info" },
   research_my_network: { running: "Mapping your network on Autumn", done: "Mapped your network" },
   find_people_for_goal: { running: "Searching Autumn for people who fit", done: "Found candidates on Autumn" },
+  find_brand_deals: { running: "Finding brands that pay creators like you", done: "Found brand deals" },
 };
 
 const FOLLOW_UPS = ["Draft the ask", "Why this route?", "Who else could help?"];
