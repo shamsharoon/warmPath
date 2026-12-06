@@ -127,24 +127,46 @@ export function Workspace({ me }: { me: Me }) {
   // "plaza" shows the same network as 3D people you can walk up to.
   const [view, setView] = useState<"map" | "plaza">("map");
   const [focus, setFocus] = useState<string | null>(null);
+  // Flag flipped on the exact instant the user clicks send, so the stage
+  // jumps straight to the pulse without a frame of stale contacts first.
+  // Cleared when the agent goes idle again.
+  const [justSent, setJustSent] = useState(false);
+  useEffect(() => {
+    if (justSent && agent.status === "idle") setJustSent(false);
+  }, [agent.status, justSent]);
 
   let latest: { callId: string; search: Search } | null = null;
   // Research saves new people and links; reload the graph after each one.
   let researchDone = 0;
+  // Whether a connection/research tool is actively running right now — used
+  // to swap the stage for a pulsing "You" while we wait.
+  let searching = false;
   for (const message of agent.messages) {
     for (const part of message.parts) {
-      if (part.type === "tool" && part.state === "completed" && RESEARCH_TOOLS.has(part.name)) {
+      if (part.type !== "tool") continue;
+      const running = part.state === "running" || part.state === "requested";
+      if (running && (part.name === "find_warm_path" || RESEARCH_TOOLS.has(part.name))) {
+        searching = true;
+      }
+      if (part.state === "completed" && RESEARCH_TOOLS.has(part.name)) {
         researchDone += 1;
       }
-      if (
-        part.type === "tool" &&
-        part.name === "find_warm_path" &&
-        part.state === "completed"
-      ) {
+      if (part.name === "find_warm_path" && part.state === "completed") {
         const output = part.output as { search: Search };
         latest = { callId: part.callId, search: output.search };
       }
     }
+  }
+  // If the agent is busy but hasn't produced a tool part yet (still thinking
+  // about which tool to call), also show the pulse. That kills the flash of
+  // "People you know" between sending a chat and the tool starting.
+  const lastMessage = agent.messages.at(-1);
+  if (
+    !searching &&
+    agent.status !== "idle" &&
+    lastMessage?.role === "user"
+  ) {
+    searching = true;
   }
 
   const fromAgent = latest !== null && local?.callId !== latest.callId;
@@ -234,8 +256,12 @@ export function Workspace({ me }: { me: Me }) {
     setInspected(result.target.id);
   }
 
-  // Only show the panel for someone who is still on screen.
-  const panelId = inspected && result.people[inspected] ? inspected : null;
+  // Panel is always up when there's someone to show. Priority: explicit
+  // inspection > current target > nothing. Closing with X falls back to the
+  // target so the panel never collapses while a search is active.
+  const defaultPanelId = result.target?.id ?? null;
+  const panelId =
+    (inspected && result.people[inspected] ? inspected : defaultPanelId) ?? null;
   // Keep the last person's info in the panel while it slides shut.
   const [shownId, setShownId] = useState<string | null>(null);
   if (panelId && panelId !== shownId) {
@@ -365,7 +391,10 @@ export function Workspace({ me }: { me: Me }) {
           people={landingPeople}
           loading={useLive && !liveResult}
           busy={agent.status !== "idle"}
-          onSend={(text) => void agent.send(text)}
+          onSend={(text) => {
+            setJustSent(true);
+            void agent.send(text);
+          }}
           onViewGraph={() => setSawStage(true)}
           onMapNetwork={
             useLive && liveResult && liveResult.contacts.length === 0
@@ -451,6 +480,34 @@ export function Workspace({ me }: { me: Me }) {
                 )
               }
             />
+          ) : justSent || searching || (search.targetId && (pendingTarget || result.routes.length === 0)) ? (
+            // Target search in flight: show just You with the same orbiting
+            // halo the chat composer uses. Shared layoutId with the "You"
+            // node in PathColumns so it morphs seamlessly when results land.
+            <div className="flex h-full items-center justify-center">
+              <div className="flex flex-col items-center gap-4">
+                <motion.div
+                  layoutId="requester-node"
+                  transition={{ type: "spring", stiffness: 280, damping: 32 }}
+                  className="flex flex-col items-center gap-1.5"
+                >
+                  <div className="path-composer rounded-full" data-busy style={{ borderRadius: 9999 }}>
+                    <Avatar
+                      id={owner.id}
+                      name={owner.name ?? "You"}
+                      profileUrl={owner.profileUrl}
+                      size={80}
+                    />
+                  </div>
+                  <span className="text-[13px] font-medium text-foreground/80">You</span>
+                </motion.div>
+                <p className="path-shimmer text-[13px] font-medium">
+                  {pendingTarget
+                    ? `Finding a path to ${result.target?.name ?? "them"}`
+                    : `Researching the best route…`}
+                </p>
+              </div>
+            </div>
           ) : (
           <PathColumns
             result={result}
@@ -537,7 +594,10 @@ export function Workspace({ me }: { me: Me }) {
           busy={agent.status !== "idle"}
           error={agent.error ? agent.error.message : null}
           examples={EXAMPLES[search.networkId] ?? []}
-          onSend={(message) => void agent.send(message)}
+          onSend={(message) => {
+            setJustSent(true);
+            void agent.send(message);
+          }}
           onStop={() => void agent.cancel().catch(() => {})}
           onClear={() => {
             // Stop any reply still running, then start a fresh conversation

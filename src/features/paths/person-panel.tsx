@@ -5,6 +5,9 @@ import { Avatar } from "./avatar";
 import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
 
 const STRENGTH_WORDS = ["Thin", "Weak", "Medium", "Strong"];
+// Route-level label from the weakest hop — positive phrasing so "Strong"
+// doesn't sit next to the word "weakest".
+const ROUTE_WORDS = ["Thin route", "Weak route", "Solid route", "Strong route"];
 const MAX_TOPICS = 3;
 // Topics are saved lower case ("hackathon ai builds"); show them as
 // "Hackathon AI builds".
@@ -231,30 +234,51 @@ export function PersonPanel({
           <div className="flex flex-col gap-2">
             <Eyebrow>{isTarget ? "Ways in" : `Routes through ${first}`}</Eyebrow>
             <ul className="flex flex-col gap-1.5">
-              {through.map((entry) => (
+              {[...through]
+                .sort((a, b) => {
+                  // Best ask first, then non-leads, then the rest.
+                  const aBest = a.id === result.picks.best ? 0 : 1;
+                  const bBest = b.id === result.picks.best ? 0 : 1;
+                  if (aBest !== bBest) return aBest - bBest;
+                  const aLead = a.status === "lead" ? 1 : 0;
+                  const bLead = b.status === "lead" ? 1 : 0;
+                  return aLead - bLead;
+                })
+                .map((entry) => {
+                const isBest = entry.id === result.picks.best;
+                return (
                 <li key={entry.id}>
                   <button
                     type="button"
                     onClick={() => onSelect(entry.id)}
                     aria-pressed={entry.id === route?.id}
-                    className="flex w-full flex-col gap-0.5 rounded-xl border px-3 py-2 text-left hover:border-foreground/40 aria-pressed:border-brand"
+                    className={`flex w-full flex-col gap-0.5 rounded-xl border px-3 py-2 text-left transition hover:border-foreground/40 aria-pressed:border-brand ${
+                      isBest ? "border-brand/50 bg-brand/[0.06]" : ""
+                    }`}
                   >
-                    <span className="text-[13px]">
-                      {entry.people
-                        .map((id, index) =>
-                          index === 0 && youName === "you" ? "You" : result.people[id].name,
-                        )
-                        .join(" → ")}
-                    </span>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className={`text-[13px] ${isBest ? "font-semibold" : ""}`}>
+                        {entry.people
+                          .map((id, index) =>
+                            index === 0 && youName === "you" ? "You" : result.people[id].name,
+                          )
+                          .join(" → ")}
+                      </span>
+                      {isBest ? (
+                        <span className="shrink-0 rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-foreground">
+                          Best
+                        </span>
+                      ) : null}
+                    </div>
                     <span className="text-[12px] text-muted-foreground">
                       {entry.status === "lead"
                         ? "Lead to verify"
-                        : `${STRENGTH_WORDS[Math.min(3, Math.round(entry.weakest))]} weakest link`}
-                      {entry.id === result.picks.best ? " · Best ask" : ""}
+                        : ROUTE_WORDS[Math.min(3, Math.max(0, Math.round(entry.weakest)))]}
                     </span>
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </div>
         ) : null}

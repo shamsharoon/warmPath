@@ -111,14 +111,19 @@ export function PathColumns({
   // people who start a route to them stay (plus anyone you've ruled out, so
   // you can bring them back). The target sits in its own column, so it's
   // left out here.
+  // Only show the first-hop connector of the currently picked route.
+  // Direct routes (You → Target, 2 people) leave the column empty — no
+  // irrelevant contacts cluttering the line.
   const targetIds = new Set(targets.map((t) => t.id));
-  const starters = new Set(everyRoute.map((entry) => entry.people[1]));
-  const onlyRoutes = targets.length > 0 && !pending;
-  const visibleContacts = result.contacts.filter(
-    (c) =>
-      !targetIds.has(c.person.id) &&
-      (!onlyRoutes || starters.has(c.person.id) || result.search.excluded.includes(c.person.id)),
-  );
+  const pickedConnectorId =
+    route && route.people.length >= 3 ? route.people[1] : null;
+  const visibleContacts =
+    targets.length > 0 && !pending
+      ? result.contacts.filter(
+          (c) =>
+            c.person.id === pickedConnectorId && !targetIds.has(c.person.id),
+        )
+      : result.contacts.filter((c) => !targetIds.has(c.person.id));
 
   // Browsing: each person you open gets a column of who they know.
   const browsing = targets.length === 0;
@@ -282,7 +287,7 @@ export function PathColumns({
     <motion.div layoutScroll className="h-full overflow-auto">
       <div
         ref={canvas}
-        className="relative flex min-h-full w-max min-w-full items-center gap-32 px-12 py-8"
+        className="relative flex min-h-full w-full items-center justify-center gap-32 px-12 py-8"
       >
         <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
           <AnimatePresence>
@@ -345,14 +350,23 @@ export function PathColumns({
           ) : null}
         </svg>
 
-        <div className="relative flex shrink-0 flex-col gap-2">
-          <div
-            data-node={result.owner.id}
-            className="grid size-14 place-items-center rounded-full bg-foreground text-[13px] font-medium text-background"
-          >
-            {isPerson ? "You" : initials(result.owner.name)}
+        <motion.div
+          layoutId="requester-node"
+          transition={{ type: "spring", stiffness: 280, damping: 32 }}
+          className="relative z-10 flex shrink-0 flex-col items-center gap-1.5"
+        >
+          <div data-node={result.owner.id} data-avatar>
+            <Avatar
+              id={result.owner.id}
+              name={result.owner.name ?? "You"}
+              profileUrl={result.owner.profileUrl}
+              size={56}
+            />
           </div>
-        </div>
+          <span className="text-[12px] font-medium text-foreground/80">
+            {isPerson ? "You" : result.owner.name}
+          </span>
+        </motion.div>
 
         <div className="relative z-10 flex shrink-0 flex-col gap-3">
           {/* Rides along as the column shrinks around the people left. */}
@@ -361,7 +375,7 @@ export function PathColumns({
             transition={{ layout: { duration: SETTLE_S, delay: SETTLE_DELAY_S, ease: EASE } }}
           >
             <ColumnTitle>
-              {onlyRoutes ? "Who can get you there" : `People ${isPerson ? "you" : "they"} know`} ·{" "}
+              {targets.length > 0 && !pending ? "Who can get you there" : `People ${isPerson ? "you" : "they"} know`} ·{" "}
               {visibleContacts.length}
             </ColumnTitle>
           </motion.div>
