@@ -37,7 +37,9 @@ Autumn searches took 30s to almost 5 minutes, and the user saw nothing until the
 - 2026-12-05: "Find more" is a new task with an "already found" list, not `continue` (see Surprises).
 - 2026-12-05: "One solid source per hop" degraded routes: Vincent → Jonathan found 0 qualifying routes of 3 (only same-school on one hop). Shams: no degradation. The connector brief now names the qualifying evidence kinds (strength 2+), says same school alone does not qualify, looks for shared projects first (GitHub contributors, Devpost, then LinkedIn), and drops a candidate instead of saving it weak; route search back to 5 connectors. Retest: 4 qualifying routes of 5 at strength 3 on both hops, 77s / 20 credits. The old deep probe (magpie, 10 connectors) found 3 of 10 in 802s / 74 credits.
 
-- 2026-12-06: traces show the model takes 1–3s per step; all the wait is Autumn (66s–2m39s). Route search now returns at 2 routes, any route after 45s, hard cap 90s (was 5 min). Name lookups stream into the chat and cap at 45s. Brand deals keeps its own stop rules. Proof: Vincent → Julian, before 66s (rows came 1 at 52s, then 4 at the end), after 58s.
+- 2026-12-06: traces show the model takes 1–3s per step; all the wait is Autumn (66s–2m39s). Route search now returns at 2 routes, any route after 45s, hard cap 90s (was 5 min). Name lookups stream into the chat and cap at 45s. Proof: Vincent → Julian, before 66s (rows came 1 at 52s, then 4 at the end), after 58s.
+
+- 2026-12-06: brand deals moved to the same rules (Shams): any filled brand after 45s, 90s cap (was 2–3 min). Risk: a new brand's first row took 68s in one test, so a slow brand may now return nothing. Not yet run live.
 
 ## Surprises
 
