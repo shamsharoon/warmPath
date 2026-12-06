@@ -300,6 +300,32 @@ function CreatorRow({
   );
 }
 
+// A person as a chip: their photo in a circle, then their name. Links to
+// their profile when there is one.
+function PersonPill({ name, profileUrl }: { name: string; profileUrl: string | null }) {
+  const body = (
+    <>
+      <Avatar id={profileUrl ? personId(profileUrl) : name} name={name} profileUrl={profileUrl} size={22} />
+      <span className="truncate">{name}</span>
+    </>
+  );
+  const classes =
+    "inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full bg-foreground/[0.05] py-0.5 pr-2.5 pl-0.5 text-[13px] font-medium";
+  if (!profileUrl) {
+    return <span className={classes}>{body}</span>;
+  }
+  return (
+    <a
+      href={profileUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={`${classes} cursor-pointer transition-colors duration-150 hover:bg-foreground/[0.09]`}
+    >
+      {body}
+    </a>
+  );
+}
+
 // The brand contact, for when no creator can introduce the user.
 function PitchRow({ deal, busy, onPitch }: { deal: BrandDeal; busy: boolean; onPitch: () => void }) {
   const brand = deal.brand ?? "Unnamed brand";
@@ -308,20 +334,9 @@ function PitchRow({ deal, busy, onPitch }: { deal: BrandDeal; busy: boolean; onP
     <li className="flex items-center gap-3 py-2.5">
       <BrandLogo brand={brand} url={deal.brandUrl} />
       <p className="w-28 shrink-0 truncate text-[13px] font-medium">{brand}</p>
-      <div className="flex min-w-0 flex-1 items-baseline gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         {contact.name ? (
-          contact.profileUrl ? (
-            <a
-              href={contact.profileUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="shrink-0 text-[13px] underline-offset-2 hover:underline"
-            >
-              {contact.name}
-            </a>
-          ) : (
-            <span className="shrink-0 text-[13px]">{contact.name}</span>
-          )
+          <PersonPill name={contact.name} profileUrl={contact.profileUrl} />
         ) : (
           <span className="text-[13px] text-foreground/40">No named contact</span>
         )}
