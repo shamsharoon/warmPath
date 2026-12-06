@@ -1078,7 +1078,7 @@ export function Workspace({
           {(hasInteracted || mode === "creators") && mode !== "brand" ? (
             <BottomComposer
               busy={agent.status !== "idle"}
-              align={showDeals || view === "plaza" || view === "creators" ? "right" : "center"}
+              align={showDeals || view === "plaza" ? "right" : "center"}
               examples={
                 mockData
                   ? MOCK_EXAMPLES[search.networkId] ?? []
