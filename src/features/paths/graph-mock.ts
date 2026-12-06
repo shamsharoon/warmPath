@@ -201,6 +201,28 @@ function routesTo(
   const ownerId = idOf(network.owner.profile_url);
   const routes: Route[] = [];
 
+  // Strong ties nobody needs an intro across. A route that walks around one
+  // ("You → Ahmed → Vincent" when you know Vincent) is dropped.
+  const shortcuts = new Set<string>();
+  const addShortcut = (a: string, b: string) => {
+    shortcuts.add(`${a}\n${b}`);
+    shortcuts.add(`${b}\n${a}`);
+  };
+  for (const contact of network.known_contacts) {
+    if ((STRENGTH[contact.strength] ?? 1) >= 2) {
+      addShortcut(ownerId, idOf(contact.profile_url));
+    }
+  }
+  for (const link of links) {
+    if (link.hop.strength >= 2) {
+      addShortcut(link.hop.from, link.hop.to);
+    }
+  }
+  const skipsAhead = (people: string[]) =>
+    people.some((a, i) =>
+      people.slice(i + 2).some((b) => shortcuts.has(`${a}\n${b}`)),
+    );
+
   for (const contact of network.known_contacts) {
     const contactId = idOf(contact.profile_url);
     if (excluded.includes(contactId)) {
@@ -233,6 +255,9 @@ function routesTo(
         }
       }
       for (const hops of chains) {
+        if (skipsAhead([ownerId, ...hops.map((hop) => hop.to)])) {
+          continue;
+        }
         const people = [ownerId];
         let weakest = Infinity;
         for (const hop of hops) {

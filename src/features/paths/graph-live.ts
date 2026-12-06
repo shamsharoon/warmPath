@@ -132,6 +132,10 @@ function edgesTouching(graph: Graph, url: PersonId): Edge[] {
 function resolveUrlByQuery(graph: Graph, query: string): PersonId | null {
   const wanted = query.trim().toLowerCase();
   if (!wanted) return null;
+  // A profile merged into someone else (same LinkedIn) finds that person.
+  for (const [alias, kept] of Object.entries(graph.aliases ?? {})) {
+    if (alias === wanted || idOf(alias) === wanted) return kept;
+  }
   let partial: PersonId | null = null;
   for (const url of Object.keys(graph.people)) {
     if (url === wanted || idOf(url) === wanted) return url;
@@ -180,7 +184,23 @@ function leadsAround(graph: Graph, requester: PersonId, target: PersonId): Route
 // saved LinkedIn photo links (src/features/paths/linkedin-photos.ts).
 async function loadGraph(requesterUrl: string) {
   const graph = await loadGraphFromSupabase(requesterUrl);
-  const extras = await savedPhotoLinks(Object.keys(graph.people));
+  const aliases = graph.aliases ?? {};
+  const saved = await savedPhotoLinks([...Object.keys(graph.people), ...Object.keys(aliases)]);
+  // A merged person's photo and LinkedIn name can sit on any of their rows:
+  // their own first, then the merged ones.
+  const extras: typeof saved = {};
+  const ordered = Object.entries(saved).sort(([a], [b]) => Number(a in aliases) - Number(b in aliases));
+  for (const [url, extra] of ordered) {
+    const kept = aliases[url] ?? url;
+    const current = extras[kept];
+    extras[kept] = current
+      ? {
+          photoUrl: current.photoUrl ?? extra.photoUrl,
+          linkedinUrl: current.linkedinUrl ?? extra.linkedinUrl,
+          linkedinName: current.linkedinName ?? extra.linkedinName,
+        }
+      : extra;
+  }
   for (const [url, extra] of Object.entries(extras)) {
     const entry = graph.people[url];
     if (entry && extra.linkedinName) entry.name = extra.linkedinName;
@@ -241,18 +261,23 @@ async function loadAbout(
       .returns<InterestRow[]>(),
   ]);
 
+  // Rows saved under a merged profile belong to the person it merged into.
+  const keptOf = (url: string) => graph.aliases?.[url] ?? url;
+
   const rolesByPerson = new Map<string, RoleRow[]>();
   for (const row of rolesRes.data ?? []) {
     if (!row.profile_url) continue;
-    (rolesByPerson.get(row.profile_url) ?? rolesByPerson.set(row.profile_url, []).get(row.profile_url)!).push(row);
+    const kept = keptOf(row.profile_url);
+    (rolesByPerson.get(kept) ?? rolesByPerson.set(kept, []).get(kept)!).push(row);
   }
 
   const topicsByPerson = new Map<string, string[]>();
   for (const row of interestsRes.data ?? []) {
     if (!row.profile_url || !row.topic) continue;
-    const list = topicsByPerson.get(row.profile_url) ?? [];
+    const kept = keptOf(row.profile_url);
+    const list = topicsByPerson.get(kept) ?? [];
     if (!list.includes(row.topic)) list.push(row.topic);
-    topicsByPerson.set(row.profile_url, list);
+    topicsByPerson.set(kept, list);
   }
 
   // School: scan education_overlap edges and pull a plausible institution

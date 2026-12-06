@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { mergePeople } from "./merge-people";
 import type {
   Edge,
   EdgeStrength,
@@ -46,7 +47,7 @@ type RelationshipRow = {
   confirmed: boolean;
 };
 
-type PeopleRow = { profile_url: string; name: string | null };
+type PeopleRow = { profile_url: string; name: string | null; info: Record<string, unknown> | null };
 
 function canonicalPair(a: PersonId, b: PersonId): [PersonId, PersonId] {
   return a < b ? [a, b] : [b, a];
@@ -154,7 +155,7 @@ export async function loadGraphFromSupabase(
   const requesterId = requesterProfileUrl.toLowerCase();
 
   const [peopleRes, relRes] = await Promise.all([
-    supabase.from("people").select("profile_url, name").returns<PeopleRow[]>(),
+    supabase.from("people").select("profile_url, name, info").returns<PeopleRow[]>(),
     supabase
       .from("relationships")
       .select("from_profile_url, to_profile_url, type, date, evidence, source_url, confirmed")
@@ -164,10 +165,32 @@ export async function loadGraphFromSupabase(
   if (peopleRes.error) throw peopleRes.error;
   if (relRes.error) throw relRes.error;
 
+  // One person per LinkedIn profile: their GitHub, LinkedIn and site rows
+  // become one node, and their relationships move onto it.
+  const rows = peopleRes.data ?? [];
+  const relationshipCount = new Map<PersonId, number>();
+  for (const rel of relRes.data ?? []) {
+    for (const url of [rel.from_profile_url, rel.to_profile_url]) {
+      relationshipCount.set(url, (relationshipCount.get(url) ?? 0) + 1);
+    }
+  }
+  const canonical = mergePeople(rows, relationshipCount, requesterId);
+  const canonicalOf = (url: PersonId) => canonical.get(url) ?? url;
+  const aliases: Record<PersonId, PersonId> = {};
+  for (const [url, kept] of canonical) {
+    if (url !== kept) aliases[url] = kept;
+  }
+
   const people: Record<PersonId, Person> = {};
-  for (const row of peopleRes.data ?? []) {
-    const id = row.profile_url;
-    people[id] = { id, name: row.name, profileUrl: row.profile_url };
+  for (const row of rows) {
+    const id = canonicalOf(row.profile_url);
+    const existing = people[id];
+    if (existing) {
+      existing.name ??= row.name;
+    } else {
+      people[id] = { id, name: null, profileUrl: id };
+    }
+    if (row.profile_url === id && row.name) people[id].name = row.name;
   }
   // The requester may not be in the people table yet; synthesise a row so
   // path search still works.
@@ -175,11 +198,18 @@ export async function loadGraphFromSupabase(
     people[requesterId] = { id: requesterId, name: null, profileUrl: requesterId };
   }
 
-  const edges = buildEdges(relRes.data ?? []);
+  const edges = buildEdges(
+    (relRes.data ?? []).map((rel) => ({
+      ...rel,
+      from_profile_url: canonicalOf(rel.from_profile_url),
+      to_profile_url: canonicalOf(rel.to_profile_url),
+    })),
+  );
 
   return {
     requesterId,
     people,
+    aliases,
     edges,
     overrides: [],
   };

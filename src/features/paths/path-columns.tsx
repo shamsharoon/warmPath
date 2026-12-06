@@ -1,12 +1,19 @@
 "use client";
 
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { type PathResult, type Route, tiesOf } from "./graph";
 import { Avatar, initials } from "./avatar";
 import { HOP_S, Signal } from "./signal";
 
 type Box = { left: number; right: number; y: number };
+
+const EASE = [0.2, 0.7, 0.2, 1] as const;
+// Once routes land: people off every route fade out, then the ones left
+// slide into place.
+const LEAVE_S = 0.3;
+const SETTLE_S = 0.7;
+const SETTLE_DELAY_S = 0.15;
 
 function curve(from: Box, to: Box) {
   const mid = (from.right + to.left) / 2;
@@ -23,16 +30,23 @@ function ColumnTitle({ children }: { children: React.ReactNode }) {
 }
 
 // One look for every person row: Stan purple when they're on the path
-// you're looking at, a quiet hover otherwise.
-function rowClass(lit: boolean) {
+// you're looking at, a dull muted purple when they're on one of the other
+// routes, a quiet hover otherwise.
+function rowClass(lit: boolean, alt = false) {
   return `flex w-full items-center gap-2.5 rounded-full py-1 pr-3 pl-1 text-left transition-colors duration-200 ${
-    lit ? "bg-brand text-brand-foreground" : "hover:bg-foreground/[0.05]"
+    lit
+      ? "bg-brand text-brand-foreground"
+      : alt
+        ? // Name and photo faded like the greyed-out rows; only the tint stays.
+          "bg-brand/15 hover:bg-brand/25 [&>*]:opacity-45"
+        : "hover:bg-foreground/[0.05]"
   }`;
 }
 
 export function PathColumns({
   result,
   route,
+  pending = false,
   inspected,
   trail,
   onInspect,
@@ -41,6 +55,8 @@ export function PathColumns({
 }: {
   result: PathResult;
   route: Route | null;
+  // Routes to a new target are still loading: keep everyone on screen.
+  pending?: boolean;
   inspected: string | null;
   // With no search running: the people you've opened up, one per column.
   trail: string[];
@@ -60,12 +76,29 @@ export function PathColumns({
   for (const entry of everyRoute) {
     routeFor[entry.people[1]] ??= entry;
   }
-  // Only middle-hoppers from the currently picked route, so the column
-  // disappears when the best route is direct (no visual clash with the
-  // straight connector-to-target line).
+  // Middle-hoppers from every route, so the other routes have somewhere to
+  // draw through. The column disappears when every route is direct.
   const middles: string[] = [];
-  if (route && route.people.length === 4 && !middles.includes(route.people[2])) {
-    middles.push(route.people[2]);
+  const routeForMiddle: Record<string, Route> = {};
+  for (const entry of route ? [route, ...everyRoute] : everyRoute) {
+    if (entry.people.length !== 4) continue;
+    const id = entry.people[2];
+    if (!middles.includes(id)) middles.push(id);
+    routeForMiddle[id] ??= entry;
+  }
+
+  // The routes you aren't looking at, as grey dashed lines: every hop from
+  // you to the target, minus the hops the picked route already draws.
+  const pairsOf = (entry: Route) =>
+    entry.people.slice(1).map((to, i) => ({ from: entry.people[i], to }));
+  const picked = new Set(route ? pairsOf(route).map((p) => `${p.from}>${p.to}`) : []);
+  const others = new Map<string, { from: string; to: string }>();
+  for (const entry of everyRoute) {
+    if (entry.id === route?.id) continue;
+    for (const pair of pairsOf(entry)) {
+      const key = `${pair.from}>${pair.to}`;
+      if (!picked.has(key)) others.set(key, pair);
+    }
   }
 
   const targets = result.candidates.length
@@ -74,11 +107,18 @@ export function PathColumns({
       ? [result.target]
       : [];
 
-  // Everyone you know always shows; with a target selected, the ones off the
-  // picked route are greyed out. The target sits in its own column, so it's
+  // Everyone you know shows while browsing. With a target selected, only the
+  // people who start a route to them stay (plus anyone you've ruled out, so
+  // you can bring them back). The target sits in its own column, so it's
   // left out here.
   const targetIds = new Set(targets.map((t) => t.id));
-  const visibleContacts = result.contacts.filter((c) => !targetIds.has(c.person.id));
+  const starters = new Set(everyRoute.map((entry) => entry.people[1]));
+  const onlyRoutes = targets.length > 0 && !pending;
+  const visibleContacts = result.contacts.filter(
+    (c) =>
+      !targetIds.has(c.person.id) &&
+      (!onlyRoutes || starters.has(c.person.id) || result.search.excluded.includes(c.person.id)),
+  );
 
   // Browsing: each person you open gets a column of who they know.
   const browsing = targets.length === 0;
@@ -93,7 +133,14 @@ export function PathColumns({
   }).filter((column) => column.ties.length > 0);
 
   // Lines connect the cards, so measure where the cards landed.
-  const layoutKey = JSON.stringify([result.search, route?.id, targets.length, trail]);
+  const layoutKey = JSON.stringify([
+    result.search,
+    pending,
+    route?.id,
+    everyRoute.map((entry) => entry.id),
+    targets.length,
+    trail,
+  ]);
   useLayoutEffect(() => {
     const root = canvas.current;
     if (!root) {
@@ -114,6 +161,15 @@ export function PathColumns({
       setBoxes(next);
     };
     measure();
+    // Cards slide into place after a change; keep measuring every frame
+    // until they settle so the lines move with them.
+    let frame = 0;
+    const until = performance.now() + (SETTLE_DELAY_S + SETTLE_S + 0.2) * 1000;
+    const follow = () => {
+      measure();
+      if (performance.now() < until) frame = requestAnimationFrame(follow);
+    };
+    frame = requestAnimationFrame(follow);
     // New columns appear on the right; bring them into view.
     root.parentElement?.scrollTo({ left: root.scrollWidth, behavior: "smooth" });
     const observer = new ResizeObserver(measure);
@@ -121,7 +177,10 @@ export function PathColumns({
     for (const node of root.querySelectorAll("[data-node]")) {
       observer.observe(node);
     }
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [layoutKey]);
 
   // Keep the canvas quiet: owner→contact spokes always, network ties while
@@ -131,6 +190,8 @@ export function PathColumns({
   for (const contact of visibleContacts) {
     const from = boxes[result.owner.id];
     const to = boxes[contact.person.id];
+    // Drawn dashed below instead, as the start of another route.
+    if (others.has(`${result.owner.id}>${contact.person.id}`)) continue;
     if (from && to) {
       faint.push({ key: contact.person.id, d: curve(from, to), dashed: false });
     }
@@ -141,6 +202,13 @@ export function PathColumns({
       if (boxes[hop.from] && boxes[hop.to]) {
         faint.push({ key: `${hop.from}>${hop.to}`, d: curve(boxes[hop.from], boxes[hop.to]), dashed: false });
       }
+    }
+  }
+
+  const otherLines: { key: string; d: string }[] = [];
+  for (const [key, pair] of others) {
+    if (boxes[pair.from] && boxes[pair.to]) {
+      otherLines.push({ key, d: curve(boxes[pair.from], boxes[pair.to]) });
     }
   }
 
@@ -201,26 +269,56 @@ export function PathColumns({
   }
   lit.delete(result.owner.id);
 
+  // People on the routes you aren't looking at.
+  const alt = new Set<string>();
+  for (const pair of others.values()) {
+    alt.add(pair.from);
+    alt.add(pair.to);
+  }
+  alt.delete(result.owner.id);
+  for (const id of lit) alt.delete(id);
+
   return (
-    <div className="h-full overflow-auto">
+    <motion.div layoutScroll className="h-full overflow-auto">
       <div
         ref={canvas}
         className="relative flex min-h-full w-max min-w-full items-center gap-32 px-12 py-8"
       >
         <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-          {faint.map((edge) => (
-            <motion.path
-              key={edge.key}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              d={edge.d}
-              fill="none"
-              stroke="var(--line-strong)"
-              strokeWidth={1.25}
-              strokeDasharray={edge.dashed ? "4 5" : undefined}
-            />
-          ))}
+          <AnimatePresence>
+            {faint.map((edge) => (
+              <motion.path
+                key={edge.key}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: LEAVE_S } }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                d={edge.d}
+                fill="none"
+                stroke="var(--line-strong)"
+                strokeWidth={1.25}
+                strokeDasharray={edge.dashed ? "4 5" : undefined}
+              />
+            ))}
+          </AnimatePresence>
+          <AnimatePresence>
+            {otherLines.map((edge) => (
+              <motion.path
+                key={`other-${edge.key}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: LEAVE_S } }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                d={edge.d}
+                fill="none"
+                stroke="var(--muted-foreground)"
+                strokeOpacity={0.45}
+                strokeWidth={1.5}
+                strokeLinecap="round"
+                strokeDasharray="5 6"
+              />
+            ))}
+          </AnimatePresence>
           {route ? (
             <g key={route.id}>
               {route.hops.map((hop, index) =>
@@ -257,28 +355,44 @@ export function PathColumns({
         </div>
 
         <div className="relative z-10 flex shrink-0 flex-col gap-3">
-          <ColumnTitle>
-            People {isPerson ? "you" : "they"} know · {visibleContacts.length}
-          </ColumnTitle>
+          {/* Rides along as the column shrinks around the people left. */}
+          <motion.div
+            layout="position"
+            transition={{ layout: { duration: SETTLE_S, delay: SETTLE_DELAY_S, ease: EASE } }}
+          >
+            <ColumnTitle>
+              {onlyRoutes ? "Who can get you there" : `People ${isPerson ? "you" : "they"} know`} ·{" "}
+              {visibleContacts.length}
+            </ColumnTitle>
+          </motion.div>
+          <AnimatePresence mode="popLayout">
           {visibleContacts.map((contact, index) => {
             const id = contact.person.id;
             const excluded = result.search.excluded.includes(id);
             const entry = routeFor[id];
             const on = lit.has(id);
-            // Off the picked route: greyed out, still clickable.
-            const faded = !on && (excluded || targets.length > 0);
+            const onOther = !excluded && alt.has(id);
+            // Off every route: greyed out, still clickable.
+            const faded = !on && !onOther && (excluded || targets.length > 0);
             return (
               <motion.button
                 key={id}
+                layout="position"
                 type="button"
                 data-node={id}
                 initial={{ opacity: 0, x: -6 }}
                 animate={{ opacity: faded ? 0.45 : 1, x: 0 }}
-                transition={{ duration: 0.45, delay: index * 0.05, ease: [0.2, 0.7, 0.2, 1] }}
+                exit={{ opacity: 0, x: -10, scale: 0.97, transition: { duration: LEAVE_S, ease: EASE } }}
+                transition={{
+                  duration: 0.45,
+                  delay: index * 0.05,
+                  ease: EASE,
+                  layout: { duration: SETTLE_S, delay: SETTLE_DELAY_S, ease: EASE },
+                }}
                 onClick={() => (browsing ? onFollow(id, 0) : onInspect(id, entry?.id))}
                 aria-pressed={inspected === id}
                 data-lit={on}
-                className={rowClass(on)}
+                className={rowClass(on, onOther)}
               >
                 <Avatar id={id} name={contact.person.name} profileUrl={contact.person.profileUrl} />
                 <span className={`truncate text-[14px] font-medium ${excluded ? "line-through" : ""}`}>
@@ -287,6 +401,7 @@ export function PathColumns({
               </motion.button>
             );
           })}
+          </AnimatePresence>
         </div>
 
         {middles.length > 0 ? (
@@ -304,10 +419,11 @@ export function PathColumns({
                 key={id}
                 type="button"
                 data-node={id}
-                onClick={() => onInspect(id)}
+                onClick={() => onInspect(id, routeForMiddle[id]?.id)}
                 aria-pressed={inspected === id}
                 data-lit={lit.has(id)}
-                className={rowClass(lit.has(id))}
+                // On another route: muted purple, like the contacts.
+                className={rowClass(lit.has(id), alt.has(id))}
               >
                 <Avatar id={id} name={result.people[id].name} profileUrl={result.people[id].profileUrl} />
                 <span className="text-[14px] font-medium">{result.people[id].name}</span>
@@ -373,6 +489,6 @@ export function PathColumns({
           </motion.div>
         ) : null}
       </div>
-    </div>
+    </motion.div>
   );
 }

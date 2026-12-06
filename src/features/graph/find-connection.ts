@@ -19,7 +19,9 @@ import type {
 export async function findConnection(
   input: FindConnectionInput,
 ): Promise<FindConnectionResult> {
-  const { graph, targetId, query } = input;
+  const { graph, query } = input;
+  // A merged-away profile URL still finds its person.
+  const targetId = input.targetId ? (graph.aliases?.[input.targetId] ?? input.targetId) : null;
 
   if (!targetId) {
     return {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEveAgent } from "eve/react";
+import { RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { Avatar, setAvatarLinks } from "./avatar";
@@ -258,6 +259,16 @@ export function Workspace({ me }: { me: Me }) {
     setTrail([]);
   }
 
+  // Back to just you and the people you know: no target, no picked route,
+  // nobody opened up. The chat stays as it is.
+  const viewChanged =
+    !!search.targetId || !!search.goal || search.excluded.length > 0 || trail.length > 0 || !!inspected;
+  function clearView() {
+    update({ networkId: search.networkId, excluded: [] });
+    setInspected(null);
+    setFocus(null);
+  }
+
   // Pre-interaction state: nothing has entered the stage yet. Flips on the
   // first chat message, the first agent tool result, or any local edit, and
   // stays flipped for the session so clearing the chat doesn't throw the
@@ -403,6 +414,17 @@ export function Workspace({ me }: { me: Me }) {
                 {result.leads.length > 0 ? `, ${result.leads.length} to verify` : ""}
               </p>
             ) : null}
+            {viewChanged && view === "map" ? (
+              <button
+                type="button"
+                onClick={clearView}
+                title="Back to the people you know"
+                className="ml-auto inline-flex items-center gap-1.5 self-center rounded-full bg-foreground/[0.06] px-3 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.1] hover:text-foreground"
+              >
+                <RotateCcw className="size-3.5" aria-hidden />
+                Clear view
+              </button>
+            ) : null}
           </div>
           {PLAZA && view === "plaza" ? (
             <Plaza
@@ -432,6 +454,7 @@ export function Workspace({ me }: { me: Me }) {
           <PathColumns
             result={result}
             route={route}
+            pending={pendingTarget}
             inspected={panelId}
             trail={result.target ? [] : trail}
             onFollow={(id, depth) => {

@@ -54,10 +54,26 @@ function makePath(people: PersonId[], hops: Hop[]): Path {
   return { people, hops, weakestStrength: weakest, independentCollaborations: independent, mostRecentDate: mostRecent };
 }
 
+// A tie strong enough that nobody needs an intro across it. Routes that walk
+// around one are dropped: "You → Ahmed → Vincent → Matthew" is pointless when
+// you can ask Vincent yourself.
+const SHORTCUT_MIN_STRENGTH = 2;
+
 export function findAllPaths(graph: Graph, targetId: PersonId): Path[] {
   const adj = buildAdjacency(graph);
   const results: Path[] = [];
   const visited = new Set<PersonId>([graph.requesterId]);
+
+  const shortcuts = new Set<string>();
+  for (const edge of graph.edges) {
+    if (edge.strength < SHORTCUT_MIN_STRENGTH || edge.isLead) continue;
+    shortcuts.add(`${edge.a}\n${edge.b}`);
+    shortcuts.add(`${edge.b}\n${edge.a}`);
+  }
+  // True when `next` is strongly tied to someone earlier on the route than
+  // `current`, so the route could skip ahead.
+  const skipsAhead = (people: PersonId[], next: PersonId) =>
+    people.slice(0, -1).some((earlier) => shortcuts.has(`${earlier}\n${next}`));
 
   function step(current: PersonId, people: PersonId[], hops: Hop[]) {
     if (hops.length > MAX_INTERMEDIARIES + 1) return;
@@ -70,6 +86,7 @@ export function findAllPaths(graph: Graph, targetId: PersonId): Path[] {
     for (const edge of neighbors) {
       const next = otherEnd(edge, current);
       if (visited.has(next)) continue;
+      if (skipsAhead(people, next)) continue;
       visited.add(next);
       step(
         next,

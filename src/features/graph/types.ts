@@ -79,6 +79,9 @@ export type RankedPath = Path & {
 export type Graph = {
   requesterId: PersonId;
   people: Record<PersonId, Person>;
+  // Profile URLs merged into another person (same LinkedIn), mapped to the
+  // URL that stands for them in `people` and `edges`. See merge-people.ts.
+  aliases?: Record<PersonId, PersonId>;
   edges: Edge[];
   overrides: OwnerOverride[];
 };
