@@ -1,8 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { DEV_LOGIN_OFF_COOKIE } from "@/lib/supabase/dev-login";
+import { createClient } from "@/lib/supabase/server";
 import { readCredentials, signIn, signOut, signUp } from "./auth";
+import { mainProfileUrl, profileFormSchema, profileToMetadata } from "./profile";
 
 export type AuthFormState = { error?: string; message?: string };
 
@@ -42,10 +46,53 @@ export async function signUpAction(
     return { message: "Check your email to confirm your account." };
   }
 
-  redirect("/");
+  // New accounts start by telling Path who they are.
+  redirect("/profile");
 }
 
 export async function signOutAction() {
   await signOut();
+  // Under `pnpm dev`, keeps the proxy from signing you straight back in as
+  // the shared dev account. Harmless in builds, where that never happens.
+  (await cookies()).set(DEV_LOGIN_OFF_COOKIE, "off", {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+    sameSite: "lax",
+  });
   redirect("/login");
+}
+
+export async function saveProfileAction(
+  _state: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const parsed = profileFormSchema.safeParse({
+    name: formData.get("name") ?? "",
+    githubUrl: formData.get("githubUrl") ?? "",
+    linkedinUrl: formData.get("linkedinUrl") ?? "",
+    websiteUrl: formData.get("websiteUrl") ?? "",
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Check your links." };
+  }
+  const profile = parsed.data;
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ data: profileToMetadata(profile) });
+  if (error) {
+    return { error: "Couldn't save your profile. Try again." };
+  }
+  // A new token carries the new links, so anything reading the session
+  // (like the agent) sees them right away.
+  await supabase.auth.refreshSession();
+
+  // Put you in the graph so routes start from you. Keeps any researched
+  // details already saved for that profile.
+  const profileUrl = mainProfileUrl(profile);
+  const admin = createAdminClient();
+  if (profileUrl && admin.ok) {
+    await admin.val.from("people").upsert({ profile_url: profileUrl, name: profile.name });
+  }
+
+  redirect("/");
 }

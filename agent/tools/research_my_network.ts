@@ -6,6 +6,7 @@ import { runAutumnTask } from "../lib/autumn-run";
 import { cellText, resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
+import { meOrSignedIn } from "../lib/me";
 
 // Fills in who the user already knows: people with public evidence of
 // working with them. Saved contacts come back free; Autumn runs only when
@@ -46,7 +47,9 @@ export default defineWorkflowTool({
   description:
     "List people the user has publicly worked with (shared repos, jobs, classes, hackathons, papers, events), each with evidence and a source. Returns saved contacts for free when there are enough. Otherwise researches with Autumn (several minutes, costs credits) and saves what it finds. Use when the user wants to see who they know.",
   inputSchema: z.object({
-    me: personInputSchema.describe("The user."),
+    me: personInputSchema
+      .optional()
+      .describe("The user. Leave out when they are signed in with a profile."),
     maxPeople: z
       .number()
       .int()
@@ -62,7 +65,8 @@ export default defineWorkflowTool({
   async task({ me, maxPeople, refresh }, ctx) {
     "use workflow";
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
-    const user = await resolvePerson(me, ctx.abortSignal);
+    const given = meOrSignedIn(ctx, me);
+    const user = await resolvePerson(given, ctx.abortSignal);
 
     if (!refresh) {
       const saved = await readSavedContacts(user.profileUrl);
@@ -75,8 +79,8 @@ export default defineWorkflowTool({
       `Find up to ${maxPeople} distinct people who have publicly worked with ${user.name ?? user.profileUrl}.`,
       `Their profile: ${user.profileUrl}`,
     ];
-    if (me.hint) {
-      lines.push(`What we know about them: ${me.hint}.`);
+    if (given.hint) {
+      lines.push(`What we know about them: ${given.hint}.`);
     }
     lines.push(
       "Count shared repositories and commits, co-authored papers, hackathon teams, shared employers with overlapping dates, classes or labs, and events where both spoke. Prefer the strongest and most recent evidence. Every row must cite a public source that names both people. Do not include the person themselves.",

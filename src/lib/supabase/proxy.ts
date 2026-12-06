@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
-import { isDevLoginOn, signInAsDev } from "./dev-login";
+import { DEV_LOGIN_OFF_COOKIE, isDevLoginOn, signInAsDev } from "./dev-login";
 
 const PUBLIC_PATHS = ["/login", "/auth"];
 
@@ -62,8 +62,10 @@ export async function updateSession(request: NextRequest) {
   let isSignedIn = Boolean(data?.claims);
   const isPublic = isPublicPath(request.nextUrl.pathname);
 
-  // `pnpm dev` only: sign in as the shared dev account and skip /login.
-  if (isDevLoginOn()) {
+  // `pnpm dev` only: sign in as the shared dev account and skip /login,
+  // unless you signed out to use your own account.
+  const devLoginOff = request.cookies.get(DEV_LOGIN_OFF_COOKIE)?.value === "off";
+  if (isDevLoginOn() && !devLoginOff) {
     if (!isSignedIn) {
       isSignedIn = await signInAsDev(supabase);
     }

@@ -4,6 +4,7 @@ import { runAutumnTask } from "../lib/autumn-run";
 import { resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
+import { meOrSignedIn } from "../lib/me";
 
 // Finds who can introduce the requester to the target. Ranks the saved
 // relationships first (free, seconds). Only when that finds no route does it
@@ -13,7 +14,9 @@ export default defineWorkflowTool({
   description:
     "Find the warmest route from the requester to a target person: a default recommendation, alternatives, and leads that need verifying, each with evidence. Checks saved relationships first (free). If none gives a route, researches with Autumn (several minutes, costs credits) and saves what it finds. People can be given by name only.",
   inputSchema: z.object({
-    requester: personInputSchema.describe("The user asking for the introduction."),
+    requester: personInputSchema
+      .optional()
+      .describe("The user asking for the introduction. Leave out when they are signed in with a profile."),
     target: personInputSchema.describe("The person the user wants to reach."),
     topic: z
       .string()
@@ -34,7 +37,7 @@ export default defineWorkflowTool({
   async task(input, ctx) {
     "use workflow";
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
-    const requester = await resolvePerson(input.requester, ctx.abortSignal);
+    const requester = await resolvePerson(meOrSignedIn(ctx, input.requester), ctx.abortSignal);
     const target = await resolvePerson(input.target, ctx.abortSignal);
     const topic = input.topic ?? null;
 

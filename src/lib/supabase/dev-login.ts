@@ -1,9 +1,13 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { env } from "@/lib/env";
+import { DEV_EMAIL } from "@/features/auth/profile";
 import { serverEnv } from "@/lib/server-env";
 
-// Everyone on the team shares this account under `pnpm dev`.
-export const DEV_EMAIL = "dev@warmpath.test";
+export { DEV_EMAIL };
+
+// Set by signing out. While it's there, `pnpm dev` stops signing you in as
+// the dev account, so you can sign in as yourself.
+export const DEV_LOGIN_OFF_COOKIE = "warmpath-dev-login";
 
 // True only under `next dev`. Builds (previews, production) are never in
 // development mode, so this can't switch on for a deployed site.

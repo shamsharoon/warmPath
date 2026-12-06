@@ -2,6 +2,8 @@
 
 import { useEveAgent } from "eve/react";
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
+import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { ChatPanel } from "./chat-panel";
@@ -36,16 +38,27 @@ const LIVE_EXAMPLES: Record<string, string[]> = {
   brand: ["Find a running creator for our campaign"],
 };
 
-const DEFAULT_OWNER: PathResult["owner"] = {
-  id: "vinceklw",
-  name: "Vincent Wong",
-  profileUrl: "https://github.com/vinceklw",
+const RESEARCH_TOOLS = new Set(["research_my_network", "get_warm_lead"]);
+
+// The signed-in user, from their profile (src/features/auth/profile.ts).
+export type Me = {
+  name: string | null;
+  profileUrl: string;
+  hasProfile: boolean;
+  // All their links, so their avatar can use the LinkedIn photo first.
+  links: string[];
 };
 
-function emptyResultFor(search: Search): PathResult {
+// Same id graph-live gives a profile URL: its last path segment.
+function ownerFor(me: Me): PathResult["owner"] {
+  const tail = me.profileUrl.slice(me.profileUrl.lastIndexOf("/") + 1).toLowerCase();
+  return { id: tail, name: me.name ?? "You", profileUrl: me.profileUrl };
+}
+
+function emptyResultFor(search: Search, owner: PathResult["owner"]): PathResult {
   return {
     search,
-    owner: DEFAULT_OWNER,
+    owner,
     contacts: [],
     target: null,
     candidates: [],
@@ -53,14 +66,18 @@ function emptyResultFor(search: Search): PathResult {
     leads: [],
     picks: { best: null, closest: null, context: null },
     notes: [],
-    people: { [DEFAULT_OWNER.id]: DEFAULT_OWNER },
+    people: { [owner.id]: owner },
   };
 }
 
 // Intermediate result shown while the server action is fetching a new target.
 // Keeps You + the chosen target on screen; no contacts, no routes — so the
 // stage never flashes an unrelated network view.
-function pendingResultFor(search: Search, knownName?: string): PathResult {
+function pendingResultFor(
+  search: Search,
+  owner: PathResult["owner"],
+  knownName?: string,
+): PathResult {
   const targetId = search.targetId ?? "";
   const target: PathResult["owner"] = targetId
     ? {
@@ -68,10 +85,10 @@ function pendingResultFor(search: Search, knownName?: string): PathResult {
         name: knownName ?? "",
         profileUrl: "",
       }
-    : DEFAULT_OWNER;
+    : owner;
   return {
     search,
-    owner: DEFAULT_OWNER,
+    owner,
     contacts: [],
     target: targetId ? target : null,
     candidates: [],
@@ -80,13 +97,15 @@ function pendingResultFor(search: Search, knownName?: string): PathResult {
     picks: { best: null, closest: null, context: null },
     notes: [],
     people: targetId
-      ? { [DEFAULT_OWNER.id]: DEFAULT_OWNER, [target.id]: target }
-      : { [DEFAULT_OWNER.id]: DEFAULT_OWNER },
+      ? { [owner.id]: owner, [target.id]: target }
+      : { [owner.id]: owner },
   };
 }
 
-export function Workspace({ signOut }: { signOut: React.ReactNode }) {
+export function Workspace({ me }: { me: Me }) {
   const agent = useEveAgent();
+  const owner = ownerFor(me);
+  setAvatarLinks(owner.id, me.links);
   // The header's "Mock data" toggle: mock fixture only, or live data.
   const mockData = useMockData();
   setActiveMockData(mockData);
@@ -106,8 +125,13 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
   const [focus, setFocus] = useState<string | null>(null);
 
   let latest: { callId: string; search: Search } | null = null;
+  // Research saves new people and links; reload the graph after each one.
+  let researchDone = 0;
   for (const message of agent.messages) {
     for (const part of message.parts) {
+      if (part.type === "tool" && part.state === "completed" && RESEARCH_TOOLS.has(part.name)) {
+        researchDone += 1;
+      }
       if (
         part.type === "tool" &&
         part.name === "find_warm_path" &&
@@ -142,7 +166,7 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchKey, useLive]);
+  }, [searchKey, useLive, researchDone]);
   // When the user picks a new person, the search changes instantly but the
   // server action takes a tick to return. The *previous* liveResult has the
   // old target (or no target) and all the old contacts — showing it would
@@ -156,8 +180,8 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
 
   const result = useLive
     ? pendingTarget
-      ? pendingResultFor(search, liveResult?.people[search.targetId!]?.name)
-      : (liveResult ?? emptyResultFor(search))
+      ? pendingResultFor(search, owner, liveResult?.people[search.targetId!]?.name)
+      : (liveResult ?? emptyResultFor(search, owner))
     : findPaths(search);
 
   const everyRoute = [...result.routes, ...result.leads];
@@ -272,16 +296,28 @@ export function Workspace({ signOut }: { signOut: React.ReactNode }) {
           />
           Mock data
         </button>
-        {signOut}
+        <Link
+          href="/profile"
+          title="Your profile: the links Path builds your network from"
+          className="inline-flex items-center gap-2 rounded-full py-0.5 pr-2.5 pl-0.5 text-[13px] font-medium transition-colors hover:bg-foreground/[0.06]"
+        >
+          <Avatar id={owner.id} name={owner.name} profileUrl={owner.profileUrl} size={24} />
+          {me.name?.split(" ")[0] ?? "Profile"}
+        </Link>
       </header>
 
       {!hasInteracted && !(PLAZA && view === "plaza") ? (
         <Landing
-          owner={result.owner}
+          owner={me.name ? { ...result.owner, name: me.name } : result.owner}
           people={landingPeople}
           busy={agent.status !== "idle"}
           onSend={(text) => void agent.send(text)}
           onViewGraph={() => setSawStage(true)}
+          onMapNetwork={
+            useLive && liveResult && liveResult.contacts.length === 0
+              ? () => void agent.send("Map who I know from my GitHub and LinkedIn.")
+              : undefined
+          }
           onPickPerson={(id) => {
             update({ ...search, targetId: id });
             setInspected(id);

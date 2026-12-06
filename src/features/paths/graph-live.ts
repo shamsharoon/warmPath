@@ -21,9 +21,8 @@ import type {
 // so the eve tool and future UI calls can switch by import path only.
 // Async because every call loads the graph from Supabase.
 
-const REQUESTER_BY_NETWORK: Record<string, string> = {
-  personal: "https://github.com/vinceklw",
-};
+// Every call takes `requesterUrl`: the signed-in user's main profile URL
+// (src/features/auth/profile.ts). Routes start from them.
 
 const SIGNAL_LABEL: Record<string, string> = {
   project_collaboration: "Shared project",
@@ -176,15 +175,19 @@ function leadsAround(graph: Graph, requester: PersonId, target: PersonId): Route
   return results;
 }
 
-export async function findPerson(query: string): Promise<Person | null> {
-  const requesterUrl = REQUESTER_BY_NETWORK.personal;
+export async function findPerson(
+  query: string,
+  requesterUrl: string,
+): Promise<Person | null> {
   const graph = await loadGraphFromSupabase(requesterUrl);
   const url = resolveUrlByQuery(graph, query);
   return url ? personFor(url, graph.people) : null;
 }
 
-export async function tiesOf(personIdOrUrl: string): Promise<Hop[]> {
-  const requesterUrl = REQUESTER_BY_NETWORK.personal;
+export async function tiesOf(
+  personIdOrUrl: string,
+  requesterUrl: string,
+): Promise<Hop[]> {
   const graph = await loadGraphFromSupabase(requesterUrl);
   const url = resolveUrlByQuery(graph, personIdOrUrl);
   if (!url) return [];
@@ -286,9 +289,10 @@ function buildTiesIndex(graph: Graph): Record<string, Hop[]> {
   return out;
 }
 
-export async function findPaths(search: Search): Promise<PathResult> {
-  const requesterUrl =
-    REQUESTER_BY_NETWORK[search.networkId] ?? REQUESTER_BY_NETWORK.personal;
+export async function findPaths(
+  search: Search,
+  requesterUrl: string,
+): Promise<PathResult> {
   const graph = await loadGraphFromSupabase(requesterUrl);
   const owner = personFor(requesterUrl, graph.people);
   const people = peopleIndex(graph);

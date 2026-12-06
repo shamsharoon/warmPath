@@ -1,6 +1,8 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
+import type { PathResult, Person, Search } from "@/features/paths/graph";
 import { usesMockData } from "../lib/data-mode";
+import { signedInUser } from "../lib/me";
 
 // PROTOTYPE: searches the mock fixture graph. Vincent's graph tool replaces
 // the body; the web UI reads `search` from the output to draw the routes.
@@ -28,9 +30,22 @@ export default defineTool({
   }),
   async execute({ target, goal, topic, network, exclude }, ctx) {
     // The header's "Mock data" toggle: answer from the mock fixture only.
-    const { findPaths, findPerson } = usesMockData(ctx)
-      ? await import("@/features/paths/graph-mock")
-      : await import("@/features/paths/graph-live");
+    // Live routes start from the signed-in user.
+    let findPaths: (search: Search) => PathResult | Promise<PathResult>;
+    let findPerson: (query: string) => Person | null | Promise<Person | null>;
+    if (usesMockData(ctx)) {
+      ({ findPaths, findPerson } = await import("@/features/paths/graph-mock"));
+    } else {
+      const me = signedInUser(ctx);
+      if (!me) {
+        throw new Error(
+          "The user hasn't added their GitHub or LinkedIn yet. Ask them to open their profile (top right) and add one.",
+        );
+      }
+      const live = await import("@/features/paths/graph-live");
+      findPaths = (search) => live.findPaths(search, me.profileUrl);
+      findPerson = (query) => live.findPerson(query, me.profileUrl);
+    }
 
     let targetId: string | undefined;
     if (target) {

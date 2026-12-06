@@ -1,5 +1,6 @@
 "use server";
 
+import { getMe } from "@/features/auth/me";
 import { findPaths as findPathsLive } from "./graph-live";
 import type { PathResult, Search } from "./graph";
 
@@ -8,12 +9,12 @@ import type { PathResult, Search } from "./graph";
 // DB is unreachable or the schema shifts.
 export async function fetchPathResult(search: Search): Promise<PathResult> {
   try {
-    const result = await findPathsLive(search);
-    console.log("[fetchPathResult] contacts=", result.contacts.length,
-      "people=", Object.keys(result.people).length,
-      "ties keys=", result.ties ? Object.keys(result.ties).length : "undefined",
-      "jmckesey ties=", result.ties?.["jmckesey"]?.length ?? "n/a");
-    return result;
+    // Routes start from whoever is signed in, never from the client's say-so.
+    const me = await getMe();
+    if (!me?.requesterUrl) {
+      throw new Error("Add your GitHub or LinkedIn on your profile first.");
+    }
+    return await findPathsLive(search, me.requesterUrl);
   } catch (error) {
     console.error("fetchPathResult failed", error);
     const owner = { id: "you", name: "You", profileUrl: "" };

@@ -18,6 +18,7 @@ export function Landing({
   onSend,
   onPickPerson,
   onViewGraph,
+  onMapNetwork,
 }: {
   owner: Person;
   people: Person[];
@@ -25,6 +26,8 @@ export function Landing({
   onSend: (text: string) => void;
   onPickPerson: (id: string) => void;
   onViewGraph: () => void;
+  // Set while your network is still empty: researches it from your profile.
+  onMapNetwork?: () => void;
 }) {
   const [draft, setDraft] = useState("");
 
@@ -111,6 +114,23 @@ export function Landing({
               ))}
             </div>
           </>
+        ) : null}
+
+        {onMapNetwork ? (
+          <div className="flex flex-col items-center gap-3 pt-10 text-center">
+            <p className="max-w-sm text-[13px] text-muted-foreground">
+              Your network is empty so far. Path can find the people you&apos;ve
+              worked with from your GitHub and LinkedIn. It takes a few minutes.
+            </p>
+            <button
+              type="button"
+              onClick={onMapNetwork}
+              disabled={busy}
+              className="rounded-full bg-brand px-4 py-2 text-[13px] font-medium text-brand-foreground transition-colors hover:bg-brand/90 disabled:opacity-50"
+            >
+              Map my network
+            </button>
+          </div>
         ) : null}
 
         <button

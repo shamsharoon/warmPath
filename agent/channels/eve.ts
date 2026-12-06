@@ -1,6 +1,7 @@
 import { createServerClient, parseCookieHeader } from "@supabase/ssr";
 import { type AuthFn, localDev, vercelOidc } from "eve/channels/auth";
 import { eveChannel } from "eve/channels/eve";
+import { profileFromMetadata, requesterFor } from "@/features/auth/profile";
 
 // The browser calls /eve/v1/* on our own domain, so the Supabase session
 // cookie comes along. Signed-in Warm Path users may talk to the agent.
@@ -36,11 +37,23 @@ const supabaseSession: AuthFn<Request> = async (request) => {
   const mock = parseCookieHeader(cookieHeader).some(
     (cookie) => cookie.name === "warmpath-data" && cookie.value === "mock",
   );
+  const attributes: Record<string, string> = {};
+  if (mock) attributes.dataMode = "mock";
+  // Who the user is in the graph, from their /profile links. Tools start
+  // routes and research from here (agent/lib/me.ts).
+  // Read the profile from Supabase, not the token: the token keeps the
+  // metadata it was issued with, so links saved since then wouldn't show.
+  const { data: fresh } = await supabase.auth.getUser();
+  const user = fresh.user;
+  const profile = profileFromMetadata(user?.user_metadata ?? data.claims.user_metadata);
+  const profileUrl = requesterFor(user?.email ?? (data.claims.email as string | undefined), profile);
+  if (profileUrl) attributes.profileUrl = profileUrl;
+  if (profile?.name) attributes.name = profile.name;
   return {
     authenticator: "supabase",
     principalId: userId,
     principalType: "user",
-    attributes: mock ? { dataMode: "mock" } : ({} as Record<string, string>),
+    attributes,
   };
 };
 
