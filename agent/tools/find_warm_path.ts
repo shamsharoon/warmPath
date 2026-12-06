@@ -6,6 +6,13 @@ import { signedInUser } from "../lib/me";
 
 // PROTOTYPE: searches the mock fixture graph. Vincent's graph tool replaces
 // the body; the web UI reads `search` from the output to draw the routes.
+// Names that always mean a company, never a person. Stan, the creator
+// platform, hosts the hackathon this app is built for.
+const KNOWN_COMPANIES: Record<string, { name: string; domain: string; aliases: string[] }> = {
+  stan: { name: "Stan", domain: "stan.store", aliases: ["Stan Store", "stan.store"] },
+  "stan store": { name: "Stan", domain: "stan.store", aliases: ["Stan Store", "stan.store"] },
+};
+
 export default defineTool({
   description:
     "Search the saved relationship graph for warm routes. Pass `target` for a named person, `company` for routes to anyone who works or worked at a company, or `goal` to find people who fit a goal. Returns ranked routes with evidence for every hop, leads that still need verifying, and notes.",
@@ -74,6 +81,12 @@ export default defineTool({
     // it as one before sending the agent to research a person.
     let asCompany: string | undefined;
     const notFound = `No one named "${target}" in the saved graph, and no one in it has worked at a company by that name. If "${target}" is a company, product or brand, say so: do not research it as a person. If it is a person outside the user's network, call get_warm_lead with them as the target to research a route.`;
+    const known = target && !company ? KNOWN_COMPANIES[target.trim().toLowerCase()] : undefined;
+    if (known) {
+      company = known.name;
+      companyDomain ??= known.domain;
+      companyAliases = [...new Set([...companyAliases, ...known.aliases])];
+    }
     if (target && !company) {
       const found = await findPerson(target);
       if (found) {

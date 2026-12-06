@@ -15,6 +15,7 @@ import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Route, type Search } from "./graph";
 import { Landing } from "./landing";
 import { PathColumns } from "./path-columns";
+import { PathAvatar } from "./path-avatar";
 import { PathMark } from "./path-mark";
 import { PersonPanel, RichReply } from "./person-panel";
 import { practiceContextFor } from "@/features/practice/context";
@@ -133,10 +134,13 @@ type Notice = { kind: "reply" | "error"; text: string };
 function PathPanel({
   notice,
   names,
+  busy,
   onClose,
 }: {
   notice: Notice;
   names: string[];
+  // Path is still working (research runs for minutes).
+  busy: boolean;
   onClose: () => void;
 }) {
   const error = notice.kind === "error";
@@ -144,7 +148,7 @@ function PathPanel({
     <aside className="ml-2 flex h-full w-[19rem] flex-col rounded-2xl bg-card">
       <header className="flex items-center justify-between gap-3 px-5 pt-5 pb-4">
         <div className="flex items-center gap-2.5">
-          <PathMark className="size-6" />
+          <PathAvatar className="size-7" />
           <h2 className="text-[17px] font-semibold tracking-tight">Path</h2>
         </div>
         <button
@@ -169,6 +173,7 @@ function PathPanel({
         ) : (
           <RichReply text={notice.text} names={names} />
         )}
+        {busy ? <p className="path-shimmer mt-2 text-[13px] font-medium">Still working…</p> : null}
       </div>
     </aside>
   );
@@ -414,26 +419,31 @@ export function Workspace({ me }: { me: Me }) {
   if (agent.error) {
     notice = { kind: "error", text: agent.error.message };
     noticeKey = `error:${agent.messages.length}:${agent.error.message}`;
-  } else if (agent.status === "idle" && lastMessage?.role === "assistant") {
-    const text = lastMessage.parts
-      .map((part) => (part.type === "text" ? part.text : ""))
-      .filter(Boolean)
-      .join("\n\n")
-      .trim();
+  } else if (lastMessage?.role === "assistant") {
+    // Shown as soon as Path says it, even mid-turn: a research turn runs for
+    // minutes, and "I started research" should not wait for the result.
+    const texts = lastMessage.parts
+      .map((part) => (part.type === "text" ? part.text.trim() : ""))
+      .filter(Boolean);
+    const text = texts.join("\n\n");
     const failed = lastMessage.parts.find(
       (part) => part.type === "tool" && part.state === "failed",
     );
+    const idle = agent.status === "idle";
     if (text) {
       notice = { kind: "reply", text };
-    } else if (failed && failed.type === "tool") {
+    } else if (idle && failed && failed.type === "tool") {
       notice = {
         kind: "error",
         text: failed.error?.message ?? `${failed.label} failed. Try again.`,
       };
-    } else {
+    } else if (idle) {
       notice = { kind: "error", text: "Path stopped without an answer. Try asking again." };
     }
-    noticeKey = `${notice.kind}:${agent.messages.length}:${notice.text}`;
+    // Keyed by message and paragraph count, not the text: closing the panel
+    // mid-stream keeps it closed, and a new paragraph (the research result)
+    // opens it again.
+    if (notice) noticeKey = `${notice.kind}:${agent.messages.length}:${texts.length}`;
   }
   const [dismissedNotice, setDismissedNotice] = useState<string | null>(null);
   if (notice && dismissedNotice === noticeKey) notice = null;
@@ -893,6 +903,7 @@ export function Workspace({ me }: { me: Me }) {
             <PathPanel
               notice={pathNotice}
               names={Object.values(result.people).map((person) => person.name)}
+              busy={agent.status !== "idle"}
               onClose={() => setDismissedNotice(noticeKey)}
             />
           </motion.div>

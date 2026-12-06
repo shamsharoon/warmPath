@@ -173,6 +173,8 @@ export function PersonPanel({
   // The target, with no route found: say so, and offer what Path can do
   // next instead of leaving an empty panel.
   const noRoute = isTarget && through.length === 0 && !busy && Boolean(onAsk);
+  // A company target (company search, src/features/paths/company.ts).
+  const isCompany = personId.startsWith("company:");
 
   const about = result.about?.[personId];
   const workLine = about?.currentCompany
@@ -223,7 +225,9 @@ export function PersonPanel({
           <div className="flex flex-col gap-1.5">
             <Eyebrow>No route yet</Eyebrow>
             <p className="text-[13px] leading-relaxed text-muted-foreground">
-              No one in your graph has a strong enough link to {first} yet. Path can research one on the web.
+              {isCompany
+                ? `No one in your graph has worked at ${person.name} yet. Path can find people who work there.`
+                : `No one in your graph has a strong enough link to ${first} yet. Path can research one on the web.`}
             </p>
             {person.profileUrl ? (
               <a
@@ -436,12 +440,19 @@ export function PersonPanel({
             <>
               <button
                 type="button"
-                onClick={() => onAsk?.(`Research a warm lead to ${person.name}.`)}
+                onClick={() =>
+                  onAsk?.(
+                    isCompany
+                      ? `Find people who work at ${person.name}.`
+                      : `Research a warm lead to ${person.name}.`,
+                  )
+                }
                 className="inline-flex items-center justify-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[13px] text-background hover:bg-foreground/85"
               >
                 <RouteIcon className="size-3.5" />
-                Research a way to {first}
+                {isCompany ? `Find people at ${person.name}` : `Research a way to ${first}`}
               </button>
+              {isCompany ? null : (
               <button
                 type="button"
                 onClick={() => onAsk?.(`Tell me about ${person.name}.`)}
@@ -450,6 +461,7 @@ export function PersonPanel({
                 <Info className="size-3.5" />
                 Tell me about {first}
               </button>
+              )}
             </>
           ) : null}
           {reachable ? (

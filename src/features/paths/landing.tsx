@@ -184,15 +184,25 @@ export function Landing({
           </div>
         </form>
 
+        <div className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
           disabled={busy}
           onClick={() => onSend("Find brand deals for me")}
-          className="relative z-10 mt-6 inline-flex items-center gap-2 rounded-full bg-foreground/[0.06] px-5 py-2.5 text-[13px] font-medium transition-colors duration-150 hover:bg-foreground/[0.1] focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-2 rounded-full bg-foreground/[0.06] px-5 py-2.5 text-[13px] font-medium transition-colors duration-150 hover:bg-foreground/[0.1] focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Handshake className="size-4 text-brand" />
           Find brand deals for me
         </button>
+        <button
+          type="button"
+          onClick={onViewGraph}
+          className="inline-flex items-center gap-2 rounded-full bg-foreground/[0.06] px-5 py-2.5 text-[13px] font-medium transition-colors duration-150 hover:bg-foreground/[0.1] focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
+        >
+          <Waypoints className="size-4 text-brand" />
+          View graph
+        </button>
+        </div>
 
         {waiting || showPeople ? (
           <>
@@ -279,14 +289,6 @@ export function Landing({
           </div>
         ) : null}
 
-        <button
-          type="button"
-          onClick={onViewGraph}
-          className="mt-8 inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.06] px-3.5 py-1.5 text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.1] hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          <Waypoints className="size-3.5" />
-          View graph
-        </button>
       </div>
     </div>
   );
