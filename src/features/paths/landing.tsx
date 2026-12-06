@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowUp, ChevronDown, Handshake, Sparkles, Waypoints } from "lucide-react";
+import Link from "next/link";
+import { ArrowUp, Handshake, Sparkles, Waypoints } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
 import { Avatar, firstPhotoFor } from "./avatar";
 import { ComposerShell } from "./composer-shell";
 import { PathAvatar } from "./path-avatar";
@@ -34,9 +34,11 @@ export function Landing({
   loading = false,
   busy,
   onSend,
+  onSkillSearch,
   onPickPerson,
   onViewGraph,
   onMapNetwork,
+  showRoster = false,
 }: {
   owner: Person;
   people: Person[];
@@ -44,61 +46,21 @@ export function Landing({
   loading?: boolean;
   busy: boolean;
   onSend: (text: string) => void;
+  onSkillSearch?: (goal: string) => void;
   onPickPerson: (id: string) => void;
   onViewGraph: () => void;
   // Set while your network is still empty: researches it from your profile.
   onMapNetwork?: () => void;
+  showRoster?: boolean;
 }) {
   const [draft, setDraft] = useState("");
   // What the user is looking for. Shapes the placeholder and the message Path
   // sends to the agent.
   const [mode, setMode] = useState<"connection" | "brand" | "skills">("connection");
-  const [modeOpen, setModeOpen] = useState(false);
-  const modeRef = useRef<HTMLDivElement | null>(null);
-  const modeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-  // Dropdown is portaled to document.body so it escapes path-composer's
-  // stacking context. We track the chip button's position to anchor it.
-  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
-  useLayoutEffect(() => {
-    if (!modeOpen) return;
-    function place() {
-      const rect = modeBtnRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      setMenuPos({ top: rect.bottom + 8, left: rect.left });
-    }
-    place();
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
-    };
-  }, [modeOpen]);
-  useEffect(() => {
-    if (!modeOpen) return;
-    function onDown(event: MouseEvent) {
-      const target = event.target as Node;
-      if (modeRef.current?.contains(target)) return;
-      if (menuRef.current?.contains(target)) return;
-      setModeOpen(false);
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setModeOpen(false);
-    }
-    window.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [modeOpen]);
-  const MODES = [
-    { key: "connection" as const, label: "Connection", Icon: Waypoints },
-    { key: "brand" as const, label: "Brand", Icon: Handshake },
-    { key: "skills" as const, label: "Skills", Icon: Sparkles },
-  ];
-  const currentMode = MODES.find((m) => m.key === mode)!;
+  const modes = [
+    { key: "connection", label: "Find a connection", Icon: Waypoints },
+    { key: "brand", label: "Find a brand deal", Icon: Handshake },
+  ] as const;
   const placeholder =
     mode === "brand"
       ? "What brand do you want to work with?"
@@ -114,7 +76,7 @@ export function Landing({
   const q = lastToken.trim().toLowerCase();
   let ghost = ""; // suffix to append after the current input.
   let matchedName = ""; // full name that owns the suggestion.
-  if (q.length >= 1 && !busy) {
+  if (mode === "connection" && q.length >= 2 && !busy) {
     for (const person of people) {
       const name = person.name?.trim();
       if (!name) continue;
@@ -133,14 +95,14 @@ export function Landing({
     setDraft(draft + ghost);
   };
 
-  useEffect(() => {
-    const input = document.getElementById("landing-pill") as HTMLInputElement | null;
-    input?.focus();
-  }, []);
-
   function submit() {
     const text = draft.trim();
     if (!text || busy) return;
+    if (mode === "skills" && onSkillSearch) {
+      onSkillSearch(text);
+      setDraft("");
+      return;
+    }
     // Mode reshapes the message so the agent picks the right tool:
     // connection (default), brand (find a sponsor/brand), skills (find someone
     // with specific skills).
@@ -148,7 +110,7 @@ export function Landing({
       mode === "brand"
         ? `Find a brand deal: ${text}`
         : mode === "skills"
-          ? `Find someone with these skills: ${text}`
+          ? `Find people with this skill and show their evidence: ${text}`
           : text;
     onSend(message);
     setDraft("");
@@ -181,73 +143,41 @@ export function Landing({
   const showPeople = !loading && picks.length > 0 && readyKey === picksKey;
   const waiting = loading || (picks.length > 0 && !showPeople);
 
-  const modeMenu =
-    modeOpen && menuPos && typeof document !== "undefined"
-      ? createPortal(
-          <div
-            ref={menuRef}
-            role="menu"
-            style={{ position: "fixed", top: menuPos.top, left: menuPos.left, zIndex: 100 }}
-            className="w-44 overflow-hidden rounded-xl border bg-card shadow-lg"
-          >
-            {MODES.map(({ key, label, Icon }) => (
-              <button
-                key={key}
-                type="button"
-                role="menuitemradio"
-                aria-checked={mode === key}
-                onClick={() => {
-                  setMode(key);
-                  setModeOpen(false);
-                }}
-                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] transition ${
-                  mode === key
-                    ? "bg-brand/10 text-foreground"
-                    : "text-foreground/80 hover:bg-foreground/[0.05]"
-                }`}
-              >
-                <Icon className="size-4 text-brand" />
-                <span>Find {label.toLowerCase()}</span>
-              </button>
-            ))}
-          </div>,
-          document.body,
-        )
-      : null;
-
   return (
-    <div className="flex h-full flex-col items-center justify-start overflow-hidden px-6 pt-[14vh] pb-6">
-      {modeMenu}
-      <div className="flex w-full max-w-xl flex-col items-center gap-3">
-        <PathAvatar className="mb-2 size-20" />
-        <p className="text-[13px] font-medium text-muted-foreground">
-          Ask Path who to introduce you to
+    <main className="relative min-h-0 overflow-y-auto">
+      <div aria-hidden className="landing-wash pointer-events-none absolute inset-0" />
+      <div className="relative mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-4 py-8 sm:px-8 sm:py-12">
+        <PathAvatar className="mb-4 size-16 sm:size-20" />
+        <h1 className="max-w-xl text-center text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-[3.15rem]">
+          Who do you want to reach?
+        </h1>
+        <p className="mt-3 max-w-md text-center text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Find an introduction through people you already know.
         </p>
+        <div aria-label="Search type" role="group" className="mt-6 mb-3 flex max-w-full flex-wrap justify-center gap-1.5 rounded-2xl border border-border bg-card/90 p-1.5 shadow-sm sm:mt-8">
+          {modes.map(({ key, label, Icon }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={mode === key}
+              onClick={() => setMode(key)}
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-pressed:bg-brand/10 aria-pressed:text-brand sm:px-5 sm:text-base"
+            >
+              <Icon className="size-4" aria-hidden />
+              {label}
+            </button>
+          ))}
+        </div>
 
         <form
-          className="relative z-30 w-full"
+          className="relative z-10 w-full max-w-xl"
           onSubmit={(event) => {
             event.preventDefault();
             submit();
           }}
         >
           <ComposerShell busy={busy} radius={18}>
-            <div className="flex items-center gap-2 rounded-[17px] bg-card h-14 pr-2 pl-2">
-              <div ref={modeRef} className="relative">
-                <button
-                  ref={modeBtnRef}
-                  type="button"
-                  onClick={() => setModeOpen((v) => !v)}
-                  aria-haspopup="menu"
-                  aria-expanded={modeOpen}
-                  aria-label={`Find ${currentMode.label.toLowerCase()}`}
-                  title={`Find ${currentMode.label.toLowerCase()}`}
-                  className="flex h-10 items-center gap-0.5 rounded-xl bg-foreground/[0.05] pl-2.5 pr-1.5 text-foreground/80 transition hover:bg-foreground/[0.08]"
-                >
-                  <currentMode.Icon className="size-[18px] text-brand" />
-                  <ChevronDown className="size-3.5 text-foreground/40" />
-                </button>
-              </div>
+            <div className="flex h-14 items-center gap-2 rounded-[17px] bg-card pr-2 pl-4 shadow-sm sm:pl-5">
               <div className="relative flex-1">
                 {/* Ghost text layer behind the input. Same font metrics so
                     letters line up; typed portion is transparent so it
@@ -266,7 +196,7 @@ export function Landing({
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => {
-                    if ((event.key === "Tab" || event.key === "ArrowRight") && ghost) {
+                    if (event.key === "ArrowRight" && ghost) {
                       // Right-arrow should only accept when the caret is at the
                       // end — otherwise the user is just navigating within text.
                       if (event.key === "ArrowRight") {
@@ -282,8 +212,9 @@ export function Landing({
                       submit();
                     }
                   }}
+                  aria-label={placeholder}
                   placeholder={placeholder}
-                  className="relative block w-full bg-transparent text-[15px] leading-none outline-none placeholder:text-muted-foreground"
+                  className="relative block h-12 w-full bg-transparent text-[15px] leading-none outline-none placeholder:text-muted-foreground"
                   disabled={busy}
                   autoComplete="off"
                 />
@@ -292,7 +223,7 @@ export function Landing({
                 type="submit"
                 disabled={!draft.trim() || busy}
                 aria-label="Send"
-                className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition-opacity hover:bg-brand/90 disabled:bg-foreground/10 disabled:text-foreground/40"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition-opacity hover:bg-brand/90 disabled:bg-foreground/10 disabled:text-foreground/40"
               >
                 <ArrowUp className="size-4" />
               </button>
@@ -301,7 +232,13 @@ export function Landing({
         </form>
 
         <div className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-3">
-        <button
+        {mode === "skills" && showRoster ? (
+          <Link href="/teammates" className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-card px-4 py-2 text-sm font-medium text-brand transition-colors hover:bg-brand/10">
+            <Sparkles className="size-4" aria-hidden />
+            Search an event roster
+          </Link>
+        ) : null}
+        {mode === "brand" ? <button
           type="button"
           disabled={busy}
           onClick={() => onSend("Find brand deals for me")}
@@ -309,21 +246,21 @@ export function Landing({
         >
           <Handshake className="size-4 text-brand" />
           Find brand deals for me
-        </button>
+        </button> : null}
         <button
           type="button"
           onClick={onViewGraph}
           className="inline-flex items-center gap-2 rounded-full bg-foreground/[0.06] px-5 py-2.5 text-[13px] font-medium transition-colors duration-150 hover:bg-foreground/[0.1] focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
         >
           <Waypoints className="size-4 text-brand" />
-          View graph
+          View network
         </button>
         </div>
 
         {waiting || showPeople ? (
           <>
             <p className="pt-7 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-              Or pick someone you already have a path to
+              People you know
             </p>
             {/* Holds its height while loading so nothing below jumps. */}
             <div className="grid min-h-[4.75rem] pt-2.5">
@@ -406,6 +343,6 @@ export function Landing({
         ) : null}
 
       </div>
-    </div>
+    </main>
   );
 }

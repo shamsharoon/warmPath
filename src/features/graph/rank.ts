@@ -13,7 +13,7 @@ import type {
 // - Paths up to 2 intermediaries (edge count 1..3).
 // - Default: every hop strength >= 2; sort by weakest hop, then fewer hops,
 //   then independent collaborations, then recency, then stable tiebreaker.
-// - Closest-to-target: target-adjacent hop must be >= 2; prior hops >= 1.
+// - Closest-to-target: prefer the strongest final hop among eligible routes.
 // - Backups: different first connector; prefer independent onward projects.
 
 const MAX_INTERMEDIARIES = 2;
@@ -129,13 +129,7 @@ export function eligibleAsDefault(path: Path): boolean {
 }
 
 export function eligibleAsClosestToTarget(path: Path): boolean {
-  if (path.hops.length === 0) return false;
-  const last = path.hops[path.hops.length - 1].edge.strength;
-  if (last < 2) return false;
-  for (let i = 0; i < path.hops.length - 1; i += 1) {
-    if (path.hops[i].edge.strength < 1) return false;
-  }
-  return true;
+  return eligibleAsDefault(path);
 }
 
 export function pickDefault(paths: Path[]): RankedPath | null {
@@ -209,7 +203,7 @@ export function pickBackup(
   return {
     ...picked,
     perspective: "default",
-    reason: reasonForBackup(picked),
+    reason: reasonForBackup(),
   };
 }
 
@@ -269,9 +263,9 @@ function reasonForDefault(path: Path): string {
 
 function reasonForClosestToTarget(path: Path): string {
   const last = path.hops[path.hops.length - 1];
-  return `The hop into the target has ${strengthWord(last.edge.strength)}, even if an earlier hop is weaker.`;
+  return `The hop into the target has ${strengthWord(last.edge.strength)}.`;
 }
 
-function reasonForBackup(path: Path): string {
+function reasonForBackup(): string {
   return "Different first connector than the recommended route. Ask here if the first choice declines.";
 }

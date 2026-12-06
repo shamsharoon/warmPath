@@ -129,7 +129,7 @@ export function RichReply({ text, names }: { text: string; names: string[] }) {
 // shows as a message to send, not as Path talking. Null for other requests.
 export function draftRecipient(request: string | null): string | null {
   if (!request) return null;
-  const match = /\bDraft (?:my|the) (?:ask|pitch) to (.+?)(?: for | at |\.|$)/i.exec(request);
+  const match = /\bDraft (?:(?:my|the) (?:ask|pitch) to|a short message directly to) (.+?)(?: for | at | about |\.|$)/i.exec(request);
   return match ? match[1].trim() : null;
 }
 
@@ -272,7 +272,7 @@ export function PersonPanel({
     : null;
 
   return (
-    <aside className="ml-2 flex h-full w-[19rem] flex-col rounded-2xl bg-card">
+    <aside className="flex h-full w-full lg:ml-2 lg:w-[19rem] flex-col rounded-2xl bg-card">
       <header className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <Avatar
@@ -547,7 +547,7 @@ export function PersonPanel({
               className="inline-flex items-center justify-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[13px] text-background hover:bg-foreground/85 disabled:opacity-50"
             >
               <PenLine className="size-3.5" />
-              Draft the ask to {result.people[draftable.people[1]].name.split(" ")[0]}
+              Draft a message to {result.people[draftable.people[1]].name.split(" ")[0]}
             </button>
           ) : null}
           {practicable ? (

@@ -46,17 +46,21 @@ function subscribe(listener: () => void) {
 // Defaults are cached so useSyncExternalStore gets the same object each time.
 const defaults = new Map<string, Look>();
 
+function oldGitHubId(id: string): string {
+  return /^https:\/\/github\.com\/([a-z0-9-]+)$/i.exec(id)?.[1] ?? id;
+}
+
 function defaultLook(id: string): Look {
   let look = defaults.get(id);
   if (!look) {
-    look = SEEDED_LOOKS[id] ?? lookFor(id);
+    look = SEEDED_LOOKS[oldGitHubId(id)] ?? lookFor(id);
     defaults.set(id, look);
   }
   return look;
 }
 
 export function getLook(id: string): Look {
-  return read()[id] ?? defaultLook(id);
+  return read()[id] ?? read()[oldGitHubId(id)] ?? defaultLook(id);
 }
 
 export function saveLook(id: string, look: Look) {
@@ -64,12 +68,14 @@ export function saveLook(id: string, look: Look) {
 }
 
 export function resetLook(id: string) {
-  const { [id]: _removed, ...rest } = read();
+  const rest = { ...read() };
+  delete rest[id];
+  delete rest[oldGitHubId(id)];
   write(rest);
 }
 
 export function hasSavedLook(id: string): boolean {
-  return id in read();
+  return id in read() || oldGitHubId(id) in read();
 }
 
 // The look to draw for a person, updating when it is saved or reset.

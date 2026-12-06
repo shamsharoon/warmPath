@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 
 // The connector to the person open in the info panel: the line inks in from
 // you to them one hop at a time, then one ripple marks the arrival. No
@@ -24,14 +24,14 @@ export function Signal({
 }) {
   const reduced = useReducedMotion();
 
-  // Hops already drawn don't draw again; new ones queue up one after another.
-  const drawn = useRef(new Set<string>());
-  const fresh = segments.filter((segment) => !drawn.current.has(segment.key));
-  const delayOf = (key: string) => Math.max(0, fresh.findIndex((segment) => segment.key === key)) * HOP_S;
-  const arrival = fresh.length * HOP_S;
-  useEffect(() => {
-    drawn.current = new Set(segments.map((segment) => segment.key));
-  });
+  const keys = JSON.stringify(segments.map((segment) => segment.key));
+  const [sequence, setSequence] = useState({ keys, fresh: segments.map((segment) => segment.key) });
+  if (sequence.keys !== keys) {
+    const previous = new Set<string>(JSON.parse(sequence.keys));
+    setSequence({ keys, fresh: segments.filter((segment) => !previous.has(segment.key)).map((segment) => segment.key) });
+  }
+  const delayOf = (key: string) => Math.max(0, sequence.fresh.indexOf(key)) * HOP_S;
+  const arrival = sequence.fresh.length * HOP_S;
 
   return (
     <g>

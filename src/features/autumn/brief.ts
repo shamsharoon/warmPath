@@ -63,16 +63,21 @@ const SIGNAL_COLUMNS = [
 function hopColumns(prefix: "r2c" | "c2t"): AutumnSchema {
   const schema: AutumnSchema = {};
   for (const sig of SIGNAL_COLUMNS) {
-    schema[`${prefix}_${sig.key}`] = {
+    const column = `${prefix}_${sig.key}`;
+    schema[column] = {
       type: sig.type,
       description: sig.description,
+    };
+    schema[`${column}_source_url`] = {
+      type: "url",
+      description: "Direct public page that supports the preceding claim about both people. Leave blank if the claim is empty.",
     };
   }
   return schema;
 }
 
 function hopColumnOrder(prefix: "r2c" | "c2t"): string[] {
-  return SIGNAL_COLUMNS.map((s) => `${prefix}_${s.key}`);
+  return Object.keys(hopColumns(prefix));
 }
 
 const CORE_SCHEMA: AutumnSchema = {

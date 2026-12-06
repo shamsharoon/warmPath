@@ -251,6 +251,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
+  /* The halo extends 40px past the composer; without this the pseudo-element
+     still captures clicks on buttons sitting in that overlap. */
+  pointer-events: none;
   border-radius: inherit;
   background: conic-gradient(
     from var(--path-angle),
@@ -325,4 +328,13 @@
   to {
     box-shadow: 0 0 0 14px rgb(99 85 255 / 0);
   }
+}
+
+.landing-wash {
+  background:
+    radial-gradient(ellipse at 50% 44%, color-mix(in oklch, var(--brand) 10%, transparent), transparent 52%),
+    radial-gradient(circle, color-mix(in oklch, var(--brand) 14%, transparent) 1px, transparent 1px);
+  background-size: auto, 27px 27px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse at center, #000 18%, transparent 75%);
 }

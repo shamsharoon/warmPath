@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import type { BrandDeal } from "@/features/autumn/brand-deals-brief";
 import { getMe } from "@/features/auth/me";
 import { getUserBrandDeals } from "@/features/auth/user-brand-deals";
@@ -8,22 +9,39 @@ import type { PathResult, Search } from "./graph";
 import { postPreviews } from "./post-previews";
 import { findBrandRoutes, type BrandInput, type BrandRoute } from "./brand-routes";
 
+const searchSchema = z.object({
+  networkId: z.literal("personal"),
+  targetId: z.string().max(500).optional(),
+  targetName: z.string().max(200).optional(),
+  goal: z.string().max(500).optional(),
+  topic: z.string().max(500).optional(),
+  excluded: z.array(z.string().max(500)).max(30),
+  company: z.object({
+    name: z.string().trim().min(1).max(150),
+    domain: z.string().max(253).nullish(),
+    aliases: z.array(z.string().max(150)).max(20).optional(),
+    throughOthers: z.boolean().optional(),
+  }).optional(),
+});
+
 // Exposed to client components so they can read the Supabase-backed graph.
 // Falls back to an empty result on error so the UI never crashes when the
 // DB is unreachable or the schema shifts.
 export async function fetchPathResult(search: Search): Promise<PathResult> {
+  const validated = searchSchema.safeParse(search);
   try {
+    if (!validated.success) throw new Error("Invalid route search.");
     // Routes start from whoever is signed in, never from the client's say-so.
     const me = await getMe();
     if (!me?.requesterUrl) {
       throw new Error("Add your GitHub or LinkedIn on your profile first.");
     }
-    return await findPathsLive(search, me.requesterUrl);
+    return await findPathsLive(validated.data, me.requesterUrl);
   } catch (error) {
     console.error("fetchPathResult failed", error);
     const owner = { id: "you", name: "You", profileUrl: "" };
     return {
-      search,
+      search: validated.success ? validated.data : { networkId: "personal", excluded: [] },
       owner,
       contacts: [],
       target: null,

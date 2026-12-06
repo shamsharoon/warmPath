@@ -36,6 +36,14 @@ function toCellValue(value: unknown): AutumnCellValue {
   return JSON.stringify(value);
 }
 
+export function readPublicSourceUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const url = URL.parse(value.trim());
+  return url && (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password
+    ? url.href
+    : null;
+}
+
 function readSourceUrls(raw: unknown): Record<string, string> {
   const urls: Record<string, string> = {};
   const sources = rawRowSchema.safeParse(raw);

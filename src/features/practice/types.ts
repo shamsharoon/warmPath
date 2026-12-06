@@ -67,7 +67,7 @@ export const feedbackSchema = z.object({
     .describe("A rewritten ask the user could send, under 70 words."),
 });
 
-export type Feedback = z.infer<typeof feedbackSchema>;
+export type Feedback = Omit<z.infer<typeof feedbackSchema>, "score"> & { score: number | null };
 
 export const MOODS = ["neutral", "happy", "skeptical", "thinking"] as const;
 export type Mood = (typeof MOODS)[number];

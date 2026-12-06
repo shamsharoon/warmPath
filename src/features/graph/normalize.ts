@@ -1,3 +1,5 @@
+import { profileKey } from "@/features/graph/merge-people";
+import { readPublicSourceUrl } from "@/features/autumn/rows";
 import { z } from "zod";
 
 import type {
@@ -361,7 +363,9 @@ export function normalizeAutumnConnectorRows(
     const c2t = readCellValue(row.connector_to_target_evidence, row);
     const date = readCellValue(row.relationship_date, row);
 
-    const rowTargetId = personIdFromUrl(targetUrlCell.value) ?? targetId;
+    const reportedTarget = personIdFromUrl(targetUrlCell.value);
+    if (reportedTarget && profileKey(reportedTarget) !== profileKey(targetId)) continue;
+    const rowTargetId = targetId;
     const connectorId = personIdFromUrl(connectorUrl.value);
 
     if (routeType.value === "direct") {
@@ -377,7 +381,7 @@ export function normalizeAutumnConnectorRows(
       continue;
     }
 
-    if (!connectorId) continue;
+    if (!connectorId || connectorId === requesterId || connectorId === targetId) continue;
     people[connectorId] ??= {
       id: connectorId,
       name: nameCell.value,
@@ -446,14 +450,16 @@ export function buildEdges(
     let anyResolved = false;
 
     for (const o of obs) {
+      if (!o.summary?.trim() || !readPublicSourceUrl(o.sourceUrl)) continue;
       strength = Math.max(strength, kindLevel(o.kind)) as EdgeStrength;
       if (o.projectId) projects.add(o.projectId);
-      if (o.sourceUrl) anyResolved = true;
+      anyResolved = true;
       if (o.date && (!mostRecent || o.date > mostRecent)) {
         mostRecent = o.date;
       }
     }
 
+    if (!anyResolved && obs.some((o) => o.summary?.trim())) strength = 1;
     if (rejected.has(a) || rejected.has(b)) strength = 0;
     else if (forcedStrong.has(a) || forcedStrong.has(b)) {
       strength = Math.max(strength, 3) as EdgeStrength;
@@ -487,6 +493,8 @@ function pushSignalObservations(
     const parsed = cellSchema.safeParse(raw);
     if (!parsed.success) continue;
     const cell = readCellValue(parsed.data, row);
+    const explicit = cellSchema.safeParse((row as Record<string, unknown>)[`${columnName}_source_url`]);
+    cell.sourceUrl = readPublicSourceUrl(explicit.success ? explicit.data.value : null) ?? readPublicSourceUrl(cell.sourceUrl);
     if (!cell.value && cell.unresolvedIds.length === 0) continue;
     observations.push({
       pair: sortedPair(pair[0], pair[1]),

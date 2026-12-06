@@ -1,5 +1,6 @@
+import { canUseAiGateway } from "@/lib/server-env";
 import { z } from "zod";
-import { coachFeedback } from "@/features/practice/coach";
+import { coachFeedback, guidedFeedback } from "@/features/practice/coach";
 import { fail, readJson, signedIn } from "@/features/practice/http";
 import { PLAZA } from "@/lib/flags";
 import { personaSchema, practiceContextSchema, turnSchema } from "@/features/practice/types";
@@ -15,10 +16,11 @@ export async function POST(request: Request) {
   if (!(await signedIn())) return fail(401, "Sign in first.");
   const body = await readJson(request, bodySchema);
   if (!body) return fail(400, "Bad practice transcript.");
+  if (!canUseAiGateway()) return Response.json({ feedback: guidedFeedback(body.context, body.turns) });
   const feedback = await coachFeedback(body.context, body.persona, body.turns);
   if (feedback.err) {
     console.error("[practice] feedback failed:", feedback.val.message);
-    return fail(502, "Couldn't score this one. Try again.");
+    return Response.json({ feedback: guidedFeedback(body.context, body.turns) });
   }
   return Response.json({ feedback: feedback.val });
 }

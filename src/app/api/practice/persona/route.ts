@@ -1,3 +1,4 @@
+import { canUseAiGateway } from "@/lib/server-env";
 import { buildPersona, fallbackPersona } from "@/features/practice/coach";
 import { fail, readJson, signedIn } from "@/features/practice/http";
 import { PLAZA } from "@/lib/flags";
@@ -9,6 +10,7 @@ export async function POST(request: Request) {
   const context = await readJson(request, practiceContextSchema);
   if (!context) return fail(400, "Bad practice context.");
 
+  if (!canUseAiGateway()) return Response.json({ persona: fallbackPersona(context), fallback: true });
   const persona = await buildPersona(context);
   if (persona.err) {
     console.error("[practice] persona fell back:", persona.val.message);

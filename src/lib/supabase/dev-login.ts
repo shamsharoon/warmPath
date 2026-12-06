@@ -21,7 +21,18 @@ export function isDevLoginOn() {
 // Signs `supabase` (the request's cookie client) in as the dev account
 // without a password: the admin key makes a one-time magic-link token,
 // and verifying it creates the session cookies.
-export async function signInAsDev(supabase: SupabaseClient) {
+// Multiple navigations can request dev sign-in together. Supabase only
+// accepts the newest magic link for this address, so finish each exchange
+// before generating another one.
+let devSignInQueue = Promise.resolve();
+
+export function signInAsDev(supabase: SupabaseClient): Promise<boolean> {
+  const signIn = devSignInQueue.then(() => signInWithMagicLink(supabase));
+  devSignInQueue = signIn.then(() => {}, () => {});
+  return signIn;
+}
+
+async function signInWithMagicLink(supabase: SupabaseClient) {
   const serviceRoleKey = serverEnv.SUPABASE_SERVICE_ROLE_KEY;
   if (serviceRoleKey === undefined) {
     return false;

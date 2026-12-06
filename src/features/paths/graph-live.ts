@@ -66,7 +66,7 @@ const SIGNAL_RANK: Record<string, number> = {
   classmates: 1,
 };
 
-function idOf(url: string): string {
+function profileHandle(url: string): string {
   const slash = url.lastIndexOf("/");
   const tail = slash >= 0 ? url.slice(slash + 1) : url;
   return (tail || url).toLowerCase();
@@ -85,16 +85,22 @@ function titleFromId(id: string): string {
 function nameFromLinkedIn(url: string | null | undefined): string | null {
   const handle = url?.match(/linkedin\.com\/in\/([^/?#]+)/i)?.[1];
   if (!handle) return null;
-  const words = decodeURIComponent(handle)
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(handle);
+  } catch {
+    return null;
+  }
+  const words = decoded
     .split(/[-_]/)
     .filter((word) => word && !/\d/.test(word));
   return words.length >= 2 ? titleFromId(words.join("-")) : null;
 }
 
 function personFor(profileUrl: string, graphPeople: Graph["people"]): Person {
-  const id = idOf(profileUrl);
+  const id = profileUrl;
   const entry = graphPeople[profileUrl];
-  const name = entry?.name ?? nameFromLinkedIn(entry?.linkedinUrl) ?? titleFromId(id);
+  const name = entry?.name ?? nameFromLinkedIn(entry?.linkedinUrl) ?? titleFromId(profileHandle(profileUrl));
   return entry?.linkedinUrl ? { id, name, profileUrl, linkedinUrl: entry.linkedinUrl } : { id, name, profileUrl };
 }
 
@@ -108,8 +114,10 @@ function peopleIndex(graph: Graph): Record<string, Person> {
 }
 
 function pickRepresentative(obs: Observation[]): Observation | null {
+  const confirmed = obs.filter((o) => o.confirmed);
+  const sourced = obs.filter((o) => o.summary && o.sourceUrl);
   const withEvidence = obs.filter((o) => o.summary);
-  const pool = withEvidence.length ? withEvidence : obs;
+  const pool = confirmed.length ? confirmed : sourced.length ? sourced : withEvidence.length ? withEvidence : obs;
   if (pool.length === 0) return null;
   return [...pool].sort((x, y) => {
     const rx = x.relationshipType ? (SIGNAL_RANK[x.relationshipType] ?? 0) : 0;
@@ -138,15 +146,15 @@ function toUiHop(edge: Edge, from: PersonId, to: PersonId): Hop {
     : "Relationship";
   // Owner-confirmed ground truth presents as "known"; everything else is
   // Autumn research.
-  const confirmed = edge.strength === 3 && edge.observations.some((o) => o.summary);
+  const confirmed = rep?.confirmed === true;
   const kind: Hop["kind"] = confirmed ? "known" : "researched";
   // A claim with no source URL is still shown, but marked unverified so the
   // UI never reads an unresolved citation as an established fact.
   const hasUnresolvedSource =
     !confirmed && rep !== null && rep.summary !== null && rep.sourceUrl === null;
   return {
-    from: idOf(from),
-    to: idOf(to),
+    from,
+    to,
     kind,
     label,
     labels: tieLabels(edge.observations),
@@ -160,7 +168,7 @@ function toUiHop(edge: Edge, from: PersonId, to: PersonId): Hop {
 }
 
 function toRoute(path: RankedPath): Route {
-  const people = path.people.map((p) => idOf(p));
+  const people = path.people;
   const hops: Hop[] = path.hops.map((h) => toUiHop(h.edge, h.from, h.to));
   return {
     id: people.join(">"),
@@ -188,22 +196,28 @@ function resolveUrlByQuery(graph: Graph, query: string): PersonId | null {
   if (!wanted) return null;
   // A profile merged into someone else (same LinkedIn) finds that person.
   for (const [alias, kept] of Object.entries(graph.aliases ?? {})) {
-    if (alias === wanted || idOf(alias) === wanted) return kept;
+    if (alias === wanted) return kept;
   }
   const exact: PersonId[] = [];
   const handles: PersonId[] = [];
   const partial: PersonId[] = [];
+  const nameParts = (name: string) => name.normalize("NFKC").match(/[\p{L}\p{N}]+/gu) ?? [];
+  const requestedNames = nameParts(wanted);
   for (const url of Object.keys(graph.people)) {
     // A full link is unambiguous.
     if (url === wanted) return url;
     const name = (graph.people[url].name ?? "").toLowerCase();
+    const names = nameParts(name);
     if (name === wanted) exact.push(url);
     // A username ("vinceklw") only counts for someone with links: a stray
     // profile like github.com/boardy (Chris Board) must not answer for the
     // company Boardy.
-    else if (idOf(url) === wanted) {
+    else if (profileHandle(url) === wanted) {
       if (edgesTouching(graph, url).some((edge) => edge.strength > 0 || edge.isLead)) handles.push(url);
-    } else if (name.includes(wanted) || idOf(url).includes(wanted)) partial.push(url);
+    } else if (name.includes(wanted) || profileHandle(url).includes(wanted) || (
+      requestedNames.length >= 2 && names.length >= 2 && requestedNames[0] === names[0] &&
+      requestedNames.at(-1) === names.at(-1) && (requestedNames.length === 2 || names.length === 2)
+    )) partial.push(url);
   }
   const pool = exact.length ? exact : handles.length ? handles : partial;
   if (pool.length <= 1) return pool[0] ?? null;
@@ -222,14 +236,18 @@ function resolveUrlByQuery(graph: Graph, query: string): PersonId | null {
   return [...pool].sort((a, b) => score(b) - score(a))[0];
 }
 
-// A person by the id this module gave them (their URL's last segment).
-// Search ids come from our own results, so no name guessing here.
+// Current IDs are profile URLs. A previous Eve conversation may have stored
+// a handle instead, so accept it when it still resolves unambiguously.
 function urlForId(graph: Graph, id: string): PersonId | null {
   const wanted = id.trim().toLowerCase();
-  for (const url of Object.keys(graph.people)) {
-    if (idOf(url) === wanted) return url;
+  if (Object.hasOwn(graph.people, wanted)) return wanted;
+  const alias = graph.aliases?.[wanted];
+  if (alias) return alias;
+  const candidates = new Set(Object.keys(graph.people).filter((url) => profileHandle(url) === wanted));
+  for (const [other, canonical] of Object.entries(graph.aliases ?? {})) {
+    if (profileHandle(other) === wanted) candidates.add(canonical);
   }
-  return null;
+  return candidates.size === 1 ? [...candidates][0] : null;
 }
 
 function contactsOf(graph: Graph, requester: PersonId): PathResult["contacts"] {
@@ -303,7 +321,7 @@ function leadsAround(graph: Graph, requester: PersonId, target: PersonId): Route
     const otherUrl = edge.a === requester ? edge.b : edge.a;
     if (otherUrl !== target) continue;
     const hop = toUiHop(edge, requester, otherUrl);
-    const people = [idOf(requester), idOf(otherUrl)];
+    const people = [requester, otherUrl];
     results.push({ id: people.join(">"), people, hops: [hop], status: "lead", weakest: 0 });
   }
   return results;
@@ -482,7 +500,7 @@ async function loadAbout(
   for (const profileUrl of Object.keys(graph.people)) {
     const roles = rolesByPerson.get(profileUrl) ?? [];
     const current = pickCurrent(roles);
-    out[idOf(profileUrl)] = {
+    out[profileUrl] = {
       currentCompany: current?.company ?? null,
       currentTeam: current?.team ?? null,
       currentRole: current?.role ?? null,
@@ -571,7 +589,7 @@ function companyRoutes(
   // people until the user asks for them.
   if (own && !company.throughOthers) {
     const hop: Hop = {
-      from: idOf(requester),
+      from: requester,
       to: companyId,
       kind: "known",
       label: `${own.current ? "Work" : "Worked"} at ${company.name}`,
@@ -581,7 +599,7 @@ function companyRoutes(
       date: own.date,
       sourceUrl: own.sourceUrl,
     };
-    const people = [idOf(requester), companyId];
+    const people = [requester, companyId];
     notes.push(
       others.length > 0
         ? `${others.length} other ${others.length === 1 ? "person" : "people"} in your graph also worked there. Routes through them are not shown: only if the user asks, call again with companyThroughOthers: true.`
@@ -590,8 +608,8 @@ function companyRoutes(
     return {
       target,
       routes: [{ id: people.join(">"), people, hops: [hop], status: "route" as const, weakest: 3 }],
-      companyTies: [{ ...hop, from: companyId, to: idOf(requester) }],
-      employeeTies: { [idOf(requester)]: hop },
+      companyTies: [{ ...hop, from: companyId, to: requester }],
+      employeeTies: { [requester]: hop },
       notes,
     };
   }
@@ -602,7 +620,7 @@ function companyRoutes(
   const noRoute: string[] = [];
   for (const [url, employee] of employees) {
     const hop: Hop = {
-      from: idOf(url),
+      from: url,
       to: companyId,
       kind: "researched",
       label: `${employee.current ? "Works" : "Worked"} at ${company.name}`,
@@ -612,8 +630,8 @@ function companyRoutes(
       date: employee.date,
       sourceUrl: employee.sourceUrl,
     };
-    employeeTies[idOf(url)] = hop;
-    companyTies.push({ ...hop, from: companyId, to: idOf(url) });
+    employeeTies[url] = hop;
+    companyTies.push({ ...hop, from: companyId, to: url });
 
     const best = pickDefault(findAllPaths(graph, url).filter((path) => path.hops.length <= 2));
     if (!best) {
@@ -670,8 +688,8 @@ function buildTiesIndex(graph: Graph): Record<string, Hop[]> {
     if (edge.strength <= 0 && !edge.isLead) continue;
     const aHop = toUiHop(edge, edge.a, edge.b);
     const bHop = toUiHop(edge, edge.b, edge.a);
-    (out[idOf(edge.a)] ??= []).push(aHop);
-    (out[idOf(edge.b)] ??= []).push(bHop);
+    (out[edge.a] ??= []).push(aHop);
+    (out[edge.b] ??= []).push(bHop);
   }
   return out;
 }
@@ -723,7 +741,7 @@ export async function findPaths(
   ]);
   const photos: Record<string, string[]> = {};
   for (const [url, links] of Object.entries(saved)) {
-    photos[idOf(url)] = [links.photoUrl, links.linkedinUrl].filter((link): link is string => Boolean(link));
+    photos[url] = [links.photoUrl, links.linkedinUrl].filter((link): link is string => Boolean(link));
   }
 
   if (company) {
@@ -766,9 +784,9 @@ export async function findPaths(
   }
   if (result.researchGap) {
     const fromName =
-      people[idOf(result.researchGap.from)]?.name ?? result.researchGap.from;
+      people[result.researchGap.from]?.name ?? result.researchGap.from;
     const toName =
-      people[idOf(result.researchGap.to)]?.name ?? result.researchGap.to;
+      people[result.researchGap.to]?.name ?? result.researchGap.to;
     notes.push(`${result.researchGap.reason} (${fromName} → ${toName})`);
   }
 
@@ -776,7 +794,7 @@ export async function findPaths(
     search: { ...search, networkId: search.networkId || "personal" },
     owner,
     contacts: rankContacts(filteredGraph, requesterUrl, rolesByPerson),
-    target: targetUrl ? (people[idOf(targetUrl)] ?? null) : null,
+    target: targetUrl ? (people[targetUrl] ?? null) : null,
     candidates: [],
     routes,
     leads,

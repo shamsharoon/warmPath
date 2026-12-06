@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getMe } from "@/features/auth/me";
+import { getUserBrandDeals } from "@/features/auth/user-brand-deals";
+import { upgradeSavedDeals } from "@/features/autumn/brand-deals-brief";
 import { displayNameFor } from "@/features/auth/profile";
 import { listSavedGoals } from "@/features/goals/goals";
+import { canUseAiGateway } from "@/lib/server-env";
 import { Workspace } from "@/features/paths/workspace";
 
 // One Workspace for /network, /brand, /creators and /plaza. A layout stays
@@ -24,10 +27,12 @@ async function SignedInWorkspace() {
   const me = await getMe();
   if (!me) redirect("/login");
   if (!me.requesterUrl) redirect("/profile");
-  const goalsResult = await listSavedGoals(me.userId);
+  const [goalsResult, dealsResult] = await Promise.all([listSavedGoals(me.userId), getUserBrandDeals(me.userId)]);
+  const initialBrandDeals = dealsResult.ok && dealsResult.val ? upgradeSavedDeals(dealsResult.val) : null;
   const initialGoals = goalsResult.ok ? goalsResult.val : [];
   return (
     <Workspace
+      liveAssistantEnabled={canUseAiGateway()}
       me={{
         name: displayNameFor(me.email, me.profile),
         profileUrl: me.requesterUrl,
@@ -37,6 +42,7 @@ async function SignedInWorkspace() {
         ),
       }}
       initialGoals={initialGoals}
+      initialBrandDeals={initialBrandDeals ? { ...initialBrandDeals, fromSaved: true } : null}
     />
   );
 }

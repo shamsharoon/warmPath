@@ -139,21 +139,17 @@ export function PracticeRoom({
         utterance.push(speakable(line.text));
       }
       const line = parseLine(raw);
-      if (!line.text) {
-        // The model errored mid-stream (e.g. no AI Gateway key): give the
-        // line back so they can send it again.
-        voice.stop();
-        setTurns(turns);
-        setDraft(message);
-        setTyping(true);
-        throw new Error(`${first} didn't answer. Check the AI Gateway key and try again.`);
-      }
+      if (!line.text) throw new Error(`${first} didn't answer. Try again.`);
       setTurns([...next, { role: "persona", text: raw }]);
       setStreaming(null);
       setMood(line.agrees ? "happy" : (line.mood ?? "neutral"));
       if (line.agrees) setAgreed(true);
       await utterance.end(line.text);
     } catch (cause) {
+      voice.stop();
+      setTurns(turns);
+      setDraft(message);
+      setTyping(true);
       setStreaming(null);
       setMood("neutral");
       setError(cause instanceof Error ? cause.message : "Something went wrong.");
@@ -568,7 +564,7 @@ function FeedbackCard({
       className="flex w-[min(34rem,92%)] flex-col gap-5 rounded-2xl bg-card p-6 shadow-float"
     >
       <div className="flex items-center gap-4">
-        <svg viewBox="0 0 64 64" className="size-16 -rotate-90">
+        {feedback.score !== null ? <svg viewBox="0 0 64 64" className="size-16 -rotate-90">
           <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" strokeWidth="6" />
           <motion.circle
             cx="32"
@@ -593,7 +589,7 @@ function FeedbackCard({
           >
             {feedback.score}
           </text>
-        </svg>
+        </svg> : null}
         <p className="text-[15px] leading-snug">{feedback.verdict}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">

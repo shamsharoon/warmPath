@@ -29,3 +29,16 @@ if (!parsed.success) {
 }
 
 export const serverEnv = parsed.data;
+
+export function canUseAiGateway(): boolean {
+  if (serverEnv.AI_GATEWAY_API_KEY || serverEnv.VERCEL) return true;
+  const token = serverEnv.VERCEL_OIDC_TOKEN;
+  if (!token) return false;
+  try {
+    const payload: unknown = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
+    const parsed = z.object({ exp: z.number() }).safeParse(payload);
+    return parsed.success && parsed.data.exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
+}

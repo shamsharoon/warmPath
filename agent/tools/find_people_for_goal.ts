@@ -1,31 +1,14 @@
 import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
+import { skillResearchInput } from "@/features/autumn/skill-research";
 import type { AutumnRow } from "@/features/autumn/types";
 import { alreadyFound } from "../lib/already-found";
 import { previewColumns, researchWithProgress } from "../lib/autumn-run";
-import { cellText } from "../lib/resolve-person";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
 
 // Turns a goal ("a hackathon teammate who knows vector databases") into
 // candidate people, each with public evidence of fit. Saves them so a
 // route search can use them next.
-
-const COLUMNS = {
-  name: { type: "str", description: "Full name." },
-  profile_url: {
-    type: "url",
-    description: "Main public profile URL: GitHub, then LinkedIn, then personal site.",
-  },
-  current_role: { type: "str", description: "Current role and organization." },
-  fit_evidence: {
-    type: "str",
-    description:
-      "One or two sentences of concrete public evidence that this person fits the goal: a project, repo, paper, talk, or job. Name it.",
-  },
-  location: { type: "str", description: "City or region, if public." },
-} as const;
-
-const COLUMN_NAMES = Object.keys(COLUMNS);
 
 export default defineWorkflowTool({
   description:
@@ -52,25 +35,8 @@ export default defineWorkflowTool({
     "use workflow";
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
 
-    const lines = [`Find up to ${maxPeople} distinct people who fit this goal: ${goal}.`];
-    if (near) {
-      lines.push(`Prefer people in or connected to: ${near}.`);
-    }
-    lines.push(
-      "Only include people with concrete public evidence of fit: a project, repo, paper, talk, or job that shows it. Cite the source for each. Do not rank them.",
-      "Where to look: for technical skills, start with GitHub (repos, contributors); for jobs and companies, LinkedIn and company team pages. Run one wave of searches, then save each person as soon as their row is filled. Do not re-check saved rows.",
-    );
-    if (moreFromTaskId) {
-      lines.push(await alreadyFound(moreFromTaskId, "name", "profile_url"));
-    }
-    const spec = {
-      start: {
-        prompt: lines.join("\n"),
-        schema: COLUMNS,
-        schemaOrder: COLUMN_NAMES,
-        targetCount: maxPeople,
-      },
-    };
+    const exclusions = moreFromTaskId ? await alreadyFound(moreFromTaskId, "name", "profile_url") : undefined;
+    const spec = { start: skillResearchInput(goal, maxPeople, { near, exclusions }) };
     const run = yield* researchWithProgress(
       spec,
       ctx.abortSignal,
@@ -84,42 +50,6 @@ export default defineWorkflowTool({
 
 async function saveCandidates(goal: string, rows: AutumnRow[]) {
   "use step";
-  const { DB_UTILS } = await import("@/features/research/db/dbUtils");
-
-  const candidates = [];
-  const saveErrors: string[] = [];
-  for (const row of rows) {
-    const profileUrl = cellText(row, "profile_url")?.trim().toLowerCase() ?? null;
-    if (profileUrl === null) {
-      continue;
-    }
-    const candidate = {
-      name: cellText(row, "name"),
-      profileUrl,
-      currentRole: cellText(row, "current_role"),
-      fitEvidence: cellText(row, "fit_evidence"),
-      fitSource: row.sources.fit_evidence ?? null,
-      location: cellText(row, "location"),
-    };
-    candidates.push(candidate);
-
-    const saved = await DB_UTILS.savePersonInfo({
-      profileUrl,
-      name: candidate.name,
-      info: {
-        goal_fit: {
-          goal,
-          evidence: candidate.fitEvidence,
-          source: candidate.fitSource,
-          currentRole: candidate.currentRole,
-          location: candidate.location,
-        },
-      },
-    });
-    if (saved.err) {
-      saveErrors.push(saved.val.message);
-    }
-  }
-
-  return { candidates, saveErrors };
+  const { saveSkillCandidates } = await import("@/features/research/save-skill-candidates");
+  return saveSkillCandidates(goal, rows);
 }

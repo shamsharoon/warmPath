@@ -35,6 +35,7 @@ export type Observation = {
   summary: string | null;
   sourceUrl: string | null;
   unresolvedSourceIds: string[];
+  confirmed?: boolean;
   date: string | null;
 };
 

@@ -6,7 +6,9 @@ import type { PracticeContext } from "./types";
 // or the prototype's hand-written facts.
 function backgroundFor(result: PathResult, personId: string): string[] {
   const about = result.about?.[personId];
-  if (!about) return PUBLIC_BACKGROUND[personId] ?? [];
+  const backgroundId = personId === "https://github.com/shambo2" ? "shambo2" : personId;
+  const fallback = PUBLIC_BACKGROUND[backgroundId] ?? [];
+  if (!about) return fallback;
   const facts: string[] = [];
   if (about.currentCompany) {
     facts.push(
@@ -17,7 +19,7 @@ function backgroundFor(result: PathResult, personId: string): string[] {
   }
   if (about.school) facts.push(`Studied at ${about.school}.`);
   if (about.topics.length > 0) facts.push(`Interested in ${about.topics.slice(0, 5).join(", ")}.`);
-  return facts.length > 0 ? facts : (PUBLIC_BACKGROUND[personId] ?? []);
+  return facts.length > 0 ? facts : fallback;
 }
 
 // Turns what the stage already shows into the practice room's brief: who

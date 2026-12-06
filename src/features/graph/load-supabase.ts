@@ -1,3 +1,4 @@
+import { readPublicSourceUrl } from "@/features/autumn/rows";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { mergePeople } from "./merge-people";
 import type {
@@ -12,10 +13,10 @@ import type {
 
 // Build a Graph from public.people + public.relationships, applying the
 // locked strength rules from RANKING.md:
-//   1. base strength = max per-signal strength over rows with evidence.
+//   1. Score claims that have evidence text and a public source.
 //   2. +1 if the pair has >= 3 distinct signal types (cap at 3).
 //   3. any row confirmed = true  ⇒  pin to 3.
-//   4. all rows have evidence IS NULL  ⇒  isLead = true, no strength.
+//   4. Claims with missing sources remain leads.
 
 const SIGNAL_BASE: Record<string, { kind: RelationshipKind; level: EdgeStrength }> = {
   // Core signals from the signals probe.
@@ -67,13 +68,15 @@ function cap(n: number): EdgeStrength {
 
 function toObservation(row: RelationshipRow, pair: [PersonId, PersonId]): Observation {
   const base = row.type ? SIGNAL_BASE[row.type] : undefined;
+  const sourceUrl = readPublicSourceUrl(row.source_url);
   return {
     pair,
-    projectId: row.source_url ?? null,
+    projectId: sourceUrl,
     kind: base?.kind ?? "none",
     relationshipType: row.type,
     summary: row.evidence,
-    sourceUrl: row.source_url,
+    sourceUrl,
+    confirmed: row.confirmed,
     unresolvedSourceIds: [],
     date: row.date,
   };
@@ -103,10 +106,10 @@ function buildEdges(rows: RelationshipRow[]): Edge[] {
     const observations = bucketRows.map((r) => toObservation(r, pair));
 
     const confirmed = bucketRows.some((r) => r.confirmed);
-    const withEvidence = bucketRows.filter((r) => r.evidence != null);
+    const withEvidence = bucketRows.filter((r) => r.evidence?.trim() && readPublicSourceUrl(r.source_url));
     const isLead = !confirmed && withEvidence.length === 0;
 
-    let strength: EdgeStrength = 0;
+    let strength: EdgeStrength = isLead && bucketRows.some((row) => row.evidence?.trim()) ? 1 : 0;
     if (confirmed) {
       strength = 3;
     } else if (withEvidence.length > 0) {

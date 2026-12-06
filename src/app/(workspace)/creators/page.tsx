@@ -1,4 +1,6 @@
-// The Workspace itself lives in ../layout.tsx so it stays mounted across tabs.
+import { redirect } from "next/navigation";
+
+// Find creators hidden for now; redirect to /network.
 export default function CreatorsPage() {
-  return null;
+  redirect("/network");
 }

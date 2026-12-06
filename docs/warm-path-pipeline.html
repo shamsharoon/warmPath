@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Warm Path — Data Pipeline</title>
+<style>
+  @page { size: letter; margin: 0.65in 0.7in; }
+  :root {
+    --brand: #6355ff;
+    --ink: #1c1c1c;
+    --muted: #666;
+    --line: #e2e2e5;
+    --card: #f7f7f9;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 14px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+    margin: 0;
+  }
+  h1 {
+    font-size: 28px;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: 19px;
+    margin: 32px 0 10px 0;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 4px;
+  }
+  h3 {
+    font-size: 15px;
+    margin: 20px 0 6px 0;
+    color: var(--brand);
+  }
+  .lede {
+    color: var(--muted);
+    margin: 0 0 24px 0;
+  }
+  p, li { font-size: 13.5px; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    background: var(--card);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  pre {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    line-height: 1.45;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 12.5px;
+    margin: 6px 0 14px 0;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 5px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--card);
+    font-weight: 600;
+  }
+  .mermaid {
+    text-align: center;
+    margin: 14px 0;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .page-break { page-break-before: always; }
+  .meta {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .meta strong { color: var(--ink); font-weight: 600; }
+  ul { margin: 6px 0 12px 20px; padding: 0; }
+  ul li { margin: 3px 0; }
+  .callout {
+    background: #f4f2ff;
+    border-left: 3px solid var(--brand);
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Warm Path — Data Pipeline</h1>
+<p class="lede">How we collect data on people and relationships, how we store it, how we score every edge, and how the ranker picks the warmest route.</p>
+<div class="meta">
+  <span><strong>Project:</strong> Warm Path (HackAI)</span>
+  <span><strong>Supabase:</strong> <code>rrptfxqrosrnddaoyjtv</code></span>
+  <span><strong>Scope:</strong> collection → graph → rank → UI</span>
+</div>
+
+<h2>1. End-to-end overview</h2>
+<p>Three services feed the pipeline: <strong>Autumn</strong> (public web research), the <strong>app agent</strong> (eve, called from chat), and ingest <strong>scripts</strong> (batch probes). Everything they find lands in Supabase. At query time the graph loader reads those tables, folds them into edges with a strength score, and the ranker walks the graph for routes.</p>
+
+<div class="mermaid">
+flowchart LR
+  A["Autumn research<br/>API: api.autumn.ai"]
+  SCR["Scripts<br/>scripts/probe-*<br/>scripts/ingest-*"]
+  AG["Eve agent tools<br/>find_warm_path, get_warm_lead,<br/>research_my_network,<br/>find_people_for_goal,<br/>find_brand_deals"]
+  USR["User confirms<br/>(profile, overrides)"]
+
+  SB[("Supabase<br/>people / relationships /<br/>person_roles / person_interests")]
+
+  LOAD["Graph loader<br/>load-supabase.ts"]
+  RANK["Ranker<br/>rank.ts + graph-live.ts"]
+  UI["UI<br/>PathColumns, PersonPanel,<br/>BrandDeals, BrandSide"]
+
+  A --> SCR --> SB
+  A --> AG --> SB
+  USR --> SB
+  SB --> LOAD --> RANK --> UI
+</div>
+
+<h2>2. Collection</h2>
+
+<h3>2.1 Autumn (the research engine)</h3>
+<p>Autumn runs long-form public-web searches on our behalf. The client lives at <code>src/features/autumn/client.ts</code>. One task takes a brief + a column schema; it runs for minutes, then returns rows with cell-level source URLs. Every row cell carries a citation.</p>
+<ul>
+  <li><strong>Lifecycle:</strong> <code>startTask</code> → poll <code>getState</code> → <code>getRows</code>. Finished tasks accept <code>continueTask</code> to add columns.</li>
+  <li><strong>Streaming:</strong> we also stream its live thoughts and searches to chat via <code>agent/lib/autumn-run.ts</code> so the UI shows progress.</li>
+  <li><strong>Cost:</strong> about 7 credits for a people search (~28s), ~17 credits for a route search (~66s). <code>getCredits</code> is free.</li>
+  <li><strong>Brief templates:</strong> <code>src/features/autumn/brief.ts</code>, <code>brand-deals-brief.ts</code>, <code>skill-research.ts</code>, <code>brand-research.ts</code>, <code>likely-sponsors.ts</code>, <code>youtube-videos.ts</code>.</li>
+</ul>
+
+<h3>2.2 Agent tools (runtime collection via chat)</h3>
+<p>When the user talks to Path, eve picks a tool. Each tool that touches Autumn saves what it finds back to Supabase, so repeat runs are free.</p>
+<table>
+<thead><tr><th>Tool</th><th>What it collects</th><th>Writes to</th></tr></thead>
+<tbody>
+  <tr><td><code>find_warm_path</code></td><td>Routes from graph — no new research</td><td>— (read-only on the graph)</td></tr>
+  <tr><td><code>get_warm_lead</code></td><td>One intro route (requester → target), with connector evidence</td><td><code>people</code>, <code>relationships</code></td></tr>
+  <tr><td><code>research_my_network</code></td><td>People the signed-in user has publicly worked with</td><td><code>people</code>, <code>relationships</code></td></tr>
+  <tr><td><code>find_people_for_goal</code></td><td>Candidates who fit a goal ("vector DB teammate")</td><td><code>people</code>, <code>people.info.goal_fit</code></td></tr>
+  <tr><td><code>find_brand_deals</code></td><td>Brands the user's network already works with; paid creators per brand</td><td><code>people</code>, <code>relationships</code> (as <code>work_overlap</code>)</td></tr>
+  <tr><td><code>get_information</code></td><td>Public bio / roles / interests for one person</td><td><code>people.info.details</code></td></tr>
+</tbody>
+</table>
+
+<h3>2.3 Batch probes (scripts/)</h3>
+<p>Before demo day we ran batch probes to seed the graph for the team's own networks. Each probe is a pair: one script runs Autumn, the other normalizes and writes the results.</p>
+<table>
+<thead><tr><th>Probe</th><th>Produces</th></tr></thead>
+<tbody>
+  <tr><td><code>probe-signals-v2.mjs</code> + <code>ingest-signals-probe-v2.mjs</code></td><td>Relationship rows across all 7 signal types.</td></tr>
+  <tr><td><code>probe-roles.mjs</code> + <code>ingest-roles.mjs</code></td><td><code>person_roles</code> (company, team, start/end dates).</td></tr>
+  <tr><td><code>probe-education.mjs</code> + <code>ingest-education-probe.mjs</code></td><td><code>education_overlap</code> rows + school metadata.</td></tr>
+  <tr><td><code>probe-interests.mjs</code> + <code>ingest-interests.mjs</code></td><td><code>person_interests</code> (topics each person engages with publicly).</td></tr>
+  <tr><td><code>probe-brand-deals.mjs</code> + <code>ingest-brand-deals.mjs</code></td><td>Brand deals and sponsored posts tied to each creator.</td></tr>
+  <tr><td><code>derive-work-overlap.sql</code></td><td>Materializes <code>work_overlap</code> rows from any two people who share a company in <code>person_roles</code>. Idempotent — safe to re-run.</td></tr>
+</tbody>
+</table>
+
+<div class="callout"><strong>Citation discipline.</strong> Every relationship row and every <code>person_interests</code> row stores the <code>source_url</code> it came from. If the source URL is null or the <code>evidence</code> text is null, the row is treated as a <em>lead</em>, never as a confirmed claim.</div>
+
+<div class="page-break"></div>
+
+<h2>3. Storage (Supabase, 4 tables)</h2>
+
+<h3>3.1 <code>people</code></h3>
+<p>One row per person, keyed by their <code>profile_url</code> (lowercased, must round-trip <code>profile_url = lower(profile_url)</code>). GitHub → LinkedIn <code>/in/</code> → personal site, in that order of preference.</p>
+<ul>
+  <li><code>name</code> — full name when known.</li>
+  <li><code>info jsonb</code> — cached research: <code>details</code> from <code>get_information</code>, <code>goal_fit</code> from <code>find_people_for_goal</code>. Each nested value carries its own <code>{ value, source }</code>.</li>
+</ul>
+
+<h3>3.2 <code>relationships</code></h3>
+<p>One row per (pair, signal, source). A single pair can have many rows across different signals or different sources for the same signal. Uniqueness: <code>(from, to, type, evidence, source_url)</code> with <code>NULLS NOT DISTINCT</code>, so re-ingests use <code>ON CONFLICT DO NOTHING</code> safely.</p>
+
+<table>
+<thead><tr><th>type</th><th>strength</th><th>what it means</th></tr></thead>
+<tbody>
+  <tr><td><code>project_collaboration</code></td><td><strong>3</strong></td><td>Co-authored repo, paper, hackathon project, shipped product.</td></tr>
+  <tr><td><code>work_overlap</code></td><td>2</td><td>Shared employer with role + date range.</td></tr>
+  <tr><td><code>event_colocation</code></td><td>2</td><td>Same conference, meetup, podcast, panel.</td></tr>
+  <tr><td><code>public_recognition</code></td><td>2</td><td>Public shout-out, cite, endorsement.</td></tr>
+  <tr><td><code>social_signal</code></td><td>2</td><td>X / Bluesky / LinkedIn reply, repost, visible like.</td></tr>
+  <tr><td><code>public_discourse</code></td><td>2</td><td>HN / Reddit / GitHub-issue / SO thread they both engaged with.</td></tr>
+  <tr><td><code>education_overlap</code></td><td>1</td><td>Same school, program, lab, cohort.</td></tr>
+</tbody>
+</table>
+
+<h3>3.3 <code>person_roles</code></h3>
+<p>Current and past jobs. <code>derive-work-overlap.sql</code> walks this table and emits <code>work_overlap</code> rows for every shared employer. Evidence text names both people, their roles, and team when known.</p>
+
+<h3>3.4 <code>person_interests</code></h3>
+<p>Public topics each person engages with. Used by the UI (topic chips on the person panel) and for goal-fit framing in briefs. <em>Not yet folded into edge strength or ranking.</em></p>
+
+<h2>4. Loading: rows → graph edges</h2>
+<p><code>src/features/graph/load-supabase.ts</code> is the single reader. It groups <code>relationships</code> rows by pair and applies the strength rules below to produce a <code>Graph</code> of people + edges.</p>
+
+<div class="mermaid">
+flowchart TD
+  ALL["All relationships rows for pair (A, B)"]
+  CONF{Any row<br/>confirmed = true?}
+  CONF3["strength = 3<br/>owner-verified override"]
+  EV{Any row has<br/>evidence NOT NULL?}
+  LEAD["isLead = true<br/>no strength<br/>exclude from default route"]
+  BASE["base = max per-row strength<br/>from the type-to-strength map"]
+  CNT{3+ distinct<br/>signal types<br/>with evidence?}
+  BONUS["base = min(base + 1, 3)"]
+  OUT["edge.strength<br/>edge.independentCollaborations<br/>edge.mostRecentDate"]
+  ALL --> CONF
+  CONF -- yes --> CONF3 --> OUT
+  CONF -- no --> EV
+  EV -- no --> LEAD
+  EV -- yes --> BASE --> CNT
+  CNT -- yes --> BONUS --> OUT
+  CNT -- no --> OUT
+</div>
+
+<p><strong>Rule recap:</strong></p>
+<ol>
+  <li>Base edge strength = <code>max</code> of per-row signal strengths, only counting rows with evidence.</li>
+  <li>If <strong>3+ distinct signal types</strong> appear for the pair (with evidence), bump strength by <strong>+1</strong>, capped at 3.</li>
+  <li>If any row for the pair has <code>confirmed = true</code>, pin to <strong>3</strong>.</li>
+  <li>If every row for the pair has <code>evidence IS NULL</code>, mark the pair as a <strong>lead</strong>: surface separately, never recommend.</li>
+</ol>
+
+<div class="page-break"></div>
+
+<h2>5. Finding paths</h2>
+<p><code>findAllPaths</code> in <code>src/features/graph/rank.ts</code> walks the loaded graph from the requester, emitting every path of length 1..3 (direct, one connector, or two connectors) that stays on real edges. Leads are excluded from path generation — they can still surface in the UI but can't carry a route.</p>
+
+<pre>Path types the ranker sees:
+  You → Target                 (length 1, direct)
+  You → Connector → Target     (length 2, one-hop warm intro)
+  You → A → B → Target         (length 3, two-hop ask)</pre>
+
+<h2>6. Ranking: four perspectives</h2>
+<p>From the same list of paths, the ranker picks four things. Each uses a different lens; the UI shows the default and offers the others.</p>
+
+<div class="mermaid">
+flowchart LR
+  P[All paths<br/>length 1..3]
+  ELIG{every hop<br/>strength ≥ 2?}
+  LAST{last hop ≥ 2<br/>and earlier ≥ 1?}
+
+  DEFAULT["default route<br/>sort by:<br/>1. weakest hop ↓<br/>2. fewer hops ↑<br/>3. independent collabs ↓<br/>4. most recent date ↓<br/>5. stable tiebreaker"]
+  CLOSE["closest_to_target<br/>last-hop strength ↓<br/>then default order"]
+  BACK["backup<br/>require different first connector<br/>prefer paths that don't share<br/>the default's projects"]
+  JEVP["best_shared_context<br/>only runs with a topic<br/>Jev scores each eligible path<br/>vs topic"]
+
+  P --> ELIG
+  P --> LAST
+  ELIG -- yes --> DEFAULT
+  ELIG -- yes --> BACK
+  ELIG -- yes --> JEVP
+  LAST -- yes --> CLOSE
+</div>
+
+<ul>
+  <li><strong>Default:</strong> weakest-link sort. Every hop must be ≥ 2, so the recommendation is at least team-overlap quality all the way through.</li>
+  <li><strong>Closest to target:</strong> relaxed on earlier hops (shared affiliation fine), but the last hop into the target has to be strong. Good when the target-side person is what really matters.</li>
+  <li><strong>Backup:</strong> same bar as default, but the first connector must differ. Prefers backups that don't reuse the default's supporting projects — so you get two genuinely independent asks.</li>
+  <li><strong>Best shared context (Jev):</strong> only runs when the query has a topic. Jev scores each eligible path as <em>directly_relevant / adjacent / unrelated / insufficient_evidence</em> and picks the top <em>directly_relevant</em>. It cannot elevate a path that isn't already default-eligible — it just reorders among eligibles.</li>
+</ul>
+
+<h3>6.1 Ranking contacts (not routes)</h3>
+<p>For the "People you know" column, <code>rankContacts</code> in <code>graph-live.ts</code> uses a different formula — tie strength, how many kinds of evidence back it, how many people they can reach that you can't, and the companies on their record (current roles matter most; well-known tech companies most of all).</p>
+<pre>score(contact) =
+    tieStrength * 2
+  + min(distinctSignalKinds, 3)
+  + reachBonus                     // -12 if zero researched outgoing edges
+  + companyScore * 1.5</pre>
+<p>The <code>-12</code> penalty for zero reach pushes dead-end contacts (we haven't researched their network yet) to the bottom, so unresearched people don't dominate the row.</p>
+
+<h3>6.2 Research gap</h3>
+<p>When no path is default-eligible but a handful of near-misses all fail on the same hop, the ranker emits <code>researchGap: { from, to, reason }</code>. The agent uses this to turn around and ask Autumn for more evidence on exactly that pair — closing the loop between search and collection.</p>
+
+<h2>7. Serving results to the UI</h2>
+<p><code>src/features/paths/graph-live.ts</code> adapts the ranker's raw output into a <code>PathResult</code>: the owner, the ranked contacts, the candidates, the routes + leads, the picks (default / closest / backup / context), per-hop ties, saved photos per person, and per-person "about" (current role, school, topics). It's shaped so the client components can render without a second round trip.</p>
+<ul>
+  <li><strong><code>PathColumns</code></strong> — the graph stage. Columns of people, routes drawn with hop-by-hop ink animation.</li>
+  <li><strong><code>PersonPanel</code></strong> — the right-side panel. Routes to this person, hop evidence, Path's reply.</li>
+  <li><strong><code>BrandDeals</code></strong> — the /brand view. Brand chips, who-you-know rows, paid creators, direct brand contacts.</li>
+  <li><strong><code>BrandSide</code></strong> — the /creators view. For one brand, the creators it paid and creators other brands paid.</li>
+</ul>
+
+<h2>8. What the pipeline does NOT do (yet)</h2>
+<ul>
+  <li><code>person_interests</code> is not folded into edge strength or Jev. Topics live in their own table and surface in the UI only.</li>
+  <li><code>role.team</code> matches don't yet get a strength bump over <code>role.company</code> matches. A <code>team_overlap</code> concept exists but isn't wired to a modifier.</li>
+  <li><code>public_recognition</code> direction isn't respected — one-way recognition still produces an undirected edge.</li>
+  <li>Contacts with zero researched outgoing edges are heavily downranked but still visible. Automatic "research their network" is a one-click feature behind a + button that isn't shipped yet.</li>
+</ul>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "neutral",
+    fontFamily: "-apple-system, BlinkMacSystemFont, Inter, Helvetica, Arial, sans-serif",
+    themeVariables: {
+      primaryColor: "#f4f2ff",
+      primaryBorderColor: "#6355ff",
+      lineColor: "#6355ff",
+      fontSize: "12px",
+    },
+  });
+</script>
+
+</body>
+</html>

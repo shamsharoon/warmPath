@@ -2,7 +2,7 @@ import type { Look } from "@/features/plaza/look";
 
 // Plaza prototype (flag only): looks generated from real headshots by
 // src/features/avatar/photo.ts, keyed by live person id (the profile URL's
-// last segment). Ali Shamsi is github.com/shambo2.
+// GitHub handle). Ali Shamsi is github.com/shambo2.
 export const SEEDED_LOOKS: Record<string, Look> = {
   shambo2: {
     "face": {

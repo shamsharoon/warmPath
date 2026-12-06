@@ -251,7 +251,7 @@ export default defineWorkflowTool({
       autumnTaskId: run.taskId,
       brands: mergeBrands(saved === null ? [] : upgradeSavedDeals(saved).brands, foundBrands),
     };
-    const saveErrors = await saveDeals(userId, resolved, deals);
+    const saveErrors = await saveDeals(userId, resolved, deals, foundBrands);
     return {
       creator: resolved,
       fromSaved: false,
@@ -397,7 +397,7 @@ async function* findNamedBrands(
       autumnTaskId: researched.taskId ?? saved?.autumnTaskId ?? "shared",
       brands: mergeBrands(savedBrands, added),
     };
-    saveErrors = await saveDeals(userId, resolved, deals);
+    saveErrors = await saveDeals(userId, resolved, deals, added);
   }
   const brands = pickBrands(added, named);
   const notFound: string[] = [];
@@ -446,7 +446,7 @@ async function* findNetworkBrands(
       [...cached, ...researched.brands],
     ),
   };
-  const saveErrors = await saveDeals(userId, resolved, deals);
+  const saveErrors = await saveDeals(userId, resolved, deals, [...cached, ...researched.brands]);
   return {
     creator: resolved,
     fromSaved: missing.length === 0,
@@ -553,88 +553,13 @@ async function saveDeals(
   userId: string,
   creator: ResolvedPerson | null,
   deals: SavedBrandDeals,
+  researched: BrandDeal[],
 ) {
   "use step";
-  const { DB_UTILS } = await import("@/features/research/db/dbUtils");
+  const { saveBrandPeople } = await import("@/features/research/save-brand-people");
   const { saveUserBrandDeals } = await import("@/features/auth/user-brand-deals");
-  const saveErrors: string[] = [];
-
-  const savedForUser = await saveUserBrandDeals(userId, deals);
-  if (savedForUser.err) {
-    saveErrors.push(savedForUser.val.message);
-  }
-
-  for (const deal of deals.brands) {
-    for (const post of deal.posts) {
-      if (post.creator.profileUrl === null) {
-        continue;
-      }
-      const savedCreatorPost = await DB_UTILS.savePersonInfo({
-        profileUrl: post.creator.profileUrl,
-        name: post.creator.name,
-        info: {
-          sponsored_post: {
-            brand: deal.brand,
-            url: post.url,
-            title: post.title,
-            platform: post.platform,
-            date: post.date,
-            disclosure: post.disclosure,
-            audience: post.creator.audience,
-          },
-        },
-      });
-      if (savedCreatorPost.err) {
-        saveErrors.push(savedCreatorPost.val.message);
-      }
-    }
-
-    if (deal.contact.profileUrl === null) {
-      continue;
-    }
-    const saved = await DB_UTILS.savePersonInfo({
-      profileUrl: deal.contact.profileUrl,
-      name: deal.contact.name,
-      info: {
-        brand_deal: contactInfo(deal, creator?.profileUrl ?? null),
-        ...linkedInFields(deal),
-      },
-    });
-    if (saved.err) {
-      saveErrors.push(saved.val.message);
-    }
-  }
+  const savedForUser = await saveUserBrandDeals(userId, deals, researched);
+  const saveErrors = await saveBrandPeople(researched, creator?.profileUrl ?? null);
+  if (savedForUser.err) saveErrors.unshift(savedForUser.val.message);
   return saveErrors;
-}
-
-// Brand research already found the contact on LinkedIn, so fill what
-// the avatar lookup (src/features/paths/linkedin-photos.ts) would ask
-// Autumn for, and mark it done so it doesn't start a second task.
-function linkedInFields(deal: BrandDeal): Record<string, unknown> {
-  const url = deal.contact.profileUrl;
-  if (url === null || !/linkedin\.com\/in\//i.test(url) || deal.contact.name === null) {
-    return {};
-  }
-  const now = new Date().toISOString();
-  const fields: Record<string, unknown> = {
-    linkedin_url: url.toLowerCase(),
-    linkedin_name: deal.contact.name,
-    linkedin_lookup_at: now,
-    linkedin_name_checked_at: now,
-  };
-  const photo = deal.contact.photoUrl;
-  if (photo && /^https:\/\//.test(photo)) {
-    fields.autumn_photo_url = photo;
-  }
-  return fields;
-}
-
-function contactInfo(deal: BrandDeal, creatorUrl: string | null) {
-  return {
-    brand: deal.brand,
-    brandUrl: deal.brandUrl,
-    role: deal.contact.role,
-    creatorProgramUrl: deal.creatorProgramUrl,
-    foundFor: creatorUrl,
-  };
 }

@@ -1,6 +1,6 @@
 import { gateway, generateSpeech, transcribe as transcribeAudio } from "ai";
 import { Err, Ok, type Result } from "ts-results";
-import { serverEnv } from "@/lib/server-env";
+import { canUseAiGateway } from "@/lib/server-env";
 import { VOICES, type VoiceKey } from "./voices";
 
 // Server only. The practice room's voice and ears through Vercel AI Gateway,
@@ -12,7 +12,7 @@ import { VOICES, type VoiceKey } from "./voices";
 const STT_MODELS = ["openai/gpt-4o-mini-transcribe", "openai/gpt-4o-transcribe"];
 
 export function voiceEnabled() {
-  return Boolean(serverEnv.AI_GATEWAY_API_KEY || serverEnv.VERCEL_OIDC_TOKEN || serverEnv.VERCEL);
+  return canUseAiGateway();
 }
 
 async function say(text: string, key: VoiceKey, abortSignal?: AbortSignal) {

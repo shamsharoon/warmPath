@@ -19,6 +19,8 @@ export type BrandDealsOutput = {
   niche: string | null;
   brands: BrandDeal[];
   fromSaved?: boolean;
+  notFound?: string[];
+  timedOut?: boolean;
 };
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
@@ -312,6 +314,7 @@ function CreatorRow({
           {post.title ? (
             <p className="line-clamp-1 text-[12px] text-foreground/55">{post.title}</p>
           ) : null}
+          {post.disclosure ? <q className="line-clamp-2 text-xs text-muted-foreground">{post.disclosure}</q> : null}
         </div>
         {pay ? (
           <div className="flex flex-col items-end whitespace-nowrap" title={pay.basis}>
@@ -323,9 +326,9 @@ function CreatorRow({
         )}
         <button
           type="button"
-          disabled={busy || !creator.name}
+          disabled={busy || (!creator.name && !creator.profileUrl)}
           onClick={onIntro}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-[13px] font-medium text-brand-foreground shadow-sm transition-[opacity,transform,background-color] duration-150 hover:bg-brand/90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
+          className="col-start-2 inline-flex shrink-0 cursor-pointer items-center gap-1.5 justify-self-start rounded-full bg-brand px-4 py-2 text-[13px] font-medium text-brand-foreground shadow-sm transition-[opacity,transform,background-color] duration-150 hover:bg-brand/90 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:col-auto"
         >
           <RouteIcon className="size-3.5" />
           Ask for an intro
@@ -407,7 +410,7 @@ function PitchRow({ deal, busy, onPitch }: { deal: BrandDeal; busy: boolean; onP
   const contact = deal.contact;
   const program = brandProgram(deal.brand);
   return (
-    <li className="flex items-center gap-3 py-2.5">
+    <li className="flex flex-wrap items-center gap-3 py-2.5">
       <BrandLogo brand={brand} url={deal.brandUrl} />
       <p className="w-28 shrink-0 truncate text-[13px] font-medium">{brand}</p>
       <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -638,10 +641,16 @@ export function BrandDeals({
   output,
   busy,
   onSend,
+  onCheckCreator,
+  onDraftAsk,
+  onDraftPitch,
 }: {
   output: BrandDealsOutput;
   busy: boolean;
   onSend: (message: string) => void;
+  onCheckCreator?: (creator: SponsoredPost["creator"]) => void;
+  onDraftAsk?: (route: BrandRoute) => void;
+  onDraftPitch?: (deal: BrandDeal) => void;
 }) {
   // null shows every brand.
   const [brandFilter, setBrandFilter] = useState<number | null>(null);
@@ -706,14 +715,35 @@ export function BrandDeals({
 
   function askIntro(row: Row) {
     const creator = row.post.creator;
-    const who = creator.profileUrl ? `${creator.name} (${creator.profileUrl})` : creator.name;
+    if (onCheckCreator) return onCheckCreator(creator);
+    const who = creator.name && creator.profileUrl ? `${creator.name} (${creator.profileUrl})` : creator.name ?? creator.profileUrl;
     onSend(
       `Find me a warm route to ${who}. They made a sponsored post for ${row.deal.brand}, and I'd like them to introduce me to ${row.deal.brand}.`,
     );
   }
 
+  if (!output.brands.length) {
+    return (
+      <div className="min-h-0 overflow-y-auto px-4 py-5 sm:px-6">
+        <div className="max-w-lg rounded-2xl border bg-card p-5">
+          <h2 className="font-semibold">No sourced brand deals found</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {output.timedOut
+              ? "Research stopped before finding a complete result. Try one brand at a time."
+              : output.notFound?.length
+                ? `Research found no complete result for ${output.notFound.join(", ")}.`
+                : "Try a specific brand or describe the kind of content you make."}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-1 pb-6">
+    <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pt-3 pb-6 sm:px-6">
+      {output.notFound?.length ? (
+        <p className="text-sm text-muted-foreground">Still needs research: {output.notFound.join(", ")}.</p>
+      ) : null}
       <div className="flex shrink-0 flex-wrap gap-1.5">
         <BrandChip label="All" deal={null} on={brandFilter === null} onClick={() => setBrandFilter(null)} />
         {output.brands.map((deal, index) => (
@@ -742,7 +772,7 @@ export function BrandDeals({
                 key={group[0].brand}
                 routes={group}
                 busy={busy}
-                onAsk={(route) => onSend(askForRoute(route))}
+                onAsk={(route) => onDraftAsk ? onDraftAsk(route) : onSend(askForRoute(route))}
               />
             ))}
             {rows.map((row) => (
@@ -770,9 +800,7 @@ export function BrandDeals({
               key={`${deal.brand}-${index}`}
               deal={deal}
               busy={busy}
-              onPitch={() =>
-                onSend(`Draft my pitch to ${deal.contact.name ?? deal.brand} at ${deal.brand}.`)
-              }
+              onPitch={() => onDraftPitch ? onDraftPitch(deal) : onSend(`Draft my pitch to ${deal.contact.name ?? deal.brand} at ${deal.brand}.`)}
             />
           ))}
         </ul>

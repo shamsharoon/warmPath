@@ -1,3 +1,4 @@
+import type { Search } from "@/features/paths/graph";
 import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
 import { previewColumns, researching, researchWithProgress } from "../lib/autumn-run";
@@ -49,11 +50,18 @@ export default defineWorkflowTool({
     const target = yield* resolvePersonWithProgress(input.target, ctx.abortSignal);
     const requester = await requesterLookup;
     const topic = input.topic ?? null;
+    const search: Search = {
+      networkId: "personal",
+      targetId: target.profileUrl,
+      targetName: target.name ?? input.target.name,
+      topic: input.topic,
+      excluded: [],
+    };
 
     if (!input.refresh) {
       const saved = await rankSaved(requester, target, topic);
       if (saved !== null && saved.default !== null) {
-        return { requester, target, fromSaved: true, ...saved };
+        return { requester, target, fromSaved: true, search, ...saved };
       }
     }
 
@@ -72,6 +80,7 @@ export default defineWorkflowTool({
       requester,
       target,
       fromSaved: false,
+      search,
       autumnTaskId: run.taskId,
       creditsUsed: run.creditsUsed,
       rowsFound: run.rows.length,

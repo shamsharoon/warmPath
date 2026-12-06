@@ -50,6 +50,7 @@ export type Candidate = {
 export type Search = {
   networkId: string;
   targetId?: string;
+  targetName?: string;
   goal?: string;
   topic?: string;
   excluded: string[];

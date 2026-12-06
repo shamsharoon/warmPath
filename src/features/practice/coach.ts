@@ -108,6 +108,7 @@ export function streamPersonaReply(
   context: PracticeContext,
   persona: Persona,
   turns: Turn[],
+  abortSignal?: AbortSignal,
 ) {
   const instructions = [
     ROLEPLAY_RULES,
@@ -136,6 +137,7 @@ export function streamPersonaReply(
       })),
     ],
     maxOutputTokens: 200,
+    abortSignal,
   });
 }
 
@@ -170,4 +172,32 @@ export async function coachFeedback(
   } catch (cause) {
     return Err(cause instanceof Error ? cause : new Error("Feedback failed.", { cause }));
   }
+}
+
+export function guidedReply(context: PracticeContext, turns: Turn[]): string {
+  const replies = turns.filter((turn) => turn.role === "persona").length;
+  const target = context.target?.name ?? "them";
+  if (!replies) {
+    return context.scenario === "ask_intro"
+      ? `[thinking] What would you like ${target} to help with? Give me one specific thing I can pass along.`
+      : "[thinking] What would you like me to help with? Give me one specific next step.";
+  }
+  return "[neutral] Give me a short version I can forward, with enough context for the other person to decide.";
+}
+
+export function guidedFeedback(context: PracticeContext, turns: Turn[]): Feedback {
+  const first = context.person.name.split(" ")[0];
+  const userTurns = turns.filter((turn) => turn.role === "user" && turn.text.trim());
+  const subject = context.topic ? ` about ${context.topic}` : "";
+  const target = context.target?.name ?? "them";
+  const request = context.scenario === "ask_intro"
+    ? `Would you be comfortable introducing me to ${target} for a quick conversation${subject}?`
+    : `Would you be open to a quick conversation${subject}?`;
+  return {
+    score: null,
+    verdict: "Guided feedback is available while live scoring is offline.",
+    landed: userTurns.length ? ["You tried the ask out loud or in writing."] : [],
+    fix: ["Name one specific thing you need.", "Give the other person a reason to help.", "Make it easy to decline."],
+    betterAsk: `Hi ${first}, ${request} I can send a short note with more context. No pressure if now isn't a good time.`,
+  };
 }

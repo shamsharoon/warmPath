@@ -1,5 +1,5 @@
 import { Err, Ok, type Result } from "ts-results";
-import type { SavedBrandDeals } from "@/features/autumn/brand-deals-brief";
+import { upgradeSavedDeals, type BrandDeal, type SavedBrandDeals } from "@/features/autumn/brand-deals-brief";
 import { DBError, type NotConnectedError } from "@/lib/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -34,16 +34,37 @@ export async function getUserBrandDeals(
 export async function saveUserBrandDeals(
   userId: string,
   deals: SavedBrandDeals,
+  researched: BrandDeal[],
 ): Promise<Result<SavedBrandDeals, Failure>> {
   const client = createAdminClient();
-  if (client.err) {
-    return Err(client.val);
+  if (client.err) return Err(client.val);
+  const db = client.val;
+  const brandKey = (brand: BrandDeal) => (brand.brand ?? brand.brandUrl ?? "").trim().toLowerCase();
+
+  // A named search and the network search can finish together. Retry if the
+  // saved list changed, so each update keeps the other search's brands.
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const row = await db.from("user_brand_deals").select("deals, updated_at").eq("user_id", userId).maybeSingle();
+    if (row.error) return Err(new DBError(row.error, "Could not read your brand deals before saving."));
+    const existing = row.data?.deals as SavedBrandDeals | undefined;
+    const current = existing && Array.isArray(existing.brands) ? upgradeSavedDeals(existing) : null;
+    const otherBrands = new Map<string, BrandDeal>();
+    for (const brand of [...deals.brands, ...(current?.brands ?? [])]) otherBrands.set(brandKey(brand), brand);
+    for (const brand of researched) otherBrands.delete(brandKey(brand));
+    const merged: SavedBrandDeals = {
+      ...deals,
+      source: deals.source ?? current?.source,
+      niche: deals.niche ?? current?.niche ?? null,
+      brands: [...researched, ...otherBrands.values()],
+    };
+    const previous = row.data?.updated_at;
+    const updatedAt = new Date(Math.max(Date.now(), previous ? Date.parse(previous) + 1 : 0)).toISOString();
+    const mutation = previous
+      ? db.from("user_brand_deals").update({ deals: merged, updated_at: updatedAt }).eq("user_id", userId).eq("updated_at", previous)
+      : db.from("user_brand_deals").upsert({ user_id: userId, deals: merged, updated_at: updatedAt }, { onConflict: "user_id", ignoreDuplicates: true });
+    const saved = await mutation.select("user_id");
+    if (saved.error) return Err(new DBError(saved.error, "Could not save your brand deals."));
+    if (saved.data.length) return Ok(merged);
   }
-  const saved = await client.val
-    .from("user_brand_deals")
-    .upsert({ user_id: userId, deals, updated_at: new Date().toISOString() });
-  if (saved.error) {
-    return Err(new DBError(saved.error, "Could not save your brand deals."));
-  }
-  return Ok(deals);
+  return Err(new DBError(null, "Other brand searches finished at the same time. Your results could not be saved."));
 }
