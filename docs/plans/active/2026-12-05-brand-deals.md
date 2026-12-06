@@ -23,6 +23,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 
 ## Decision Log
 
+- 2026-12-05: Brands come from the user's network (Shams): the companies people they know (or friends of friends) work or worked at, minus schools, government and clubs, current colleagues first, up to 10. Research only checks which pay creators. Saves are marked `source: network`; older saves research again. With no network, it falls back to niche discovery.
+
 - 2026-12-05: Removed the hardcoded brand deals and `NEXT_PUBLIC_MOCK_BRAND_DEALS` (Shams). The button runs find_brand_deals again, which reuses saved deals for free.
 
 - 2026-12-05: One list, "Who can get you in": people you know first (tagged You know them / Friend of a friend), then the creators each brand paid, same columns (Shams). Dropped the brand count and the "Matched to what you make" line.
@@ -57,6 +59,8 @@ Help creators get brand deals. A creator says what they make ("running content, 
 - 2026-12-05: Reuse `get_warm_lead` for the route to the partnerships contact instead of a new route search.
 
 ## Surprises
+
+- Shams's own login ran niche research (task `892a2ffcffb34aec`): Hostinger and Warp, 2 posts, no one in his network at either. That's what led to network-first brands.
 
 - The eve agent in `pnpm dev` keeps the tool code it started with. After moving deals to the table, it still read and wrote app_metadata, found nothing, and ran fresh research (task `8175c16d94fd4476`, 62 credits) that bloated the cookie again. Restart `pnpm dev` after changing agent tools or what they import.
 - One Instagram reel Autumn found (`DeUURhjtTQr`) shows "may have been removed" in the embed; another reel plays fine.

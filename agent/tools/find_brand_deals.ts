@@ -5,25 +5,31 @@ import {
   BRAND_DEAL_COLUMNS,
   brandDealsFromRawRows,
   buildBrandDealPrompt,
+  buildNetworkBrandPrompt,
+  NETWORK_POSTS_PER_BRAND,
   POSTS_PER_BRAND,
   upgradeSavedDeals,
   type BrandDeal,
   type SavedBrandDeals,
 } from "@/features/autumn/brand-deals-brief";
 import { runAutumnTask } from "../lib/autumn-run";
-import { meOrSignedIn, signedInUserId } from "../lib/me";
+import { meOrSignedIn, signedInUser, signedInUserId } from "../lib/me";
 import { resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 
-// Finds brands that pay creators like the user, with real sponsored posts
-// and the creators who made them. Those creators are the warm way in: one
-// who already got paid can introduce the user or name the right person,
-// so the next step is get_warm_lead to a creator.
+// Finds brand deals the user can actually get into. The brands come from
+// their network: the companies people they know work or worked at.
+// Research checks which of those pay creators, with real sponsored posts,
+// the creator program and the partnerships contact. The stage then shows
+// the person the user knows there first. With no network yet, it falls
+// back to brands that sponsor the user's niche.
 // Saved deals are reused, so asking again costs nothing.
+
+const MAX_NETWORK_BRANDS = 10;
 
 export default defineWorkflowTool({
   description:
-    "Find brand deals for the signed-in user, who is the creator: brands that recently paid creators in the same niche, with up to three real sponsored posts each and the creators who made them, plus the brand's creator program and partnerships contact. Uses the deals saved on this login when there are some (free). Otherwise researches with Autumn (several minutes, about 120 credits) and saves them. Afterwards, offer get_warm_lead from the user to one of the paid creators: a creator who worked with the brand is a warmer way in than a cold message to the brand.",
+    "Find brand deals for the signed-in user, who is the creator. The brands come from their network: companies people they know work or worked at, checked for paying creators, with real sponsored posts, the creator program and the partnerships contact. The stage shows who the user knows at each brand. Uses the deals saved on this login when there are some (free). Otherwise researches with Autumn (several minutes, about 120 credits) and saves them. Afterwards, offer to draft the ask to the person they know at the brand.",
   inputSchema: z.object({
     me: personInputSchema
       .optional()
@@ -59,31 +65,42 @@ export default defineWorkflowTool({
 
     if (!refresh) {
       const saved = await loadSaved(userId);
-      if (saved !== null) {
+      // Saves from before brands came from the network (no source) are
+      // researched again.
+      if (saved !== null && saved.source !== undefined) {
         return { fromSaved: true, ...upgradeSavedDeals(saved) };
       }
     }
 
     // Who the user is comes from their /profile, like route search.
     const resolved = await resolvePerson(meOrSignedIn(ctx, me), ctx.abortSignal);
+    const requesterUrl = signedInUser(ctx)?.profileUrl ?? resolved.profileUrl;
+    const companies = (await loadNetworkCompanies(requesterUrl)).slice(0, MAX_NETWORK_BRANDS);
 
-    const run = await runAutumnTask(
-      {
-        prompt: buildBrandDealPrompt({
+    const fromNetwork = companies.length > 0;
+    const prompt = fromNetwork
+      ? buildNetworkBrandPrompt({ creator: resolved, companies: companies.map((entry) => entry.company) })
+      : buildBrandDealPrompt({
           creator: { ...resolved, hint: me?.hint ?? null },
           niche: niche ?? null,
           audience: audience ?? null,
           maxBrands,
-        }),
+        });
+    const run = await runAutumnTask(
+      {
+        prompt,
         schema: BRAND_DEAL_COLUMNS,
         schemaOrder: BRAND_DEAL_COLUMN_NAMES,
-        targetCount: maxBrands * POSTS_PER_BRAND,
+        targetCount: fromNetwork
+          ? companies.length * NETWORK_POSTS_PER_BRAND
+          : maxBrands * POSTS_PER_BRAND,
       },
       ctx.abortSignal,
     );
 
     const found = brandDealsFromRawRows(run.rows.map((row) => row.raw));
     const deals: SavedBrandDeals = {
+      source: fromNetwork ? "network" : "niche",
       niche: niche ?? found.niche,
       autumnTaskId: run.taskId,
       brands: await withYouTubeDetails(found.brands),
@@ -103,6 +120,12 @@ async function withYouTubeDetails(brands: BrandDeal[]) {
   "use step";
   const { addYouTubeDetails } = await import("@/features/autumn/youtube-videos");
   return addYouTubeDetails(brands);
+}
+
+async function loadNetworkCompanies(requesterUrl: string) {
+  "use step";
+  const { networkCompanies } = await import("@/features/paths/brand-routes");
+  return networkCompanies(requesterUrl);
 }
 
 async function loadSaved(userId: string): Promise<SavedBrandDeals | null> {

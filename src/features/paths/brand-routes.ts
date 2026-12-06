@@ -171,3 +171,64 @@ export async function findBrandRoutes(
   });
   return routes;
 }
+
+// Employers that don't sponsor creators. Skipped before research so no
+// credits go on them.
+const NOT_A_BRAND =
+  /universit|college|school|gouvernement|government|election|club|corporation of the|city of|town of|institute|racing|rocketry|superintendent|health|wonderland/i;
+
+export type NetworkCompany = {
+  company: string;
+  // Who you know there, current staff first.
+  people: { name: string; current: boolean; friendOfFriend: boolean }[];
+};
+
+// The companies people you know (or their contacts) work or worked at:
+// the brands worth checking for creator deals. Saved data only.
+export async function networkCompanies(requesterUrl: string): Promise<NetworkCompany[]> {
+  const graph = await loadGraphFromSupabase(requesterUrl);
+  const network = networkOf(graph);
+  const urls = [...network.keys()];
+  if (urls.length === 0) return [];
+
+  const client = createAdminClient();
+  if (client.err) throw client.val;
+  const roles = await client.val
+    .from("person_roles")
+    .select("profile_url, company, role, start_date, end_date")
+    .in("profile_url", urls)
+    .returns<RoleRow[]>();
+  if (roles.error) throw roles.error;
+
+  const byCompany = new Map<string, NetworkCompany>();
+  for (const role of roles.data ?? []) {
+    if (NOT_A_BRAND.test(role.company)) continue;
+    const key = nameKey(role.company);
+    let entry = byCompany.get(key);
+    if (!entry) {
+      entry = { company: role.company, people: [] };
+      byCompany.set(key, entry);
+    }
+    const name = personOf(graph, role.profile_url).name;
+    const current = role.end_date === null;
+    const seen = entry.people.find((person) => person.name === name);
+    if (seen) {
+      seen.current = seen.current || current;
+      continue;
+    }
+    entry.people.push({ name, current, friendOfFriend: network.get(role.profile_url) !== null });
+  }
+
+  // Companies where someone you know directly still works come first.
+  function score(entry: NetworkCompany): number {
+    let best = 0;
+    for (const person of entry.people) {
+      const value = (person.current ? 2 : 0) + (person.friendOfFriend ? 0 : 1);
+      if (value > best) best = value;
+    }
+    return best;
+  }
+  const companies = [...byCompany.values()];
+  companies.sort((a, b) => score(b) - score(a) || a.company.localeCompare(b.company));
+  return companies;
+}

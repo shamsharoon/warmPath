@@ -101,6 +101,31 @@ export function buildBrandDealPrompt(input: BrandDealBriefInput): string {
   return lines.join("\n");
 }
 
+// Brands from the user's own network: the companies people they know work
+// or worked at. Research only checks which of these pay creators, so every
+// brand found comes with someone the user can ask.
+export const NETWORK_POSTS_PER_BRAND = 2;
+
+export function buildNetworkBrandPrompt(input: {
+  creator: { name: string | null; profileUrl: string | null };
+  companies: string[];
+}): string {
+  const { creator, companies } = input;
+  let who = creator.name ?? creator.profileUrl ?? "unknown";
+  if (creator.name && creator.profileUrl) {
+    who = `${creator.name} (${creator.profileUrl})`;
+  }
+  return [
+    `The user is a creator: ${who}. First work out what content they make from their public profiles and posts.`,
+    `Only consider these companies, where people the user knows work or worked: ${companies.join("; ")}.`,
+    "For each one that has paid creators or influencers for sponsored content in the last two years (YouTube, TikTok, Instagram, X, LinkedIn, newsletters, podcasts), find its creator, ambassador, affiliate or influencer program and the person who runs creator or influencer partnerships there.",
+    `For each such company, find up to ${NETWORK_POSTS_PER_BRAND} real sponsored posts by different creators, one row per post. Prefer creators in or near the user's niche.`,
+    "Look for disclosed paid posts: Instagram and TikTok 'Paid partnership' labels, YouTube 'Includes paid promotion' and 'sponsored by' mentions, and #ad.",
+    "Skip companies with no evidence of paying creators. Put the company name in brand_name exactly as written in the list above.",
+    "Do not rank anything.",
+  ].join("\n");
+}
+
 export type SponsoredPost = {
   url: string | null;
   title: string | null;
@@ -131,6 +156,9 @@ export type BrandDeal = {
 
 // Saved on the user's people row as info.brand_deals.
 export type SavedBrandDeals = {
+  // "network": brands from companies people the user knows work at.
+  // "niche": brands found by what the user makes. Missing on old saves.
+  source?: "network" | "niche";
   niche: string | null;
   autumnTaskId: string;
   brands: BrandDeal[];
