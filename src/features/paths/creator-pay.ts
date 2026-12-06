@@ -2,7 +2,7 @@
 // Sources and caveats: docs/research/creator-pay.md. These are typical
 // market rates, not what a brand actually paid.
 
-export type TypicalPay = { text: string; basis: string };
+export type TypicalPay = { text: string; basis: string; followers: string };
 
 // "67.7K Followers" → 67700. Null when there's no number.
 export function followers(audience: string | null): number | null {
@@ -38,26 +38,30 @@ const BY_TIER: Record<string, Record<Tier, string>> = {
   TikTok: { nano: "~$225", micro: "~$200", macro: "$1K–$10K", mega: "$10K+" },
   Instagram: { nano: "~$100", micro: "~$450", macro: "$1K–$10K", mega: "$10K+" },
   YouTube: { nano: "~$110", micro: "~$600", macro: "$1K–$10K", mega: "$10K+" },
-  other: { nano: "$25–$500", micro: "$100–$1.5K", macro: "$1K–$10K", mega: "$10K+" },
 };
 
-// Overall medians per platform, for when the follower count is missing.
-const BY_PLATFORM: Record<string, string> = {
-  TikTok: "~$450",
-  Instagram: "~$450",
-  YouTube: "~$600",
-  other: "~$220",
-};
-
-export function typicalPay(platform: string | null, audience: string | null): TypicalPay {
-  const key = platform && BY_TIER[platform] ? platform : "other";
-  const name = key === "other" ? "creator" : key;
+// Null unless we know the platform and the creator's follower count: a
+// flat "any size" number would show the same price for everyone.
+export function typicalPay(platform: string | null, audience: string | null): TypicalPay | null {
+  if (!platform || !BY_TIER[platform]) return null;
   const count = followers(audience);
-  if (count === null) {
-    return { text: BY_PLATFORM[key], basis: `Typical ${name} sponsored post, any size` };
-  }
+  if (count === null) return null;
   const tier = tierOf(count);
-  return { text: BY_TIER[key][tier], basis: `Typical ${name} sponsored post, ${TIER_LABEL[tier]}` };
+  return {
+    text: BY_TIER[platform][tier],
+    basis: `Typical ${platform} sponsored post, ${TIER_LABEL[tier]}`,
+    followers: compact(count),
+  };
+}
+
+function compact(count: number): string {
+  if (count >= 1_000_000) return `${trim(count / 1_000_000)}M`;
+  if (count >= 1_000) return `${trim(count / 1_000)}K`;
+  return String(count);
+}
+
+function trim(value: number): string {
+  return value.toFixed(1).replace(/\.0$/, "");
 }
 
 // Public affiliate or referral terms per brand. Sponsored-post fees are

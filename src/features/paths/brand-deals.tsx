@@ -313,10 +313,14 @@ function CreatorRow({
             <p className="line-clamp-1 text-[12px] text-foreground/55">{post.title}</p>
           ) : null}
         </div>
-        <div className="flex flex-col items-end whitespace-nowrap" title={pay.basis}>
-          <span className="text-[13px] font-medium tabular-nums">{pay.text}</span>
-          <span className="text-[11px] text-foreground/45">typical per post</span>
-        </div>
+        {pay ? (
+          <div className="flex flex-col items-end whitespace-nowrap" title={pay.basis}>
+            <span className="text-[13px] font-medium tabular-nums">{pay.text}</span>
+            <span className="text-[11px] text-foreground/45">typical at {pay.followers} followers</span>
+          </div>
+        ) : (
+          <div />
+        )}
         <button
           type="button"
           disabled={busy || !creator.name}
