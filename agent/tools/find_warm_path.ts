@@ -73,7 +73,9 @@ export default defineTool({
     if (target && !company) {
       const found = await findPerson(target);
       if (!found) {
-        throw new Error(`No one named "${target}" in the saved graph.`);
+        throw new Error(
+          `No one named "${target}" in the saved graph. They are outside the user's saved network: call get_warm_lead with them as the target to research a route.`,
+        );
       }
       targetId = found.id;
     }

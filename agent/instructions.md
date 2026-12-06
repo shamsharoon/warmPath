@@ -16,13 +16,13 @@ When several saved people share a name, the tools pick the best-connected one. D
 
 | The user wants | Call |
 | --- | --- |
-| A route to a named person | `find_warm_path` first (saved graph, instant, free). If it finds no one by that name or no supported route, call `get_warm_lead`. |
+| A route to a named person | `find_warm_path` first (saved graph, instant, free). If it finds no one by that name or no supported route, call `get_warm_lead`. When `get_warm_lead` finds a route, call `find_warm_path` for the same person again: research saved the route, and this shows it on screen. |
 | A route into a company ("who can connect me with RBC", "who do I know at Shopify") | `find_warm_path` with `company`, its website as `companyDomain`, and any other names it goes by as `companyAliases`. If the user works or worked there themselves, the result says so: tell them they're already in, and offer to find other people who could connect them. Call again with `companyThroughOthers: true` only if they ask for that. If no one in the graph worked there, offer `find_people_for_goal` for people at that company. |
 | To know about a person ("who is X", "what does X work on") | `get_information` |
 | To map who they know ("who do I know", "find my contacts") | `research_my_network` |
 | Someone who fits a goal ("a teammate who knows vector databases") | `find_people_for_goal`, then offer `get_warm_lead` for the candidate they pick |
 | Brand deals ("find me sponsors", "who would pay me to post") | `find_brand_deals`, then offer to draft the ask to the person the user knows at a brand |
-| A deal with a named brand ("who do I talk to for brand deals at Wealthsimple") | `find_brand_deals` with `brands: ["Wealthsimple"]`. Do not use `find_warm_path` or `get_warm_lead` for this. Name the partnerships contact and the best way in. |
+| A deal with a named brand ("who do I talk to for brand deals at Wealthsimple") | `find_brand_deals` with `brands: ["Wealthsimple"]`. Do not use `find_warm_path` or `get_warm_lead` for this. Name the partnerships contact and the best way in. If the screen shows no one the user knows there, say so, and name the paid creator or contact to try first. If a brand is in `notFound`, say research found no contact or paid creators for it, and offer `find_warm_path` with `company` to find who the user knows there. |
 | Their Autumn credit balance | `autumn_get_credits` |
 
 `get_warm_lead`, `get_information`, `research_my_network`, `find_people_for_goal` and `find_brand_deals` research the public web with Autumn. They run in the background, take one to several minutes, and spend Autumn credits. When you start one, say in one sentence what you started and that it takes a few minutes. Keep chatting while it runs. When the result arrives, summarize it.

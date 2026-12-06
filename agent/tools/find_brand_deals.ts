@@ -24,7 +24,9 @@ import { personInputSchema } from "../lib/schemas";
 // the creator program and the partnerships contact. The stage then shows
 // the person the user knows there first. With no network yet, it falls
 // back to brands that sponsor the user's niche.
-// Saved deals are reused, so asking again costs nothing.
+// Saved deals are reused, so asking again costs nothing. Research is also
+// shared between users (table brand_research): a brand anyone researched
+// before is not researched again.
 
 const MAX_NETWORK_BRANDS = 8;
 
@@ -51,6 +53,51 @@ function mergeBrands(saved: BrandDeal[], found: BrandDeal[]): BrandDeal[] {
     }
   }
   return merged;
+}
+
+// Pairs each researched name with the brand Autumn returned for it, or
+// null when it returned none. Autumn sometimes writes a name slightly
+// differently ("Wealthsimple Inc."): with one name left and one brand
+// left, they are paired. Other brands it returned keep their own name.
+function pairFound(names: string[], found: BrandDeal[]): { name: string; deal: BrandDeal | null }[] {
+  const pairs: { name: string; deal: BrandDeal | null }[] = [];
+  const used = new Set<BrandDeal>();
+  const unpaired: string[] = [];
+  for (const name of names) {
+    let match: BrandDeal | null = null;
+    for (const deal of found) {
+      if (!used.has(deal) && sameBrand(deal.brand, name)) {
+        match = deal;
+        break;
+      }
+    }
+    if (match === null) {
+      unpaired.push(name);
+      continue;
+    }
+    used.add(match);
+    pairs.push({ name, deal: match });
+  }
+  const leftover: BrandDeal[] = [];
+  for (const deal of found) {
+    if (!used.has(deal)) {
+      leftover.push(deal);
+    }
+  }
+  if (unpaired.length === 1 && leftover.length === 1) {
+    leftover[0].brand = unpaired[0];
+    pairs.push({ name: unpaired[0], deal: leftover[0] });
+    return pairs;
+  }
+  for (const name of unpaired) {
+    pairs.push({ name, deal: null });
+  }
+  for (const deal of leftover) {
+    if (deal.brand !== null) {
+      pairs.push({ name: deal.brand, deal });
+    }
+  }
+  return pairs;
 }
 
 // Saved brands that match the names, in the order they were named.
@@ -129,9 +176,10 @@ export default defineWorkflowTool({
     const companies = await pickNetworkBrands(requesterUrl);
 
     const fromNetwork = companies.length > 0;
-    const prompt = fromNetwork
-      ? buildNetworkBrandPrompt({ creator: resolved, companies })
-      : buildBrandDealPrompt({
+    if (fromNetwork) {
+      return findNetworkBrands(userId, companies, refresh, saved, resolved, ctx);
+    }
+    const prompt = buildBrandDealPrompt({
           creator: { ...resolved, hint: me?.hint ?? null },
           niche: niche ?? null,
           audience: audience ?? null,
@@ -142,17 +190,16 @@ export default defineWorkflowTool({
         prompt,
         schema: BRAND_DEAL_COLUMNS,
         schemaOrder: BRAND_DEAL_COLUMN_NAMES,
-        targetCount: fromNetwork
-          ? companies.length * NETWORK_POSTS_PER_BRAND
-          : maxBrands * POSTS_PER_BRAND,
+        targetCount: maxBrands * POSTS_PER_BRAND,
       },
       ctx.abortSignal,
     );
 
     const found = brandDealsFromRawRows(run.rows.map((row) => row.raw));
     const foundBrands = await withYouTubeDetails(found.brands);
+    await saveShared(pairFound([], foundBrands), run.taskId);
     const deals: SavedBrandDeals = {
-      source: fromNetwork ? "network" : "niche",
+      source: "niche",
       niche: niche ?? found.niche,
       autumnTaskId: run.taskId,
       brands: mergeBrands(saved === null ? [] : upgradeSavedDeals(saved).brands, foundBrands),
@@ -170,9 +217,75 @@ export default defineWorkflowTool({
 
 type TaskContext = Parameters<typeof meOrSignedIn>[0] & { abortSignal: AbortSignal };
 
-// Brands the user named in chat. Saved brands with those names answer for
-// free. The rest are researched and added to the saved list, so the
-// brand deals page keeps them too.
+type Shared = Record<string, BrandDeal | null>;
+
+// Names with no saved research: not on the user's list and, unless
+// refreshing, not in the shared table either.
+function stillMissing(names: string[], own: BrandDeal[], shared: Shared, refresh: boolean): string[] {
+  const missing: string[] = [];
+  for (const name of names) {
+    if (refresh) {
+      missing.push(name);
+      continue;
+    }
+    if (hasBrand(own, name) || brandKeyOf(name) in shared) {
+      continue;
+    }
+    missing.push(name);
+  }
+  return missing;
+}
+
+function brandKeyOf(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+// Shared research for these names that the user doesn't have yet.
+function fromShared(names: string[], own: BrandDeal[], shared: Shared): BrandDeal[] {
+  const deals: BrandDeal[] = [];
+  for (const name of names) {
+    const deal = shared[brandKeyOf(name)];
+    if (deal && !hasBrand(own, name)) {
+      deals.push(deal);
+    }
+  }
+  return deals;
+}
+
+type Researched = { taskId: string | null; creditsUsed: number; niche: string | null; brands: BrandDeal[] };
+
+// Researches the names with Autumn and saves each to the shared table,
+// including the ones that came back empty, so no one pays for them twice.
+async function research(names: string[], prompt: string, postsPerBrand: number, ctx: TaskContext): Promise<Researched> {
+  if (names.length === 0) {
+    return { taskId: null, creditsUsed: 0, niche: null, brands: [] };
+  }
+  const run = await runAutumnTask(
+    {
+      prompt,
+      schema: BRAND_DEAL_COLUMNS,
+      schemaOrder: BRAND_DEAL_COLUMN_NAMES,
+      targetCount: names.length * postsPerBrand,
+    },
+    ctx.abortSignal,
+  );
+  const found = brandDealsFromRawRows(run.rows.map((row) => row.raw));
+  const brands = await withYouTubeDetails(found.brands);
+  const pairs = pairFound(names, brands);
+  await saveShared(pairs, run.taskId);
+  const kept: BrandDeal[] = [];
+  for (const pair of pairs) {
+    if (pair.deal !== null) {
+      kept.push(pair.deal);
+    }
+  }
+  return { taskId: run.taskId, creditsUsed: run.creditsUsed, niche: found.niche, brands: kept };
+}
+
+// Brands the user named in chat. The user's own list, then the shared
+// table, answer for free. Only brands no one researched go to Autumn.
+// Everything found is added to the user's list, so the brand deals page
+// keeps it too.
 async function findNamedBrands(
   userId: string,
   named: string[],
@@ -181,57 +294,105 @@ async function findNamedBrands(
   ctx: TaskContext,
 ) {
   const saved = await loadSaved(userId);
+  const own = saved === null || refresh ? [] : upgradeSavedDeals(saved).brands;
+  const shared = refresh ? {} : await loadShared(named);
+  const missing = stillMissing(named, own, shared, refresh);
+  const cached = fromShared(named, own, shared);
+
+  let resolved: ResolvedPerson | null = null;
+  let researched: Researched = { taskId: null, creditsUsed: 0, niche: null, brands: [] };
+  if (missing.length > 0) {
+    resolved = await resolvePerson(meOrSignedIn(ctx, me), ctx.abortSignal);
+    researched = await research(
+      missing,
+      buildNamedBrandPrompt({ creator: resolved, brands: missing }),
+      POSTS_PER_BRAND,
+      ctx,
+    );
+  }
+
+  const added = [...cached, ...researched.brands];
   const savedBrands = saved === null ? [] : upgradeSavedDeals(saved).brands;
-
-  let missing = named;
-  if (!refresh) {
-    missing = [];
-    for (const name of named) {
-      if (!hasBrand(savedBrands, name)) {
-        missing.push(name);
-      }
-    }
-  }
-  if (missing.length === 0 && saved !== null) {
-    return {
-      fromSaved: true,
-      ...upgradeSavedDeals(saved),
-      brands: pickBrands(savedBrands, named),
+  const merged = mergeBrands(savedBrands, added);
+  let saveErrors: string[] = [];
+  if (added.length > 0) {
+    const deals: SavedBrandDeals = {
+      // A first save has no source, so "find brand deals for me" still
+      // researches the user's network later and keeps these.
+      source: saved?.source,
+      niche: saved?.niche ?? researched.niche,
+      autumnTaskId: researched.taskId ?? saved?.autumnTaskId ?? "shared",
+      brands: merged,
     };
+    saveErrors = await saveDeals(userId, resolved, deals);
   }
+  const brands = pickBrands(merged, named);
+  return {
+    fromSaved: missing.length === 0,
+    creditsUsed: researched.creditsUsed,
+    niche: saved?.niche ?? researched.niche,
+    brands,
+    notFound: brands.length === 0 ? named : [],
+    saveErrors,
+  };
+}
 
-  const resolved = await resolvePerson(meOrSignedIn(ctx, me), ctx.abortSignal);
-  const run = await runAutumnTask(
-    {
-      prompt: buildNamedBrandPrompt({ creator: resolved, brands: missing }),
-      schema: BRAND_DEAL_COLUMNS,
-      schemaOrder: BRAND_DEAL_COLUMN_NAMES,
-      targetCount: missing.length * POSTS_PER_BRAND,
-    },
-    ctx.abortSignal,
+// Brands from the user's network. Companies anyone researched before come
+// from the shared table; only the rest go to Autumn.
+async function findNetworkBrands(
+  userId: string,
+  companies: string[],
+  refresh: boolean,
+  saved: SavedBrandDeals | null,
+  resolved: ResolvedPerson,
+  ctx: TaskContext,
+) {
+  const shared = refresh ? {} : await loadShared(companies);
+  const missing = stillMissing(companies, [], shared, refresh);
+  const cached = fromShared(companies, [], shared);
+  const researched = await research(
+    missing,
+    buildNetworkBrandPrompt({ creator: resolved, companies: missing }),
+    NETWORK_POSTS_PER_BRAND,
+    ctx,
   );
-  const found = brandDealsFromRawRows(run.rows.map((row) => row.raw));
-  const foundBrands = await withYouTubeDetails(found.brands);
-
-  // Merge into the saved list: new research replaces a saved brand with
-  // the same name. A first save has no source, so "find brand deals for
-  // me" still researches the user's network later and keeps these.
-  const merged = mergeBrands(savedBrands, foundBrands);
   const deals: SavedBrandDeals = {
-    source: saved?.source,
-    niche: saved?.niche ?? found.niche,
-    autumnTaskId: run.taskId,
-    brands: merged,
+    source: "network",
+    niche: researched.niche ?? saved?.niche ?? null,
+    autumnTaskId: researched.taskId ?? "shared",
+    brands: mergeBrands(
+      saved === null ? [] : upgradeSavedDeals(saved).brands,
+      [...cached, ...researched.brands],
+    ),
   };
   const saveErrors = await saveDeals(userId, resolved, deals);
   return {
     creator: resolved,
-    fromSaved: false,
-    creditsUsed: run.creditsUsed,
+    fromSaved: missing.length === 0,
+    creditsUsed: researched.creditsUsed,
     ...deals,
-    brands: pickBrands(merged, named),
     saveErrors,
   };
+}
+
+async function loadShared(names: string[]): Promise<Shared> {
+  "use step";
+  const { getBrandResearch } = await import("@/features/autumn/brand-research");
+  const found = await getBrandResearch(names);
+  const shared: Shared = {};
+  if (found.err) {
+    return shared;
+  }
+  for (const [key, deal] of found.val) {
+    shared[key] = deal;
+  }
+  return shared;
+}
+
+async function saveShared(pairs: { name: string; deal: BrandDeal | null }[], taskId: string) {
+  "use step";
+  const { saveBrandResearch } = await import("@/features/autumn/brand-research");
+  await saveBrandResearch(pairs, taskId);
 }
 
 async function withYouTubeDetails(brands: BrandDeal[]) {
@@ -264,7 +425,7 @@ async function loadSaved(userId: string): Promise<SavedBrandDeals | null> {
 // contact is saved as a person so get_warm_lead can route to them.
 async function saveDeals(
   userId: string,
-  creator: ResolvedPerson,
+  creator: ResolvedPerson | null,
   deals: SavedBrandDeals,
 ) {
   "use step";
@@ -308,7 +469,7 @@ async function saveDeals(
     const saved = await DB_UTILS.savePersonInfo({
       profileUrl: deal.contact.profileUrl,
       name: deal.contact.name,
-      info: { brand_deal: contactInfo(deal, creator.profileUrl) },
+      info: { brand_deal: contactInfo(deal, creator?.profileUrl ?? null) },
     });
     if (saved.err) {
       saveErrors.push(saved.val.message);
@@ -317,7 +478,7 @@ async function saveDeals(
   return saveErrors;
 }
 
-function contactInfo(deal: BrandDeal, creatorUrl: string) {
+function contactInfo(deal: BrandDeal, creatorUrl: string | null) {
   return {
     brand: deal.brand,
     brandUrl: deal.brandUrl,
