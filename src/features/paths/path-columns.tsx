@@ -310,7 +310,7 @@ export function PathColumns({
     <motion.div layoutScroll className="h-full overflow-auto">
       <div
         ref={canvas}
-        className="relative flex min-h-full w-full items-center justify-center gap-32 px-12 py-8"
+        className="relative flex min-h-full w-full items-center justify-center gap-32 px-12 pt-8 pb-40"
       >
         <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
           <AnimatePresence>

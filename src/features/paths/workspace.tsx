@@ -435,8 +435,10 @@ export function Workspace({ me }: { me: Me }) {
   }, [hasInteracted, sawStage]);
   const landingPeople = result.contacts.map((entry) => entry.person);
 
+  // minmax(0,1fr), not 1fr: the stage stays inside the window, so the graph
+  // scrolls in it instead of running off the bottom.
   return (
-    <div className="grid h-dvh grid-rows-[auto_1fr]">
+    <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)]">
       <header className="flex items-center gap-4 px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <PathMark className="size-6" />
@@ -701,6 +703,12 @@ export function Workspace({ me }: { me: Me }) {
             busy={agent.status !== "idle"}
             reply={lastReply?.text ?? null}
             onClose={() => {
+              // The target's card can't just close (the panel falls back to
+              // it), so closing it clears the view, same as "Clear view".
+              if (contentId === defaultPanelId && !practice) {
+                clearView();
+                return;
+              }
               setInspected(null);
               // Mid-conversation, closing the panel keeps you with them.
               if (!practice) setFocus(null);
