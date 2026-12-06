@@ -29,7 +29,9 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const ROWS_PER_PAGE = 100;
 const MAX_PAGES_PER_READ = 50;
 const DEFAULT_RETRY_AFTER_SECONDS = 5;
-const VERSION = "magpie";
+// scout is Autumn's fast tier. Same 5-row task on 2026-12-05: scout 38s,
+// magpie 47s, both 16 credits.
+const VERSION = "scout";
 
 export type AutumnClient = {
   startTask(

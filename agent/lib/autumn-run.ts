@@ -9,12 +9,15 @@ import { autumn } from "./autumn";
 
 // Runs one Autumn task from start to rows, inside a workflow tool body.
 // Autumn has no webhooks, so each check long-polls: Autumn holds the request
-// until the task changes (up to WAIT_SECONDS), so "done" is seen the moment
-// it happens with no sleep between checks. Each check is a step, so replays
-// reuse its result.
+// until the task changes (up to WAIT_SECONDS), so new rows and "done" are
+// seen the moment they happen with no sleep between checks. Each check is a
+// step, so replays reuse its result.
+//
+// streamAutumnTask yields the rows found so far after every check, so a tool
+// can show them while the research keeps going. There is no time limit:
+// the task runs until Autumn finishes or the user cancels.
 
 const WAIT_SECONDS = 25; // the client times out at 30s
-const MAX_RUN_MS = 30 * 60 * 1000;
 
 export type AutumnRunResult = {
   taskId: string;
@@ -22,12 +25,25 @@ export type AutumnRunResult = {
   creditsUsed: number;
 };
 
-export async function runAutumnTask(
+export type AutumnProgress = {
+  taskId: string;
+  // Autumn's one-word stage, such as "researching".
+  stage: string | null;
+  // Every row so far. Autumn can drop or rewrite rows mid-run, so this
+  // replaces the previous list; it is not new rows only.
+  rows: AutumnRow[];
+  creditsUsed: number;
+};
+
+export async function* streamAutumnTask(
   input: AutumnStartInput,
   signal: AbortSignal,
-): Promise<AutumnRunResult> {
-  const { taskId, startedAt } = await startStep(input);
+): AsyncGenerator<AutumnProgress, AutumnRunResult> {
+  const { taskId } = await startStep(input);
+  yield { taskId, stage: "starting", rows: [], creditsUsed: 0 };
 
+  let rows: AutumnRow[] = [];
+  let rowCount = 0;
   for (;;) {
     if (signal.aborted) {
       await stopStep(taskId);
@@ -41,13 +57,67 @@ export async function runAutumnTask(
           `Autumn research ${status.state}: ${status.error ?? "no reason given"}.`,
         );
       }
-      const rows = await rowsStep(taskId);
-      return { taskId, rows, creditsUsed: status.creditsUsed };
+      const finalRows = await rowsStep(taskId);
+      return { taskId, rows: finalRows, creditsUsed: status.creditsUsed };
     }
 
-    if (status.checkedAt - startedAt > MAX_RUN_MS) {
-      await stopStep(taskId);
-      throw new Error("Autumn research took longer than 30 minutes and was stopped.");
+    if (status.rows !== rowCount) {
+      rows = await rowsStep(taskId);
+      rowCount = status.rows;
+    }
+    yield { taskId, stage: status.message, rows, creditsUsed: status.creditsUsed };
+  }
+}
+
+// What an Autumn tool yields while it works. The chat reads `stage` and
+// `found`; a tool can add a `preview` of its own output, built from the rows
+// so far (brand deals does, so the stage fills in live).
+export type ResearchProgress<Preview = undefined> = {
+  researching: true;
+  stage: string | null;
+  found: number;
+  preview?: Preview;
+};
+
+export function researching(stage: string): ResearchProgress {
+  return { researching: true, stage, found: 0 };
+}
+
+// Use with yield* in a tool body: yields progress after every check and
+// evaluates to the finished run.
+export async function* researchWithProgress<Preview = undefined>(
+  input: AutumnStartInput,
+  signal: AbortSignal,
+  toPreview?: (rows: AutumnRow[]) => Preview,
+): AsyncGenerator<ResearchProgress<Preview>, AutumnRunResult> {
+  const stream = streamAutumnTask(input, signal);
+  for (;;) {
+    const next = await stream.next();
+    if (next.done) {
+      return next.value;
+    }
+    const progress: ResearchProgress<Preview> = {
+      researching: true,
+      stage: next.value.stage,
+      found: next.value.rows.length,
+    };
+    if (toPreview && next.value.rows.length > 0) {
+      progress.preview = toPreview(next.value.rows);
+    }
+    yield progress;
+  }
+}
+
+// For callers that only want the end result.
+export async function runAutumnTask(
+  input: AutumnStartInput,
+  signal: AbortSignal,
+): Promise<AutumnRunResult> {
+  const stream = streamAutumnTask(input, signal);
+  for (;;) {
+    const next = await stream.next();
+    if (next.done) {
+      return next.value;
     }
   }
 }
@@ -72,8 +142,7 @@ async function startStep(input: AutumnStartInput) {
   if (started.err) {
     throw toStepError(started.val);
   }
-  // Clocks belong in steps: the workflow body must replay the same way.
-  return { taskId: started.val.taskId, startedAt: Date.now() };
+  return { taskId: started.val.taskId };
 }
 
 async function stateStep(taskId: string) {
@@ -83,7 +152,7 @@ async function stateStep(taskId: string) {
   if (state.err) {
     throw toStepError(state.val);
   }
-  return { ...state.val, checkedAt: Date.now() };
+  return state.val;
 }
 
 async function rowsStep(taskId: string) {

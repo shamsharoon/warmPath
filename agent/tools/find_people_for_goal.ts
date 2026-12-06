@@ -1,7 +1,7 @@
 import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
 import type { AutumnRow } from "@/features/autumn/types";
-import { runAutumnTask } from "../lib/autumn-run";
+import { researchWithProgress } from "../lib/autumn-run";
 import { cellText } from "../lib/resolve-person";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
 
@@ -43,7 +43,7 @@ export default defineWorkflowTool({
       .default(5)
       .describe("How many candidates to look for."),
   }),
-  async task({ goal, near, maxPeople }, ctx) {
+  async *task({ goal, near, maxPeople }, ctx) {
     "use workflow";
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
     const lines = [`Find up to ${maxPeople} distinct people who fit this goal: ${goal}.`];
@@ -53,7 +53,7 @@ export default defineWorkflowTool({
     lines.push(
       "Only include people with concrete public evidence of fit: a project, repo, paper, talk, or job that shows it. Cite the source for each. Do not rank them.",
     );
-    const run = await runAutumnTask(
+    const run = yield* researchWithProgress(
       {
         prompt: lines.join("\n"),
         schema: COLUMNS,

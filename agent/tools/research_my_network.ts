@@ -2,7 +2,7 @@ import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
 import type { AutumnRow } from "@/features/autumn/types";
 import type { Claim } from "@/features/research/db/dbUtils";
-import { runAutumnTask } from "../lib/autumn-run";
+import { researching, researchWithProgress } from "../lib/autumn-run";
 import { cellText, resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
@@ -62,9 +62,10 @@ export default defineWorkflowTool({
       .default(false)
       .describe("Research again even if enough contacts are saved. Costs credits."),
   }),
-  async task({ me, maxPeople, refresh }, ctx) {
+  async *task({ me, maxPeople, refresh }, ctx) {
     "use workflow";
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
+    yield researching("finding your profile");
     const given = meOrSignedIn(ctx, me);
     const user = await resolvePerson(given, ctx.abortSignal);
 
@@ -85,7 +86,7 @@ export default defineWorkflowTool({
     lines.push(
       "Count shared repositories and commits, co-authored papers, hackathon teams, shared employers with overlapping dates, classes or labs, and events where both spoke. Prefer the strongest and most recent evidence. Every row must cite a public source that names both people. Do not include the person themselves.",
     );
-    const run = await runAutumnTask(
+    const run = yield* researchWithProgress(
       {
         prompt: lines.join("\n"),
         schema: COLUMNS,

@@ -22,6 +22,23 @@ const FOLLOW_UPS = ["Draft the ask", "Why this route?", "Who else could help?"];
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 
+// While an Autumn tool runs, its latest progress snapshot sits in
+// part.output: { researching, stage, found } (agent/lib/autumn-run.ts).
+function runningDetail(part: EveToolPart): string {
+  const progress = part.output as { researching?: boolean; stage?: string | null; found?: number } | undefined;
+  if (!progress?.researching) {
+    return "";
+  }
+  const pieces: string[] = [];
+  if (progress.stage) {
+    pieces.push(progress.stage);
+  }
+  if (progress.found) {
+    pieces.push(`${progress.found} found so far`);
+  }
+  return pieces.join(" · ");
+}
+
 function toolDetail(part: EveToolPart): string {
   if (part.name !== "find_warm_path" || part.state !== "completed") {
     return "";
@@ -52,7 +69,12 @@ function ToolStep({ part }: { part: EveToolPart }) {
           {detail ? <span className="text-foreground/40"> · {detail}</span> : null}
         </span>
       ) : (
-        <span className="path-shimmer font-medium">{step.running}…</span>
+        <span>
+          <span className="path-shimmer font-medium">{step.running}…</span>
+          {runningDetail(part) ? (
+            <span className="text-foreground/40"> · {runningDetail(part)}</span>
+          ) : null}
+        </span>
       )}
     </div>
   );

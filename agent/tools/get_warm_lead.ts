@@ -1,6 +1,6 @@
 import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
-import { runAutumnTask } from "../lib/autumn-run";
+import { researching, researchWithProgress } from "../lib/autumn-run";
 import { resolvePerson, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
@@ -34,11 +34,15 @@ export default defineWorkflowTool({
       .default(false)
       .describe("Research with Autumn even if a saved route exists. Costs credits."),
   }),
-  async task(input, ctx) {
+  async *task(input, ctx) {
     "use workflow";
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
-    const requester = await resolvePerson(meOrSignedIn(ctx, input.requester), ctx.abortSignal);
-    const target = await resolvePerson(input.target, ctx.abortSignal);
+    yield researching("finding both people");
+    // Both lookups at once: each can be its own Autumn search.
+    const [requester, target] = await Promise.all([
+      resolvePerson(meOrSignedIn(ctx, input.requester), ctx.abortSignal),
+      resolvePerson(input.target, ctx.abortSignal),
+    ]);
     const topic = input.topic ?? null;
 
     if (!input.refresh) {
@@ -49,7 +53,7 @@ export default defineWorkflowTool({
     }
 
     const brief = await buildBrief(requester, target, input.maxConnectors);
-    const run = await runAutumnTask(brief, ctx.abortSignal);
+    const run = yield* researchWithProgress(brief, ctx.abortSignal);
     const rawRows = run.rows.map((row) => row.raw);
     const result = await saveAndRank(rawRows, requester, target, topic);
     return {

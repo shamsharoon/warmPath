@@ -1,7 +1,7 @@
 import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
 import type { AutumnRow } from "@/features/autumn/types";
-import { runAutumnTask } from "../lib/autumn-run";
+import { researchWithProgress } from "../lib/autumn-run";
 import { cellText, findSavedByName, type ResolvedPerson } from "../lib/resolve-person";
 import { personInputSchema } from "../lib/schemas";
 import { MOCK_ONLY, usesMockData } from "../lib/data-mode";
@@ -37,7 +37,7 @@ export default defineWorkflowTool({
       .default(false)
       .describe("Research again even if saved details exist. Costs credits."),
   }),
-  async task({ person, refresh }, ctx) {
+  async *task({ person, refresh }, ctx) {
     "use workflow";
     if (usesMockData(ctx)) throw new Error(MOCK_ONLY);
     // Known profile, or a saved person with this name: both free.
@@ -70,7 +70,7 @@ export default defineWorkflowTool({
       lines.push(`What we know about them: ${person.hint}.`);
     }
     lines.push("Return exactly one row, for this person. Leave a cell empty when no public source supports it.");
-    const run = await runAutumnTask(
+    const run = yield* researchWithProgress(
       {
         prompt: lines.join("\n"),
         schema: COLUMNS,
