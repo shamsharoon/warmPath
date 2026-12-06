@@ -41,6 +41,8 @@ Autumn searches took 30s to almost 5 minutes, and the user saw nothing until the
 
 - 2026-12-06: brand deals moved to the same rules (Shams): any filled brand after 45s, 90s cap (was 2–3 min). Risk: a new brand's first row took 68s in one test, so a slow brand may now return nothing. Not yet run live.
 
+- 2026-12-06: 90s cap on brands was too short: Nike returned nothing (1m43s turn, stopped early). Brand caps back to 2 / 2.5 / 3 min; the 45s rule stays, since it only fires once a brand is filled.
+
 ## Surprises
 
 - While a task runs, `GET /task/{id}` returns no events; they appear only at the end. The live feed needs `/stream?verbose=1` (Autumn calls it legacy, so it could go away; the runner falls back to polling the state).

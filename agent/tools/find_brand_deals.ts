@@ -37,12 +37,12 @@ import { personInputSchema } from "../lib/schemas";
 const MAX_NETWORK_BRANDS = 5;
 // Research stops at these caps and keeps what it found. Measured on a new
 // brand (Notion, 2026-12-05): first row at 68s, second at 90s. The caps
-// leave room for a slow brand to still return something. Same 90s cap as
-// every other Autumn search; after 45s any filled brand is enough
-// (autumn-run.ts).
-const NAMED_MAX_MS = 90_000;
-const NETWORK_MAX_MS = 90_000;
-const MAX_RESEARCH_MS = 90_000;
+// leave room for a slow brand to still return something. Brands need longer
+// than the 90s other searches get: at 90s Nike came back empty
+// (2026-12-06). After 45s any filled brand is enough (autumn-run.ts).
+const NAMED_MAX_MS = 120_000;
+const NETWORK_MAX_MS = 150_000;
+const MAX_RESEARCH_MS = 3 * 60_000;
 
 // The chat's live list while research runs: one line per brand found so
 // far, with the contact or how many paid posts.
