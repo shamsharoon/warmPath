@@ -176,16 +176,19 @@ export function PathColumns({
   }
 
 
-  let signal: { d: string; from: { x: number; y: number }; to: { x: number; y: number } } | null =
-    null;
-  const ownerBox = boxes[result.owner.id];
+  let signal: {
+    segments: { key: string; d: string }[];
+    to: { key: string; x: number; y: number };
+  } | null = null;
   const lastHop = focus.at(-1);
-  if (ownerBox && lastHop && focus.every((hop) => boxes[hop.from] && boxes[hop.to])) {
+  if (boxes[result.owner.id] && lastHop && focus.every((hop) => boxes[hop.from] && boxes[hop.to])) {
     signal = {
-      d: focus.map((hop) => curve(boxes[hop.from], boxes[hop.to])).join(" "),
-      from: { x: (ownerBox.left + ownerBox.right) / 2, y: ownerBox.y },
+      segments: focus.map((hop) => ({
+        key: `${hop.from}>${hop.to}`,
+        d: curve(boxes[hop.from], boxes[hop.to]),
+      })),
       // Person avatars are 36px circles at the left of their row.
-      to: { x: boxes[lastHop.to].left + 18, y: boxes[lastHop.to].y },
+      to: { key: lastHop.to, x: boxes[lastHop.to].left + 18, y: boxes[lastHop.to].y },
     };
   }
 
@@ -242,7 +245,7 @@ export function PathColumns({
             </g>
           ) : null}
           {signal ? (
-            <Signal key={`signal-${inspected}`} d={signal.d} to={signal.to} />
+            <Signal segments={signal.segments} to={signal.to} />
           ) : null}
         </svg>
 
