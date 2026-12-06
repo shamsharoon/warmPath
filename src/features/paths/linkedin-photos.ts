@@ -13,8 +13,12 @@ import { fetchPhoto, unavatarFor } from "./photo-check";
 //   2. We fetch their LinkedIn photo once and copy it into Supabase storage
 //      (bucket "avatars"), so pages load it from us: no rate limits, no
 //      expiring links. Marked with photo_checked_at.
-// Everything lives in people.info: linkedin_url, autumn_photo_url,
-// stored_photo_url. No LinkedIn photo means the avatar shows GitHub.
+//   3. Names come from LinkedIn too: Autumn returns the name on their
+//      LinkedIn, saved as linkedin_name and as people.name. A GitHub
+//      username is only the fallback.
+// Everything lives in people.info: linkedin_url, linkedin_name,
+// autumn_photo_url, stored_photo_url. No LinkedIn photo means the avatar
+// shows GitHub.
 
 const MAX_LOOKUPS = 25;
 // unavatar.io's free tier allows about 25 photos a day per server.
@@ -26,7 +30,10 @@ const BUCKET = "avatars";
 type Info = Record<string, unknown>;
 type PersonRow = { profile_url: string; name: string | null; info: Info | null };
 
-export type PhotoLinks = Record<string, { linkedinUrl: string | null; photoUrl: string | null }>;
+export type PhotoLinks = Record<
+  string,
+  { linkedinUrl: string | null; photoUrl: string | null; linkedinName: string | null }
+>;
 
 // One run at a time per server: the page asks on every graph load.
 let running: Promise<number> | null = null;
@@ -71,7 +78,10 @@ export async function savedPhotoLinks(profileUrls: string[]): Promise<PhotoLinks
     const photoUrl = text(person.info, "stored_photo_url");
     // Once we know there's no LinkedIn photo, don't ask unavatar again.
     const linkedinUrl = person.info?.photo_checked_at ? null : linkedInOf(person);
-    if (photoUrl || linkedinUrl) out[person.profile_url] = { linkedinUrl, photoUrl };
+    const linkedinName = text(person.info, "linkedin_name");
+    if (photoUrl || linkedinUrl || linkedinName) {
+      out[person.profile_url] = { linkedinUrl, photoUrl, linkedinName };
+    }
   }
   return out;
 }
@@ -110,24 +120,36 @@ async function findLinkedIns(db: SupabaseClient, people: PersonRow[]): Promise<n
   const client = getAutumnClient();
   if (client.err) return 0;
   const autumn = client.val;
-  const todo = people.filter((person) => !person.info?.linkedin_lookup_at).slice(0, MAX_LOOKUPS);
+  // Never looked up, or found on LinkedIn before we asked for names.
+  const todo = people
+    .filter(
+      (person) =>
+        !person.info?.linkedin_lookup_at ||
+        (linkedInOf(person) && !person.info?.linkedin_name_checked_at),
+    )
+    .slice(0, MAX_LOOKUPS);
   if (todo.length === 0) return 0;
 
   const lines = [
-    "For each person below, find their LinkedIn profile and the URL of their LinkedIn profile photo.",
+    "For each person below, find their LinkedIn profile, their full name exactly as it appears on LinkedIn, and the URL of their LinkedIn profile photo.",
     "Return one row per person, with person_profile_url copied exactly as given.",
     "Only use a LinkedIn profile you are confident belongs to that same person; leave the columns empty otherwise.",
     "",
-    ...todo.map((person) => `- ${person.name ?? "Unknown name"}: ${person.profile_url}`),
+    ...todo.map((person) => {
+      const linkedin = linkedInOf(person);
+      const known = linkedin && linkedin !== person.profile_url ? ` (LinkedIn: ${linkedin})` : "";
+      return `- ${person.name ?? "Unknown name"}: ${person.profile_url}${known}`;
+    }),
   ];
   const started = await autumn.startTask({
     prompt: lines.join("\n"),
     schema: {
       person_profile_url: { type: "url", description: "The profile URL from the list, exactly as given." },
       linkedin_url: { type: "url", description: "Their LinkedIn profile URL (linkedin.com/in/...)." },
+      linkedin_name: { type: "str", description: "Their full name as shown on their LinkedIn profile." },
       photo_url: { type: "url", description: "Direct image URL of their LinkedIn profile photo, if visible." },
     },
-    schemaOrder: ["person_profile_url", "linkedin_url", "photo_url"],
+    schemaOrder: ["person_profile_url", "linkedin_url", "linkedin_name", "photo_url"],
     targetCount: todo.length,
   });
   if (started.err) {
@@ -174,12 +196,23 @@ async function findLinkedIns(db: SupabaseClient, people: PersonRow[]): Promise<n
       return url !== null && sameProfile(url, person.profile_url);
     });
     const linkedinUrl = row ? cell(row, "linkedin_url") : null;
+    const linkedinName = row ? cell(row, "linkedin_name") : null;
     const photoUrl = row ? cell(row, "photo_url") : null;
-    const info: Info = { ...(person.info ?? {}), linkedin_lookup_at: now };
-    if (isLinkedInProfile(linkedinUrl)) info.linkedin_url = linkedinUrl.toLowerCase();
-    if (photoUrl && /^https:\/\//.test(photoUrl)) info.autumn_photo_url = photoUrl;
+    const info: Info = {
+      ...(person.info ?? {}),
+      linkedin_lookup_at: person.info?.linkedin_lookup_at ?? now,
+      linkedin_name_checked_at: now,
+    };
+    if (isLinkedInProfile(linkedinUrl) && !info.linkedin_url) info.linkedin_url = linkedinUrl.toLowerCase();
+    if (photoUrl && /^https:\/\//.test(photoUrl) && !info.autumn_photo_url) info.autumn_photo_url = photoUrl;
+    const update: Record<string, unknown> = { info };
+    // The LinkedIn name wins over a GitHub username wherever names show.
+    if (linkedinName && info.linkedin_url) {
+      info.linkedin_name = linkedinName;
+      update.name = linkedinName;
+    }
     if (info.linkedin_url) found += 1;
-    await db.from("people").update({ info }).eq("profile_url", person.profile_url);
+    await db.from("people").update(update).eq("profile_url", person.profile_url);
   }
   console.log(`LinkedIn photos: Autumn looked up ${todo.length}, found ${found}.`);
   return found;

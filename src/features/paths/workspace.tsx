@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useState } from "react";
-import { fetchPathResult, lookUpPhotos } from "./actions";
+import { fetchPathResult } from "./actions";
 import { ChatPanel } from "./chat-panel";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Search } from "./graph";
@@ -70,12 +70,13 @@ function emptyResultFor(search: Search, owner: PathResult["owner"]): PathResult 
   };
 }
 
-// Intermediate result shown while the server action is fetching a new target.
-// Keeps You + the chosen target on screen; no contacts, no routes — so the
-// stage never flashes an unrelated network view.
+// Shown while the routes to a new target load: You, the target, and everyone
+// you know (greyed out, since none of them is on a route yet), so the stage
+// never empties out.
 function pendingResultFor(
   search: Search,
   owner: PathResult["owner"],
+  previous: PathResult | null,
   knownName?: string,
 ): PathResult {
   const targetId = search.targetId ?? "";
@@ -89,16 +90,19 @@ function pendingResultFor(
   return {
     search,
     owner,
-    contacts: [],
-    target: targetId ? target : null,
+    contacts: previous?.contacts ?? [],
+    target: targetId ? (previous?.people[targetId] ?? target) : null,
     candidates: [],
     routes: [],
     leads: [],
     picks: { best: null, closest: null, context: null },
     notes: [],
     people: targetId
-      ? { [owner.id]: owner, [target.id]: target }
-      : { [owner.id]: owner },
+      ? { ...previous?.people, [owner.id]: owner, [target.id]: previous?.people[target.id] ?? target }
+      : { ...previous?.people, [owner.id]: owner },
+    ties: previous?.ties,
+    about: previous?.about,
+    photos: previous?.photos,
   };
 }
 
@@ -163,6 +167,14 @@ export function Workspace({ me }: { me: Me }) {
       return;
     }
     let cancelled = false;
+    // A topic makes the server ask the AI which route fits it best, which
+    // takes seconds. Load the plain routes first (well under a second), then
+    // the full answer with the topic-fit route added.
+    if (search.targetId && search.topic) {
+      fetchPathResult({ ...search, topic: undefined }).then((r) => {
+        if (!cancelled) setLiveResult((current) => (current?.search.topic === search.topic && current?.target?.id === r.target?.id ? current : r));
+      });
+    }
     fetchPathResult(search).then((r) => {
       if (!cancelled) setLiveResult(r);
     });
@@ -184,7 +196,7 @@ export function Workspace({ me }: { me: Me }) {
 
   const result = useLive
     ? pendingTarget
-      ? pendingResultFor(search, owner, liveResult?.people[search.targetId!]?.name)
+      ? pendingResultFor(search, owner, liveResult, liveResult?.people[search.targetId!]?.name)
       : (liveResult ?? emptyResultFor(search, owner))
     : findPaths(search);
   // Saved LinkedIn photos first, and your own links for your avatar.
@@ -197,8 +209,10 @@ export function Workspace({ me }: { me: Me }) {
   useEffect(() => {
     if (!useLive || !liveResult || askedPhotos === researchDone) return;
     setAskedPhotos(researchDone);
-    lookUpPhotos()
-      .then((found) => {
+    // A plain request, not a server action, so it never holds up routes.
+    fetch("/api/photos/lookup", { method: "POST" })
+      .then((response) => response.json() as Promise<{ found: number }>)
+      .then(({ found }) => {
         if (found > 0) setPhotosFound((count) => count + found);
       })
       .catch(() => {});
@@ -210,6 +224,14 @@ export function Workspace({ me }: { me: Me }) {
     result.routes[0] ??
     result.leads[0] ??
     null;
+
+  // When Path finds routes to someone, open their card once the routes are
+  // on screen, once per answer.
+  const [cardShownFor, setCardShownFor] = useState<string | null>(null);
+  if (fromAgent && latest && cardShownFor !== latest.callId && result.target && !pendingTarget) {
+    setCardShownFor(latest.callId);
+    setInspected(result.target.id);
+  }
 
   // Only show the panel for someone who is still on screen.
   const panelId = inspected && result.people[inspected] ? inspected : null;
@@ -339,6 +361,14 @@ export function Workspace({ me }: { me: Me }) {
               : undefined
           }
           onPickPerson={(id) => {
+            // Someone you already know: open your graph with them lit and
+            // their network beside them, same as clicking them there.
+            if (result.contacts.some((contact) => contact.person.id === id)) {
+              setSawStage(true);
+              setTrail([id]);
+              setInspected(id);
+              return;
+            }
             update({ ...search, targetId: id });
             setInspected(id);
           }}
@@ -362,7 +392,9 @@ export function Workspace({ me }: { me: Me }) {
                   ? `Routes to ${result.target.name}`
                   : "Who do you want to reach?"}
             </motion.h1>
-            {result.target ? (
+            {pendingTarget ? (
+              <p className="text-[14px] text-muted-foreground">Finding routes…</p>
+            ) : result.target ? (
               <p className="text-[14px] text-muted-foreground">
                 <span className="font-medium text-foreground">
                   {result.routes.length}

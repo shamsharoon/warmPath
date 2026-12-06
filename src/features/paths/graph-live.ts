@@ -176,11 +176,23 @@ function leadsAround(graph: Graph, requester: PersonId, target: PersonId): Route
   return results;
 }
 
+// The graph with LinkedIn names in place of GitHub usernames, plus the
+// saved LinkedIn photo links (src/features/paths/linkedin-photos.ts).
+async function loadGraph(requesterUrl: string) {
+  const graph = await loadGraphFromSupabase(requesterUrl);
+  const extras = await savedPhotoLinks(Object.keys(graph.people));
+  for (const [url, extra] of Object.entries(extras)) {
+    const entry = graph.people[url];
+    if (entry && extra.linkedinName) entry.name = extra.linkedinName;
+  }
+  return { graph, extras };
+}
+
 export async function findPerson(
   query: string,
   requesterUrl: string,
 ): Promise<Person | null> {
-  const graph = await loadGraphFromSupabase(requesterUrl);
+  const { graph } = await loadGraph(requesterUrl);
   const url = resolveUrlByQuery(graph, query);
   return url ? personFor(url, graph.people) : null;
 }
@@ -189,7 +201,7 @@ export async function tiesOf(
   personIdOrUrl: string,
   requesterUrl: string,
 ): Promise<Hop[]> {
-  const graph = await loadGraphFromSupabase(requesterUrl);
+  const { graph } = await loadGraph(requesterUrl);
   const url = resolveUrlByQuery(graph, personIdOrUrl);
   if (!url) return [];
   const hops: Hop[] = [];
@@ -294,7 +306,7 @@ export async function findPaths(
   search: Search,
   requesterUrl: string,
 ): Promise<PathResult> {
-  const graph = await loadGraphFromSupabase(requesterUrl);
+  const { graph, extras: saved } = await loadGraph(requesterUrl);
   const owner = personFor(requesterUrl, graph.people);
   const people = peopleIndex(graph);
   const notes: string[] = [];
@@ -319,14 +331,13 @@ export async function findPaths(
       }
     : graph;
 
-  const [result, about, saved] = await Promise.all([
+  const [result, about] = await Promise.all([
     findConnection({
       graph: filteredGraph,
       targetId: targetUrl,
       query: search.topic ?? null,
     }),
     loadAbout(filteredGraph),
-    savedPhotoLinks(Object.keys(graph.people)),
   ]);
   const photos: Record<string, string[]> = {};
   for (const [url, links] of Object.entries(saved)) {

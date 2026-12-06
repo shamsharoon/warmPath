@@ -10,7 +10,8 @@ export type Me = {
 };
 
 export async function getMe(): Promise<Me | null> {
-  const supabase = await createClient();
+  // Only reads who's signed in; see createClient for why it never writes.
+  const supabase = await createClient({ readOnly: true });
   const { data } = await supabase.auth.getUser();
   const user = data.user;
   if (!user) return null;

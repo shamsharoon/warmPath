@@ -1,15 +1,19 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef } from "react";
 
 // The connector to the person open in the info panel: the line inks in from
-// you to them, then one ripple marks the arrival. No looping. Each hop is
-// its own segment, keyed by its ends, so following the path one person
-// further only draws the new hop; the hops already shown stay put.
+// you to them one hop at a time, then one ripple marks the arrival. No
+// looping. Each hop is its own segment, keyed by its ends, so following the
+// path one person further only draws the new hop; the hops already shown
+// stay put.
 
 type Point = { x: number; y: number };
 
-const DRAW_S = 0.7;
+// One hop's draw time. path-columns.tsx paces the route and the columns
+// with the same beat, so each person appears as the line reaches them.
+export const HOP_S = 0.55;
 
 export function Signal({
   segments,
@@ -19,6 +23,15 @@ export function Signal({
   to: Point & { key: string };
 }) {
   const reduced = useReducedMotion();
+
+  // Hops already drawn don't draw again; new ones queue up one after another.
+  const drawn = useRef(new Set<string>());
+  const fresh = segments.filter((segment) => !drawn.current.has(segment.key));
+  const delayOf = (key: string) => Math.max(0, fresh.findIndex((segment) => segment.key === key)) * HOP_S;
+  const arrival = fresh.length * HOP_S;
+  useEffect(() => {
+    drawn.current = new Set(segments.map((segment) => segment.key));
+  });
 
   return (
     <g>
@@ -32,7 +45,7 @@ export function Signal({
           strokeLinecap="round"
           initial={reduced ? false : { pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: DRAW_S, ease: [0.65, 0, 0.35, 1] }}
+          transition={{ duration: HOP_S, delay: delayOf(segment.key), ease: [0.65, 0, 0.35, 1] }}
         />
       ))}
 
@@ -48,7 +61,7 @@ export function Signal({
               strokeWidth={1.5}
               initial={{ r: 19, opacity: 0 }}
               animate={{ r: 38, opacity: [0, 0.5, 0] }}
-              transition={{ duration: 0.9, delay: DRAW_S - 0.05 + lag, ease: [0.2, 0.7, 0.2, 1] }}
+              transition={{ duration: 0.9, delay: arrival - 0.05 + lag, ease: [0.2, 0.7, 0.2, 1] }}
             />
           ))}
     </g>

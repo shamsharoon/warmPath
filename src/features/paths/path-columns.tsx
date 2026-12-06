@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { type PathResult, type Route, tiesOf } from "./graph";
 import { Avatar, initials } from "./avatar";
-import { Signal } from "./signal";
+import { HOP_S, Signal } from "./signal";
 
 type Box = { left: number; right: number; y: number };
 
@@ -74,18 +74,11 @@ export function PathColumns({
       ? [result.target]
       : [];
 
-  // With a target selected, only show the first-hop connector of the
-  // currently picked route — no stale alternatives that the line would
-  // visually clip through, and never the target themselves.
+  // Everyone you know always shows; with a target selected, the ones off the
+  // picked route are greyed out. The target sits in its own column, so it's
+  // left out here.
   const targetIds = new Set(targets.map((t) => t.id));
-  const pickedConnectorId =
-    route && route.people.length >= 3 ? route.people[1] : null;
-  const visibleContacts =
-    targets.length > 0
-      ? result.contacts.filter(
-          (c) => c.person.id === pickedConnectorId && !targetIds.has(c.person.id),
-        )
-      : result.contacts;
+  const visibleContacts = result.contacts.filter((c) => !targetIds.has(c.person.id));
 
   // Browsing: each person you open gets a column of who they know.
   const browsing = targets.length === 0;
@@ -152,6 +145,10 @@ export function PathColumns({
   }
 
   const isPerson = result.search.networkId === "personal";
+
+  // When a column `hops` hops away from you should fade in: just as the line
+  // drawn one hop at a time reaches it.
+  const arriveAt = (hops: number) => Math.max(0, hops * HOP_S - 0.1);
 
   // The signal from you to whoever is open in the info panel.
   const focus: { from: string; to: string }[] = [];
@@ -238,7 +235,8 @@ export function PathColumns({
                     strokeLinecap="round"
                     strokeDasharray={route.status === "lead" ? "0.03 0.04" : 1}
                     className={route.status === "lead" ? undefined : "route-draw"}
-                    style={{ animationDelay: `${index * 200}ms` }}
+                    // One hop after another, from you to the target.
+                    style={{ animationDelay: `${index * HOP_S}s`, animationDuration: `${HOP_S}s` }}
                   />
                 ) : null,
               )}
@@ -267,7 +265,8 @@ export function PathColumns({
             const excluded = result.search.excluded.includes(id);
             const entry = routeFor[id];
             const on = lit.has(id);
-            const faded = !on && (excluded || (targets.length > 0 && !entry));
+            // Off the picked route: greyed out, still clickable.
+            const faded = !on && (excluded || targets.length > 0);
             return (
               <motion.button
                 key={id}
@@ -292,10 +291,12 @@ export function PathColumns({
 
         {middles.length > 0 ? (
           <motion.div
+            key={`through-${result.search.goal ?? result.target?.id}`}
             className="relative z-10 flex shrink-0 flex-col gap-3"
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
+            // Appears as the line reaches them, after you and your contact.
+            transition={{ duration: 0.35, delay: arriveAt(2) }}
           >
             <ColumnTitle>Through them</ColumnTitle>
             {middles.map((id) => (
@@ -347,7 +348,8 @@ export function PathColumns({
             className="relative z-10 flex shrink-0 flex-col gap-3"
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
+            // Appears as the line reaches them, after the last hop.
+            transition={{ duration: 0.35, delay: route ? arriveAt(route.hops.length) : 0.3 }}
           >
             <ColumnTitle>{result.search.goal ? "Who fits" : "Who you want to reach"}</ColumnTitle>
             {targets.map((target) => {

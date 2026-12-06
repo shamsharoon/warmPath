@@ -102,6 +102,9 @@ export async function saveProfileAction(
         ...saved,
         linkedin_url: profile.linkedinUrl,
         linkedin_lookup_at: new Date().toISOString(),
+        // Your own name is the one to show; Autumn needn't look it up.
+        linkedin_name: profile.name,
+        linkedin_name_checked_at: new Date().toISOString(),
       };
       // A different LinkedIn means a different photo: fetch it again.
       if (saved.linkedin_url !== profile.linkedinUrl) {
