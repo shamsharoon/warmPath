@@ -41,6 +41,18 @@ function hasBrand(deals: BrandDeal[], name: string): boolean {
   return false;
 }
 
+// New research first, then saved brands it didn't cover, so brands the
+// user named in chat survive a later network search.
+function mergeBrands(saved: BrandDeal[], found: BrandDeal[]): BrandDeal[] {
+  const merged: BrandDeal[] = [...found];
+  for (const deal of saved) {
+    if (!hasBrand(found, deal.brand ?? "")) {
+      merged.push(deal);
+    }
+  }
+  return merged;
+}
+
 // Saved brands that match the names, in the order they were named.
 function pickBrands(deals: BrandDeal[], names: string[]): BrandDeal[] {
   const picked: BrandDeal[] = [];
@@ -102,8 +114,8 @@ export default defineWorkflowTool({
       return findNamedBrands(userId, named, refresh, me, ctx);
     }
 
+    const saved = await loadSaved(userId);
     if (!refresh) {
-      const saved = await loadSaved(userId);
       // Saves from before brands came from the network (no source) are
       // researched again.
       if (saved !== null && saved.source !== undefined) {
@@ -138,13 +150,14 @@ export default defineWorkflowTool({
     );
 
     const found = brandDealsFromRawRows(run.rows.map((row) => row.raw));
+    const foundBrands = await withYouTubeDetails(found.brands);
     const deals: SavedBrandDeals = {
       source: fromNetwork ? "network" : "niche",
       niche: niche ?? found.niche,
       autumnTaskId: run.taskId,
-      brands: await withYouTubeDetails(found.brands),
+      brands: mergeBrands(saved === null ? [] : upgradeSavedDeals(saved).brands, foundBrands),
     };
-    const saveErrors = await saveDeals(userId, resolved, deals, true);
+    const saveErrors = await saveDeals(userId, resolved, deals);
     return {
       creator: resolved,
       fromSaved: false,
@@ -201,24 +214,16 @@ async function findNamedBrands(
   const foundBrands = await withYouTubeDetails(found.brands);
 
   // Merge into the saved list: new research replaces a saved brand with
-  // the same name. With no saved list, only the people are saved, so
-  // "find brand deals for me" still researches the user's network later.
-  const merged: BrandDeal[] = [];
-  for (const deal of savedBrands) {
-    if (!hasBrand(foundBrands, deal.brand ?? "")) {
-      merged.push(deal);
-    }
-  }
-  for (const deal of foundBrands) {
-    merged.push(deal);
-  }
+  // the same name. A first save has no source, so "find brand deals for
+  // me" still researches the user's network later and keeps these.
+  const merged = mergeBrands(savedBrands, foundBrands);
   const deals: SavedBrandDeals = {
     source: saved?.source,
     niche: saved?.niche ?? found.niche,
     autumnTaskId: run.taskId,
     brands: merged,
   };
-  const saveErrors = await saveDeals(userId, resolved, deals, saved !== null);
+  const saveErrors = await saveDeals(userId, resolved, deals);
   return {
     creator: resolved,
     fromSaved: false,
@@ -261,18 +266,15 @@ async function saveDeals(
   userId: string,
   creator: ResolvedPerson,
   deals: SavedBrandDeals,
-  saveList: boolean,
 ) {
   "use step";
   const { DB_UTILS } = await import("@/features/research/db/dbUtils");
   const { saveUserBrandDeals } = await import("@/features/auth/user-brand-deals");
   const saveErrors: string[] = [];
 
-  if (saveList) {
-    const savedForUser = await saveUserBrandDeals(userId, deals);
-    if (savedForUser.err) {
-      saveErrors.push(savedForUser.val.message);
-    }
+  const savedForUser = await saveUserBrandDeals(userId, deals);
+  if (savedForUser.err) {
+    saveErrors.push(savedForUser.val.message);
   }
 
   for (const deal of deals.brands) {
