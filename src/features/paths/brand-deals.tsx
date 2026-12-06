@@ -302,20 +302,38 @@ function CreatorRow({
 
 // A person as a chip: their photo in a circle, then their name. Links to
 // their profile when there is one.
-function PersonPill({ name, profileUrl }: { name: string; profileUrl: string | null }) {
+function PersonPill({
+  name,
+  profileUrl,
+  note,
+  title,
+}: {
+  name: string;
+  profileUrl: string | null;
+  // A short grey word inside the pill: "ex", "via Jonathan".
+  note?: string | null;
+  // Shown on hover: their exact job and dates.
+  title?: string | null;
+}) {
   const body = (
     <>
       <Avatar id={profileUrl ? personId(profileUrl) : name} name={name} profileUrl={profileUrl} size={22} />
       <span className="truncate">{name}</span>
+      {note ? <span className="shrink-0 font-normal text-foreground/45">{note}</span> : null}
     </>
   );
   const classes =
     "inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full bg-foreground/[0.05] py-0.5 pr-2.5 pl-0.5 text-[13px] font-medium";
   if (!profileUrl) {
-    return <span className={classes}>{body}</span>;
+    return (
+      <span className={classes} title={title ?? undefined}>
+        {body}
+      </span>
+    );
   }
   return (
     <a
+      title={title ?? undefined}
       href={profileUrl}
       target="_blank"
       rel="noreferrer"
@@ -433,10 +451,19 @@ function RouteTile({ routes }: { routes: BrandRoute[] }) {
   );
 }
 
-// "via Jonathan, works there"
-function routeNote(route: BrandRoute): string {
-  const how = ROUTE_TAG[route.kind];
-  return route.through ? `via ${firstName(route.through.name)}, ${how}` : how;
+// The short word inside a person pill: "ex" for someone who used to work
+// there, "via Jonathan" for a friend of a friend. Nothing for current staff.
+function routeNote(route: BrandRoute): string | null {
+  const parts: string[] = [];
+  if (route.kind === "worked_there") parts.push("ex");
+  if (route.through) parts.push(`via ${firstName(route.through.name)}`);
+  return parts.length > 0 ? parts.join(", ") : null;
+}
+
+// Hover text for a person pill: "Software Engineer, since 2026-09".
+function routeTitle(route: BrandRoute): string {
+  const how = route.kind === "creator" ? `made a sponsored post for ${route.brand}` : `${ROUTE_TAG[route.kind]}`;
+  return route.detail ? `${route.detail} (${how})` : how;
 }
 
 // One brand you can get into, once: everyone you know there as person
@@ -448,34 +475,40 @@ function BrandRouteRow({ routes, busy, onAsk }: { routes: BrandRoute[]; busy: bo
   const target = routes.find((route) => route.target !== null)?.target ?? null;
   return (
     <li className="py-3">
-      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_auto]">
+      <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-4 md:grid-cols-[9rem_minmax(0,1fr)_14rem_8.5rem]">
         <RouteTile routes={routes} />
         <div className="flex min-w-0 flex-col gap-2">
-          <p className="truncate text-[14px]">
-            <span className="font-medium">{best.brand}</span>
-            {target ? (
-              <span className="text-foreground/55">
-                {" · "}
-                {target.name} runs creator deals
-              </span>
-            ) : null}
-          </p>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <p className="truncate text-[14px] font-medium">{best.brand}</p>
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             {routes.map((route) => (
-              <span key={`${route.via.profileUrl}-${route.kind}`} className="inline-flex min-w-0 items-center gap-1.5">
-                <PersonPill name={route.via.name} profileUrl={route.via.profileUrl} />
-                <span className="truncate text-[11px] text-foreground/45" title={route.detail ?? undefined}>
-                  {routeNote(route)}
-                </span>
-              </span>
+              <PersonPill
+                key={`${route.via.profileUrl}-${route.kind}`}
+                name={route.via.name}
+                profileUrl={route.via.profileUrl}
+                note={routeNote(route)}
+                title={routeTitle(route)}
+              />
             ))}
           </div>
         </div>
+        {target ? (
+          <div className="hidden min-w-0 items-center gap-2 md:flex">
+            <span className="text-foreground/30" aria-hidden>
+              →
+            </span>
+            <div className="flex min-w-0 flex-col items-start gap-0.5">
+              <PersonPill name={target.name} profileUrl={target.profileUrl} title={target.role} />
+              <span className="pl-1 text-[11px] text-foreground/45">runs creator deals</span>
+            </div>
+          </div>
+        ) : (
+          <span className="hidden md:block" />
+        )}
         <button
           type="button"
           disabled={busy}
           onClick={() => onAsk(best)}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground/80 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.04] hover:text-foreground active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
+          className="inline-flex shrink-0 justify-self-end cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-foreground/80 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent)] transition-[background-color,transform] duration-150 hover:bg-foreground/[0.04] hover:text-foreground active:scale-[0.97] disabled:cursor-default disabled:opacity-40"
         >
           <RouteIcon className="size-3.5" />
           Ask {firstName(ask.name)}
