@@ -33,10 +33,11 @@ import { personInputSchema } from "../lib/schemas";
 // Five brands with one post each keeps network research near a minute.
 // Later searches reuse the shared research, so they are instant.
 const MAX_NETWORK_BRANDS = 5;
-// Research stops at these caps and keeps what it found. A named brand
-// usually has its rows in 20-40s.
-const NAMED_MAX_MS = 60_000;
-const NETWORK_MAX_MS = 90_000;
+// Research stops at these caps and keeps what it found. Measured on a new
+// brand (Notion, 2026-12-05): first row at 68s, second at 90s. The caps
+// leave room for a slow brand to still return something.
+const NAMED_MAX_MS = 120_000;
+const NETWORK_MAX_MS = 150_000;
 const MAX_RESEARCH_MS = 3 * 60_000;
 
 // The chat's live list while research runs: one line per brand found so
@@ -313,8 +314,9 @@ async function* research(
         schemaOrder: BRAND_DEAL_COLUMN_NAMES,
         targetCount: names.length * postsPerBrand,
       },
-      // Return once every brand has its rows; the last ones are the slowest.
-      enough: names.length * postsPerBrand,
+      // Return once there is a row per brand (a contact and one post):
+      // later rows only add posts, and each takes about 20s more.
+      enough: names.length,
       maxMs,
     },
     ctx.abortSignal,
