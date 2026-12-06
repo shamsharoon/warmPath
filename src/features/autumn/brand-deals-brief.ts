@@ -126,6 +126,30 @@ export function buildNetworkBrandPrompt(input: {
   ].join("\n");
 }
 
+// Brands the user named in chat ("who do I talk to at Wealthsimple").
+// Unlike network brands, a named brand is kept even with no paid posts:
+// the partnerships contact alone answers the question.
+export function buildNamedBrandPrompt(input: {
+  creator: { name: string | null; profileUrl: string | null };
+  brands: string[];
+}): string {
+  const { creator, brands } = input;
+  let who = creator.name ?? creator.profileUrl ?? "unknown";
+  if (creator.name && creator.profileUrl) {
+    who = `${creator.name} (${creator.profileUrl})`;
+  }
+  return [
+    `The user is a creator: ${who}. First work out what content they make from their public profiles and posts.`,
+    `They want a brand deal with: ${brands.join("; ")}. Only research these companies.`,
+    "For each one, find the person who runs creator, influencer or partnership marketing there, and its creator, ambassador, affiliate or influencer program.",
+    `Then find up to ${POSTS_PER_BRAND} real sponsored posts for it by different creators in the last two years, one row per post. Prefer creators in or near the user's niche.`,
+    "Look for disclosed paid posts: Instagram and TikTok 'Paid partnership' labels, YouTube 'Includes paid promotion' and 'sponsored by' mentions, and #ad.",
+    "If a company has no paid posts, still return one row for it with the contact and program, and leave the post columns empty.",
+    "Put the company name in brand_name exactly as written above.",
+    "Do not rank anything.",
+  ].join("\n");
+}
+
 export type SponsoredPost = {
   url: string | null;
   title: string | null;
