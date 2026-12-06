@@ -1,0 +1,1629 @@
+{
+  "task_id": "aceea06a7e784360",
+  "people": [
+    {
+      "profileUrl": "https://github.com/ahelshikh",
+      "name": "Ahmed Elshikh"
+    },
+    {
+      "profileUrl": "https://github.com/eaugustine7",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/gabe-manaog",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/jb-cheng",
+      "name": "Jun Bin Cheng"
+    },
+    {
+      "profileUrl": "https://github.com/kirstensotelo",
+      "name": "Kirsten Sotelo"
+    },
+    {
+      "profileUrl": "https://github.com/mohsin123-04",
+      "name": "Mohsin Qureshi"
+    },
+    {
+      "profileUrl": "https://github.com/paolochan",
+      "name": "Paolo Chan"
+    },
+    {
+      "profileUrl": "https://github.com/simongotera11",
+      "name": "Simon Gotera Vargas"
+    },
+    {
+      "profileUrl": "https://github.com/wasayaamir",
+      "name": "Wasay Aamir"
+    },
+    {
+      "profileUrl": "https://github.com/wdwlwmeaning",
+      "name": "Eric Beaulne"
+    },
+    {
+      "profileUrl": "https://linkedin.com/in/alyesha-singh",
+      "name": "Alyesha Singh"
+    },
+    {
+      "profileUrl": "https://linkedin.com/in/taha-rana-haha",
+      "name": "Taha Rana"
+    },
+    {
+      "profileUrl": "https://github.com/alih7861",
+      "name": "Ali H"
+    }
+  ],
+  "output": {
+    "total": 49,
+    "rows": [
+      {
+        "profile_url": {
+          "value": "https://github.com/ahelshikh",
+          "source_id": "2b9d5"
+        },
+        "name": {
+          "value": "Ahmed Elshikh",
+          "source_id": "2b9d5"
+        },
+        "company": {
+          "value": "Shopify",
+          "source_id": "2b9d5"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "2b9d5"
+        },
+        "start_date": {
+          "value": "2026-09",
+          "source_id": "2b9d5"
+        },
+        "end_date": {
+          "value": "2026-09",
+          "source_id": "2b9d5"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/aelshikh",
+          "source_id": "2b9d5"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/ahelshikh",
+          "source_id": "2b9d5"
+        },
+        "name": {
+          "value": "Ahmed Elshikh",
+          "source_id": "2b9d5"
+        },
+        "company": {
+          "value": "Info-Tech Research Group",
+          "source_id": "2b9d5"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "2b9d5"
+        },
+        "start_date": {
+          "value": "2026-05",
+          "source_id": "2b9d5"
+        },
+        "end_date": {
+          "value": "2026-08",
+          "source_id": "2b9d5"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/aelshikh",
+          "source_id": "2b9d5"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/ahelshikh",
+          "source_id": "2b9d5"
+        },
+        "name": {
+          "value": "Ahmed Elshikh",
+          "source_id": "2b9d5"
+        },
+        "company": {
+          "value": "RBC",
+          "source_id": "2b9d5"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "2b9d5"
+        },
+        "start_date": {
+          "value": "2025-05",
+          "source_id": "2b9d5"
+        },
+        "end_date": {
+          "value": "2025-12",
+          "source_id": "2b9d5"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/aelshikh",
+          "source_id": "2b9d5"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jb-cheng",
+          "source_id": "c9566"
+        },
+        "name": {
+          "value": "Jun Bin Cheng",
+          "source_id": "c9566"
+        },
+        "company": {
+          "value": "H.H. Angus & Associates Ltd.",
+          "source_id": "c9566"
+        },
+        "role": {
+          "value": "AI Engineer",
+          "source_id": "c9566"
+        },
+        "start_date": {
+          "value": "2026-05",
+          "source_id": "c9566"
+        },
+        "end_date": {
+          "value": "2026-08",
+          "source_id": "c9566"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/jb-cheng",
+          "source_id": "c9566"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jb-cheng",
+          "source_id": "c9566"
+        },
+        "name": {
+          "value": "Jun Bin Cheng",
+          "source_id": "c9566"
+        },
+        "company": {
+          "value": "H.H. Angus & Associates Ltd.",
+          "source_id": "c9566"
+        },
+        "role": {
+          "value": "Software Development Engineer",
+          "source_id": "c9566"
+        },
+        "start_date": {
+          "value": "2025-09",
+          "source_id": "c9566"
+        },
+        "end_date": {
+          "value": "2026-08",
+          "source_id": "c9566"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/jb-cheng",
+          "source_id": "c9566"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jb-cheng",
+          "source_id": "c9566"
+        },
+        "name": {
+          "value": "Jun Bin Cheng",
+          "source_id": "c9566"
+        },
+        "company": {
+          "value": "University of Toronto",
+          "source_id": "c9566"
+        },
+        "role": {
+          "value": "NLP Researcher (NSERC USRA)",
+          "source_id": "c9566"
+        },
+        "start_date": {
+          "value": "2025-05",
+          "source_id": "c9566"
+        },
+        "end_date": {
+          "value": "2025-08",
+          "source_id": "c9566"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/jb-cheng",
+          "source_id": "c9566"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jb-cheng",
+          "source_id": "c9566"
+        },
+        "name": {
+          "value": "Jun Bin Cheng",
+          "source_id": "c9566"
+        },
+        "company": {
+          "value": "Natural Sciences and Engineering Research Council of Canada (NSERC)",
+          "source_id": "c9566"
+        },
+        "role": {
+          "value": "Quantitative Developer (NSERC USRA)",
+          "source_id": "c9566"
+        },
+        "start_date": {
+          "value": "2024-05",
+          "source_id": "c9566"
+        },
+        "end_date": {
+          "value": "2024-08",
+          "source_id": "c9566"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/jb-cheng",
+          "source_id": "c9566"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jb-cheng",
+          "source_id": "c9566"
+        },
+        "name": {
+          "value": "Jun Bin Cheng",
+          "source_id": "c9566"
+        },
+        "company": {
+          "value": "Cym Graphics",
+          "source_id": "c9566"
+        },
+        "role": {
+          "value": "Software Engineering Intern",
+          "source_id": "c9566"
+        },
+        "start_date": {
+          "value": "2023-05",
+          "source_id": "c9566"
+        },
+        "end_date": {
+          "value": "2023-08",
+          "source_id": "c9566"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/jb-cheng",
+          "source_id": "c9566"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/paolochan",
+          "source_id": "9142d"
+        },
+        "name": {
+          "value": "Paolo Chan",
+          "source_id": "9142d"
+        },
+        "company": {
+          "value": "Fidelity Canada",
+          "source_id": "9142d"
+        },
+        "team": {
+          "value": "Enterprise Content Management System (AEM)",
+          "source_id": "9142d"
+        },
+        "role": {
+          "value": "Software Engineer",
+          "source_id": "9142d"
+        },
+        "start_date": {
+          "value": "2026-07",
+          "source_id": "9142d"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/paolochan",
+          "source_id": "9142d"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/paolochan",
+          "source_id": "9142d"
+        },
+        "name": {
+          "value": "Paolo Chan",
+          "source_id": "9142d"
+        },
+        "company": {
+          "value": "Fidelity Canada",
+          "source_id": "9142d"
+        },
+        "team": {
+          "value": "Kubernetes Web Platform + AI Agentic Automation",
+          "source_id": "9142d"
+        },
+        "role": {
+          "value": "AI Developer",
+          "source_id": "9142d"
+        },
+        "start_date": {
+          "value": "2026-01",
+          "source_id": "9142d"
+        },
+        "end_date": {
+          "value": "2026-06",
+          "source_id": "9142d"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/paolochan",
+          "source_id": "9142d"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/paolochan",
+          "source_id": "9142d"
+        },
+        "name": {
+          "value": "Paolo Chan",
+          "source_id": "9142d"
+        },
+        "company": {
+          "value": "Auxio",
+          "source_id": "9142d"
+        },
+        "role": {
+          "value": "Student Software Engineer",
+          "source_id": "9142d"
+        },
+        "start_date": {
+          "value": "2025-08",
+          "source_id": "9142d"
+        },
+        "end_date": {
+          "value": "2025-10",
+          "source_id": "9142d"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/paolochan",
+          "source_id": "9142d"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/paolochan",
+          "source_id": "9142d"
+        },
+        "name": {
+          "value": "Paolo Chan",
+          "source_id": "9142d"
+        },
+        "company": {
+          "value": "Unity Health Toronto",
+          "source_id": "9142d"
+        },
+        "role": {
+          "value": "Quality Assurance Lead",
+          "source_id": "9142d"
+        },
+        "start_date": {
+          "value": "2024-08",
+          "source_id": "9142d"
+        },
+        "end_date": {
+          "value": "2025-01",
+          "source_id": "9142d"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/paolochan",
+          "source_id": "9142d"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "63509"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "source_id": "63509"
+        },
+        "company": {
+          "value": "TD",
+          "source_id": "63509"
+        },
+        "team": {
+          "value": "Mobile Software Eng Team",
+          "source_id": "63509"
+        },
+        "role": {
+          "value": "Automation Engineer",
+          "source_id": "63509"
+        },
+        "start_date": {
+          "value": "2026-09",
+          "source_id": "63509"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/wasayaamir",
+          "source_id": "63509"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "63509"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "source_id": "63509"
+        },
+        "company": {
+          "value": "SOTI",
+          "source_id": "63509"
+        },
+        "team": {
+          "value": "Team Nexus",
+          "source_id": "63509"
+        },
+        "role": {
+          "value": "Software Engineer in Test",
+          "source_id": "63509"
+        },
+        "start_date": {
+          "value": "2025-09",
+          "source_id": "63509"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/wasayaamir",
+          "source_id": "63509"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "63509"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "source_id": "63509"
+        },
+        "company": {
+          "value": "Rezzy",
+          "source_id": "63509"
+        },
+        "role": {
+          "value": "Content Growth Strategist",
+          "source_id": "63509"
+        },
+        "start_date": {
+          "value": "2026-05",
+          "source_id": "63509"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/wasayaamir",
+          "source_id": "63509"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "63509"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "source_id": "63509"
+        },
+        "company": {
+          "value": "Ontario Tech University Engineering",
+          "source_id": "63509"
+        },
+        "role": {
+          "value": "Senior Media Specialist & Frontend Developer",
+          "source_id": "63509"
+        },
+        "start_date": {
+          "value": "2024-09",
+          "source_id": "63509"
+        },
+        "end_date": {
+          "value": "2025-09",
+          "source_id": "63509"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/wasayaamir",
+          "source_id": "63509"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "63509"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "source_id": "63509"
+        },
+        "company": {
+          "value": "Ontario Tech University Engineering",
+          "source_id": "63509"
+        },
+        "role": {
+          "value": "Engineering Outreach Media Specialist & Instructor",
+          "source_id": "63509"
+        },
+        "start_date": {
+          "value": "2024-05",
+          "source_id": "63509"
+        },
+        "end_date": {
+          "value": "2024-09",
+          "source_id": "63509"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/wasayaamir",
+          "source_id": "63509"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "63509"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "source_id": "63509"
+        },
+        "company": {
+          "value": "Academic Oasis",
+          "source_id": "63509"
+        },
+        "role": {
+          "value": "Software Developer",
+          "source_id": "63509"
+        },
+        "start_date": {
+          "value": "2023-12",
+          "source_id": "63509"
+        },
+        "end_date": {
+          "value": "2024-08",
+          "source_id": "63509"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/wasayaamir",
+          "source_id": "63509"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "63509"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "source_id": "63509"
+        },
+        "company": {
+          "value": "Ontario Tech Student Union",
+          "source_id": "63509"
+        },
+        "role": {
+          "value": "Esports Communications Administrator",
+          "source_id": "63509"
+        },
+        "start_date": {
+          "value": "2023-07",
+          "source_id": "63509"
+        },
+        "end_date": {
+          "value": "2024-08",
+          "source_id": "63509"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/wasayaamir",
+          "source_id": "63509"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "63509"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "source_id": "63509"
+        },
+        "company": {
+          "value": "Sportball Coaching Kids'​ Sports",
+          "source_id": "63509"
+        },
+        "role": {
+          "value": "Lead Coach",
+          "source_id": "63509"
+        },
+        "start_date": {
+          "value": "2023-04",
+          "source_id": "63509"
+        },
+        "end_date": {
+          "value": "2023-09",
+          "source_id": "63509"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/wasayaamir",
+          "source_id": "63509"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "63509"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "source_id": "63509"
+        },
+        "company": {
+          "value": "Sportball Coaching Kids'​ Sports",
+          "source_id": "63509"
+        },
+        "role": {
+          "value": "Rookie Coach",
+          "source_id": "63509"
+        },
+        "start_date": {
+          "value": "2022-08",
+          "source_id": "63509"
+        },
+        "end_date": {
+          "value": "2023-04",
+          "source_id": "63509"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/wasayaamir",
+          "source_id": "63509"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "63509"
+        },
+        "name": {
+          "value": "Wasay Aamir",
+          "source_id": "63509"
+        },
+        "company": {
+          "value": "Go Green Youth Centre",
+          "source_id": "63509"
+        },
+        "role": {
+          "value": "Senior Basketball Coach",
+          "source_id": "63509"
+        },
+        "start_date": {
+          "value": "2019-06",
+          "source_id": "63509"
+        },
+        "end_date": {
+          "value": "2022-05",
+          "source_id": "63509"
+        },
+        "role_source_url": {
+          "value": "https://www.linkedin.com/in/wasayaamir",
+          "source_id": "63509"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wdwlwmeaning",
+          "source_id": "89d73"
+        },
+        "name": {
+          "value": "Eric Beaulne",
+          "source_id": "89d73"
+        },
+        "company": {
+          "value": "Academic Oasis",
+          "source_id": "89d73"
+        },
+        "role": {
+          "value": "Chief Technology Officer",
+          "source_id": "89d73"
+        },
+        "start_date": {
+          "value": "2023-12",
+          "source_id": "89d73"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/ericbeaulne",
+          "source_id": "89d73"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wdwlwmeaning",
+          "source_id": "89d73"
+        },
+        "name": {
+          "value": "Eric Beaulne",
+          "source_id": "89d73"
+        },
+        "company": {
+          "value": "Savers | Value Village",
+          "source_id": "89d73"
+        },
+        "role": {
+          "value": "CDC Ambassador",
+          "source_id": "89d73"
+        },
+        "start_date": {
+          "value": "2024-11",
+          "source_id": "89d73"
+        },
+        "end_date": {
+          "value": "2026-04",
+          "source_id": "89d73"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/ericbeaulne",
+          "source_id": "89d73"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wdwlwmeaning",
+          "source_id": "89d73"
+        },
+        "name": {
+          "value": "Eric Beaulne",
+          "source_id": "89d73"
+        },
+        "company": {
+          "value": "Academic Oasis",
+          "source_id": "89d73"
+        },
+        "role": {
+          "value": "Lead Developer",
+          "source_id": "89d73"
+        },
+        "start_date": {
+          "value": "2022-11",
+          "source_id": "89d73"
+        },
+        "end_date": {
+          "value": "2025-03",
+          "source_id": "89d73"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/ericbeaulne",
+          "source_id": "89d73"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wdwlwmeaning",
+          "source_id": "89d73"
+        },
+        "name": {
+          "value": "Eric Beaulne",
+          "source_id": "89d73"
+        },
+        "company": {
+          "value": "Allan's Your Independent Grocer",
+          "source_id": "89d73"
+        },
+        "role": {
+          "value": "Bakery Clerk",
+          "source_id": "89d73"
+        },
+        "start_date": {
+          "value": "2021-10",
+          "source_id": "89d73"
+        },
+        "end_date": {
+          "value": "2023-09",
+          "source_id": "89d73"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/ericbeaulne",
+          "source_id": "89d73"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "IBM",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "Customer Success Engineer - Automation",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2026-09",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "Freelance",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "Freelance",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2024-07",
+          "source_id": "9db89"
+        },
+        "end_date": {
+          "value": "2026-09",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "OpenCore Group",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "Community Outreach & Website Building",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2025-12",
+          "source_id": "9db89"
+        },
+        "end_date": {
+          "value": "2025-12",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "Cheffery",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "UI/UX Designer",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2024-06",
+          "source_id": "9db89"
+        },
+        "end_date": {
+          "value": "2025-09",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "Ardene",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "Seasonal Sales Associate",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2025-05",
+          "source_id": "9db89"
+        },
+        "end_date": {
+          "value": "2025-08",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "Academic Oasis",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "Chief Marketing and Design Officer",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2024-05",
+          "source_id": "9db89"
+        },
+        "end_date": {
+          "value": "2025-01",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "Academic Oasis",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "UI/UX Designer",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2024-03",
+          "source_id": "9db89"
+        },
+        "end_date": {
+          "value": "2024-05",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "PBS Building Supplies Ltd",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "Office Administrative Assistant",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2024-05",
+          "source_id": "9db89"
+        },
+        "end_date": {
+          "value": "2024-08",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "MyHomeworkRewards",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "Marketing Intern",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2024-02",
+          "source_id": "9db89"
+        },
+        "end_date": {
+          "value": "2024-03",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "Liftow Limited",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "Marketing Intern",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2023-06",
+          "source_id": "9db89"
+        },
+        "end_date": {
+          "value": "2023-08",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "name": {
+          "value": "Alyesha Singh",
+          "source_id": "9db89"
+        },
+        "company": {
+          "value": "Liftow Limited",
+          "source_id": "9db89"
+        },
+        "role": {
+          "value": "Service Coordinator",
+          "source_id": "9db89"
+        },
+        "start_date": {
+          "value": "2022-07",
+          "source_id": "9db89"
+        },
+        "end_date": {
+          "value": "2022-08",
+          "source_id": "9db89"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "name": {
+          "value": "Taha Rana",
+          "source_id": "8ad23"
+        },
+        "company": {
+          "value": "Meta",
+          "source_id": "8ad23"
+        },
+        "team": {
+          "value": "Security Frameworks team",
+          "source_id": "8ad23"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "8ad23"
+        },
+        "start_date": {
+          "value": "2025-05",
+          "source_id": "8ad23"
+        },
+        "end_date": {
+          "value": "2025-08",
+          "source_id": "8ad23"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "name": {
+          "value": "Taha Rana",
+          "source_id": "8ad23"
+        },
+        "company": {
+          "value": "Rippling",
+          "source_id": "8ad23"
+        },
+        "team": {
+          "value": "Scheduling Team",
+          "source_id": "8ad23"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "8ad23"
+        },
+        "start_date": {
+          "value": "2025-01",
+          "source_id": "8ad23"
+        },
+        "end_date": {
+          "value": "2025-04",
+          "source_id": "8ad23"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "name": {
+          "value": "Taha Rana",
+          "source_id": "8ad23"
+        },
+        "company": {
+          "value": "Ontario Tech University",
+          "source_id": "8ad23"
+        },
+        "role": {
+          "value": "Teaching Assistant",
+          "source_id": "8ad23"
+        },
+        "start_date": {
+          "value": "2023-09",
+          "source_id": "8ad23"
+        },
+        "end_date": {
+          "value": "2025-01",
+          "source_id": "8ad23"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "name": {
+          "value": "Taha Rana",
+          "source_id": "8ad23"
+        },
+        "company": {
+          "value": "Ceridian",
+          "source_id": "8ad23"
+        },
+        "team": {
+          "value": "Platform Architecture Core Services Team",
+          "source_id": "8ad23"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "8ad23"
+        },
+        "start_date": {
+          "value": "2024-01",
+          "source_id": "8ad23"
+        },
+        "end_date": {
+          "value": "2024-04",
+          "source_id": "8ad23"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "name": {
+          "value": "Taha Rana",
+          "source_id": "8ad23"
+        },
+        "company": {
+          "value": "Equinix",
+          "source_id": "8ad23"
+        },
+        "team": {
+          "value": "Managed Services Team",
+          "source_id": "8ad23"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "8ad23"
+        },
+        "start_date": {
+          "value": "2023-05",
+          "source_id": "8ad23"
+        },
+        "end_date": {
+          "value": "2023-08",
+          "source_id": "8ad23"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "name": {
+          "value": "Taha Rana",
+          "source_id": "8ad23"
+        },
+        "company": {
+          "value": "FreshBooks",
+          "source_id": "8ad23"
+        },
+        "team": {
+          "value": "Developer Experience Team",
+          "source_id": "8ad23"
+        },
+        "role": {
+          "value": "Software Engineering Intern",
+          "source_id": "8ad23"
+        },
+        "start_date": {
+          "value": "2022-09",
+          "source_id": "8ad23"
+        },
+        "end_date": {
+          "value": "2022-12",
+          "source_id": "8ad23"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "name": {
+          "value": "Taha Rana",
+          "source_id": "8ad23"
+        },
+        "company": {
+          "value": "Microsoft",
+          "source_id": "8ad23"
+        },
+        "team": {
+          "value": "Azure",
+          "source_id": "8ad23"
+        },
+        "role": {
+          "value": "Explore Intern",
+          "source_id": "8ad23"
+        },
+        "start_date": {
+          "value": "2022-05",
+          "source_id": "8ad23"
+        },
+        "end_date": {
+          "value": "2022-08",
+          "source_id": "8ad23"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo",
+          "source_id": "1b373",
+          "source_ids": [
+            "65965"
+          ]
+        },
+        "name": {
+          "value": "Kirsten Sotelo",
+          "source_id": "1b373",
+          "source_ids": [
+            "65965"
+          ]
+        },
+        "company": {
+          "value": "Sanofi",
+          "source_id": "1b373",
+          "source_ids": [
+            "65965"
+          ]
+        },
+        "role": {
+          "value": "Data Analyst Intern",
+          "source_id": "1b373"
+        },
+        "start_date": {
+          "value": "2025-09",
+          "source_id": "1b373"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/kirstensotelo",
+          "source_id": "1b373"
+        },
+        "end_date": {
+          "value": "2026-08",
+          "source_id": "1b373"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo",
+          "source_id": "1b373",
+          "source_ids": [
+            "65965"
+          ]
+        },
+        "name": {
+          "value": "Kirsten Sotelo",
+          "source_id": "1b373",
+          "source_ids": [
+            "65965"
+          ]
+        },
+        "company": {
+          "value": "Creation Technologies",
+          "source_id": "1b373",
+          "source_ids": [
+            "65965"
+          ]
+        },
+        "role": {
+          "value": "Data Analyst Intern",
+          "source_id": "1b373"
+        },
+        "start_date": {
+          "value": "2025-05",
+          "source_id": "1b373"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/kirstensotelo",
+          "source_id": "1b373"
+        },
+        "end_date": {
+          "value": "2025-08",
+          "source_id": "1b373"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo",
+          "source_id": "1b373",
+          "source_ids": [
+            "65965"
+          ]
+        },
+        "name": {
+          "value": "Kirsten Sotelo",
+          "source_id": "1b373",
+          "source_ids": [
+            "65965"
+          ]
+        },
+        "company": {
+          "value": "Riipen",
+          "source_id": "1b373",
+          "source_ids": [
+            "65965"
+          ]
+        },
+        "role": {
+          "value": "Developer Internship",
+          "source_id": "1b373"
+        },
+        "start_date": {
+          "value": "2025-01",
+          "source_id": "1b373"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/kirstensotelo",
+          "source_id": "1b373"
+        },
+        "end_date": {
+          "value": "2025-04",
+          "source_id": "1b373"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/simongotera11",
+          "source_id": "789e2"
+        },
+        "name": {
+          "value": "Simon Gotera Vargas",
+          "source_id": "789e2"
+        },
+        "company": {
+          "value": "Clio",
+          "source_id": "789e2"
+        },
+        "role": {
+          "value": "Software Developer Intern",
+          "source_id": "789e2"
+        },
+        "start_date": {
+          "value": "2026-01",
+          "source_id": "789e2"
+        },
+        "end_date": {
+          "value": "2026-08",
+          "source_id": "789e2"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/simon-gotera",
+          "source_id": "789e2"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/simongotera11",
+          "source_id": "789e2"
+        },
+        "name": {
+          "value": "Simon Gotera Vargas",
+          "source_id": "789e2"
+        },
+        "company": {
+          "value": "Cognizant",
+          "source_id": "789e2"
+        },
+        "role": {
+          "value": "Software Engineer Intern",
+          "source_id": "789e2"
+        },
+        "start_date": {
+          "value": "2025-05",
+          "source_id": "789e2"
+        },
+        "end_date": {
+          "value": "2025-08",
+          "source_id": "789e2"
+        },
+        "role_source_url": {
+          "value": "https://linkedin.com/in/simon-gotera",
+          "source_id": "789e2"
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "profile_url": {
+          "type": "url",
+          "description": "Profile URL of the person this row is about. Must match one of the people listed in the prompt."
+        },
+        "name": {
+          "type": "name",
+          "description": "Full name of the person."
+        },
+        "company": {
+          "type": "name",
+          "description": "Employer name (e.g. 'Shopify', 'Scotiabank', 'Google')."
+        },
+        "team": {
+          "type": "str",
+          "description": "Team, org, division, or product area inside the company when visible (e.g. 'Pricing & Agentic Payments', 'Shipping & Taxes', 'Ads Infra')."
+        },
+        "role": {
+          "type": "str",
+          "description": "Job title (e.g. 'Software Engineer', 'SWE Intern', 'Product Manager')."
+        },
+        "start_date": {
+          "type": "date",
+          "description": "Start date (YYYY, YYYY-MM, or YYYY-MM-DD) when visible."
+        },
+        "end_date": {
+          "type": "date",
+          "description": "End date in the same format, or leave blank for currently held roles."
+        },
+        "role_source_url": {
+          "type": "url",
+          "description": "Direct public URL that evidences this role (LinkedIn /in/ page, personal site, company team page, press release, or similar)."
+        }
+      },
+      "schema_order": [
+        "profile_url",
+        "name",
+        "company",
+        "team",
+        "role",
+        "start_date",
+        "end_date",
+        "role_source_url"
+      ],
+      "target_count": 39,
+      "created_at": "2026-12-06T16:54:12.918622+00:00",
+      "updated_at": "2026-12-06T16:54:42.453019+00:00"
+    },
+    "offset": 0
+  }
+}

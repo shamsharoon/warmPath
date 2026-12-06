@@ -1,7 +1,7 @@
 // Probe: extract public topics (projects, posts, repos) that each listed
 // person engages with. One row per (person, topic) with an evidence URL.
 //
-// Run: node --env-file=.env.local scripts/probe-interests.mjs [profile_url ...]
+// Run: node --env-file=.env scripts/probe-interests.mjs [profile_url[=Name] ...]
 
 import { writeFileSync } from "node:fs";
 
@@ -15,11 +15,15 @@ const DEFAULT_PEOPLE = [
 ];
 const args = process.argv.slice(2);
 const people = args.length
-  ? args.map((u) => ({ profileUrl: u.toLowerCase(), name: null }))
+  ? args.map((arg) => {
+      // "url" or "url=Full Name": the name helps Autumn find the right person.
+      const [url, ...name] = arg.split("=");
+      return { profileUrl: url.toLowerCase(), name: name.join("=") || null };
+    })
   : DEFAULT_PEOPLE;
 
 const slug = (u) => u.replace(/^https?:\/\//, "").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
-const OUT_PATH = `fixtures/probe-interests-${people.length === 1 ? slug(people[0].profileUrl) : "batch"}.live.json`;
+const OUT_PATH = `fixtures/probe-interests-${people.length === 1 ? slug(people[0].profileUrl) : `batch-${new Date().toISOString().slice(0, 10)}`}.live.json`;
 const TOPICS_PER_PERSON = 5;
 
 const schema = {

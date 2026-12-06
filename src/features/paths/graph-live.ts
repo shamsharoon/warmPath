@@ -37,7 +37,20 @@ const SIGNAL_LABEL: Record<string, string> = {
   social_signal: "Social interaction",
   public_discourse: "Public discussion",
   education_overlap: "Same school",
+  hackathon_teammates: "Hackathon teammates",
+  classmates: "Classmates",
+  coworkers: "Coworkers",
+  event_co_speakers: "Spoke at the same event",
 };
+
+// What a relationship type reads as: its set label, else the type in words
+// ("some_new_type" → "Some new type"), never the raw snake_case.
+function signalLabel(type: string): string {
+  const set = SIGNAL_LABEL[type];
+  if (set) return set;
+  const words = type.replace(/[_-]+/g, " ").trim().toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 const SIGNAL_RANK: Record<string, number> = {
   project_collaboration: 3,
@@ -47,6 +60,10 @@ const SIGNAL_RANK: Record<string, number> = {
   social_signal: 2,
   public_discourse: 2,
   education_overlap: 1,
+  hackathon_teammates: 3,
+  coworkers: 2,
+  event_co_speakers: 2,
+  classmates: 1,
 };
 
 function idOf(url: string): string {
@@ -105,7 +122,7 @@ function pickRepresentative(obs: Observation[]): Observation | null {
 function toUiHop(edge: Edge, from: PersonId, to: PersonId): Hop {
   const rep = pickRepresentative(edge.observations);
   const label = rep?.relationshipType
-    ? (SIGNAL_LABEL[rep.relationshipType] ?? rep.relationshipType)
+    ? signalLabel(rep.relationshipType)
     : "Relationship";
   // Owner-confirmed ground truth presents as "known"; everything else is
   // Autumn research.
@@ -210,7 +227,7 @@ function contactsOf(graph: Graph, requester: PersonId): PathResult["contacts"] {
     const other = personFor(otherUrl, graph.people);
     const rep = pickRepresentative(edge.observations);
     const label = rep?.relationshipType
-      ? (SIGNAL_LABEL[rep.relationshipType] ?? rep.relationshipType)
+      ? signalLabel(rep.relationshipType)
       : "Known";
     out.push({ person: other, label, strength: edge.strength });
   }
@@ -343,13 +360,38 @@ type RoleRow = {
 
 type InterestRow = { profile_url: string; topic: string | null };
 
+// Short names the research writes for schools, spelled out.
+const SCHOOL_NAMES: Record<string, string> = {
+  otu: "Ontario Tech University",
+  uoit: "Ontario Tech University",
+  tmu: "Toronto Metropolitan University",
+  uoft: "University of Toronto",
+  uw: "University of Waterloo",
+};
+
+// The institution named in a line of evidence, or null: "University of X",
+// "X University", "X College", "X Institute of Technology", or a known
+// short name like "OTU".
+function institutionIn(text: string): string | null {
+  const name =
+    /\bUniversity of(?: [A-Z][\w&.-]*)+/.exec(text)?.[0] ??
+    /(?:[A-Z][\w&.-]* )+(?:University|College|Polytechnic)\b/.exec(text)?.[0] ??
+    /(?:[A-Z][\w&.-]* )+Institute of Technology\b/.exec(text)?.[0];
+  if (name) return name.replace(/^(?:Both|At|The) /, "").trim();
+  for (const word of text.match(/\b[A-Za-z]{2,5}\b/g) ?? []) {
+    const known = SCHOOL_NAMES[word.toLowerCase()];
+    if (known && word === word.toUpperCase()) return known;
+  }
+  return null;
+}
+
 async function loadAbout(
   graph: Graph,
 ): Promise<{ about: Record<string, PersonAbout>; rolesByPerson: Map<string, RoleRow[]> }> {
   const admin = createAdminClient();
   if (admin.err) return { about: {}, rolesByPerson: new Map() };
   const supabase = admin.val;
-  const [rolesRes, interestsRes] = await Promise.all([
+  const [rolesRes, interestsRes, peopleRes] = await Promise.all([
     supabase
       .from("person_roles")
       .select("profile_url, company, team, role, start_date, end_date")
@@ -358,6 +400,11 @@ async function loadAbout(
       .from("person_interests")
       .select("profile_url, topic")
       .returns<InterestRow[]>(),
+    supabase
+      .from("people")
+      .select("profile_url, info")
+      .not("info->school", "is", null)
+      .returns<{ profile_url: string; info: { school?: unknown } | null }[]>(),
   ]);
 
   // Rows saved under a merged profile belong to the person it merged into.
@@ -379,17 +426,36 @@ async function loadAbout(
     topicsByPerson.set(kept, list);
   }
 
-  // School: scan education_overlap edges and pull a plausible institution
-  // out of the evidence text ("Ontario Tech University: Computer Science").
+  // School: the person's own, saved on their people row
+  // (scripts/ingest-education-probe.mjs), else the institution most often
+  // named on their education_overlap edges. Edge text is free-form ("Both
+  // Ontario Tech University (OTU) students."), so match an institution name
+  // in it rather than taking the text as is.
   const schoolByPerson = new Map<string, string>();
+  for (const row of peopleRes.data ?? []) {
+    const school = row.info?.school;
+    if (typeof school === "string" && school.trim()) {
+      const kept = keptOf(row.profile_url);
+      if (!schoolByPerson.has(kept)) schoolByPerson.set(kept, school.trim());
+    }
+  }
+  const schoolVotes = new Map<string, Map<string, number>>();
   for (const edge of graph.edges) {
     for (const obs of edge.observations) {
       if (obs.relationshipType !== "education_overlap" || !obs.summary) continue;
-      const school = obs.summary.split(/[:;,]/)[0]?.trim();
+      const school = institutionIn(obs.summary);
       if (!school) continue;
-      if (!schoolByPerson.has(edge.a)) schoolByPerson.set(edge.a, school);
-      if (!schoolByPerson.has(edge.b)) schoolByPerson.set(edge.b, school);
+      for (const url of [edge.a, edge.b]) {
+        const votes = schoolVotes.get(url) ?? new Map<string, number>();
+        votes.set(school, (votes.get(school) ?? 0) + 1);
+        schoolVotes.set(url, votes);
+      }
     }
+  }
+  for (const [url, votes] of schoolVotes) {
+    if (schoolByPerson.has(url)) continue;
+    const [top] = [...votes.entries()].sort((a, b) => b[1] - a[1]);
+    if (top) schoolByPerson.set(url, top[0]);
   }
 
   function pickCurrent(roles: RoleRow[]): RoleRow | null {

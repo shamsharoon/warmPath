@@ -313,10 +313,11 @@ function BottomComposer({
     : [];
   const showSuggestions = focused && suggestions.length > 0 && !busy;
   return (
-    // Sits in the graph stage, centered on it, so it stays in the middle of
-    // the graph when the side panel opens.
-    <div className={`pointer-events-none fixed inset-x-0 bottom-5 z-40 flex px-4 ${
-      align === "right" ? "justify-end" : "justify-center"
+    // Centered: pinned to the graph stage (the <main> it renders in), so it
+    // stays in the middle of the card, not the window, when the side panel
+    // opens. Right: tucked against the window's right edge.
+    <div className={`pointer-events-none inset-x-0 bottom-5 z-40 flex px-4 ${
+      align === "right" ? "fixed justify-end" : "absolute justify-center"
     }`}>
       <div className="pointer-events-auto flex w-full max-w-xl flex-col items-center gap-2.5">
         {showSuggestions ? (

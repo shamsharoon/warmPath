@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 
 const PROBE_PATH = process.argv[2] ?? "fixtures/signals-probe-v2.live.json";
-const PSQL = "/opt/homebrew/Cellar/postgresql@15/15.15_1/bin/psql";
+const PSQL = process.env.PSQL || "psql";
 
 const SIGNALS = [
   "project_collaboration",

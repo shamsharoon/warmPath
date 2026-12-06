@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Briefcase, Check, Copy, GraduationCap, Info, Mic, PenLine, Route as RouteIcon, Sparkles, Undo2, UserX, X } from "lucide-react";
+import { ArrowUpRight, Briefcase, CalendarDays, Check, Copy, FolderGit2, GraduationCap, Info, Link2, type LucideIcon, Megaphone, MessageCircle, Mic, PenLine, Route as RouteIcon, Sparkles, Trophy, Undo2, UserX, X } from "lucide-react";
 import { useState } from "react";
 import { Avatar } from "./avatar";
 import { type Hop, type PathResult, type Route, tiesOf } from "./graph";
@@ -45,6 +45,21 @@ function sourceLabel(url: string): string {
   } catch {
     return "Source";
   }
+}
+
+// A small icon for how two people know each other, by the tie's label
+// (SIGNAL_LABEL in graph-live.ts).
+const TIE_ICONS: [RegExp, LucideIcon][] = [
+  [/hackathon/i, Trophy],
+  [/project/i, FolderGit2],
+  [/school|classmates/i, GraduationCap],
+  [/employer|coworkers|work/i, Briefcase],
+  [/event|spoke/i, CalendarDays],
+  [/shout-out|recognition/i, Megaphone],
+  [/social|discussion/i, MessageCircle],
+];
+function tieIcon(label: string): LucideIcon {
+  return TIE_ICONS.find(([pattern]) => pattern.test(label))?.[1] ?? Link2;
 }
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -346,36 +361,16 @@ export function PersonPanel({
         {youTies.length > 0 ? (
           <div className="flex flex-col gap-2">
             <Eyebrow>{youName === "you" ? `How you know ${first}` : `How ${youName} knows ${first}`}</Eyebrow>
-            <ul className="flex flex-col gap-2.5 rounded-xl border border-foreground/10 bg-foreground/[0.02] px-3 py-2.5">
-              {youTies.map((hop) => (
-                <li key={`you>${hop.from}>${hop.to}`} className="flex flex-col gap-1">
-                  <p className="text-[12px] font-medium text-foreground/90">
-                    {hop.label}
-                  </p>
-                  {hop.evidence ? (
-                    <p className="text-[12px] leading-snug text-muted-foreground">
-                      {hop.evidence}
-                    </p>
-                  ) : (
-                    <p className="text-[12px] italic text-muted-foreground">
-                      Lead — page found, no claim verified.
-                    </p>
-                  )}
-                  {hop.sourceUrl ? (
-                    <a
-                      href={hop.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex w-fit items-center gap-1 text-[11px] text-brand underline-offset-2 hover:underline"
-                    >
-                      {sourceLabel(hop.sourceUrl)}
-                      <ArrowUpRight className="size-3" />
-                    </a>
-                  ) : hop.hasUnresolvedSource ? (
-                    <UnverifiedChip />
-                  ) : null}
+            <ul className="flex flex-col gap-2">
+              {youTies.map((hop) => {
+                const TieIcon = tieIcon(hop.label);
+                return (
+                <li key={`you>${hop.from}>${hop.to}`} className="flex items-center gap-2 text-[13px]">
+                  <TieIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                  <span className="text-foreground/85">{hop.label}</span>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </div>
         ) : null}

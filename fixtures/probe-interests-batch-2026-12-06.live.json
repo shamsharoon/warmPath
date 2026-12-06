@@ -1,0 +1,1757 @@
+{
+  "task_id": "34e0051be95240d5",
+  "people": [
+    {
+      "profileUrl": "https://github.com/ahelshikh",
+      "name": "Ahmed Elshikh"
+    },
+    {
+      "profileUrl": "https://github.com/eaugustine7",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/gabe-manaog",
+      "name": null
+    },
+    {
+      "profileUrl": "https://github.com/jb-cheng",
+      "name": "Jun Bin Cheng"
+    },
+    {
+      "profileUrl": "https://github.com/kirstensotelo",
+      "name": "Kirsten Sotelo"
+    },
+    {
+      "profileUrl": "https://github.com/mohsin123-04",
+      "name": "Mohsin Qureshi"
+    },
+    {
+      "profileUrl": "https://github.com/paolochan",
+      "name": "Paolo Chan"
+    },
+    {
+      "profileUrl": "https://github.com/simongotera11",
+      "name": "Simon Gotera Vargas"
+    },
+    {
+      "profileUrl": "https://github.com/wasayaamir",
+      "name": "Wasay Aamir"
+    },
+    {
+      "profileUrl": "https://github.com/wdwlwmeaning",
+      "name": "Eric Beaulne"
+    },
+    {
+      "profileUrl": "https://linkedin.com/in/alyesha-singh",
+      "name": "Alyesha Singh"
+    },
+    {
+      "profileUrl": "https://linkedin.com/in/taha-rana-haha",
+      "name": "Taha Rana"
+    }
+  ],
+  "output": {
+    "total": 55,
+    "rows": [
+      {
+        "profile_url": {
+          "value": "https://github.com/ahelshikh",
+          "source_id": "d32bb"
+        },
+        "topic": {
+          "value": "Roblox DevEx CAD conversion",
+          "source_id": "d32bb"
+        },
+        "summary": {
+          "value": "Built a calculator that converts Roblox DevEx/Robux amounts into CAD so he does not have to chain two conversions.",
+          "source_id": "d32bb"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d32bb"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d32bb"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/ahelshikh/DEVEX-To-CAD",
+          "source_id": "d32bb"
+        },
+        "date": {
+          "value": "2026-06-02",
+          "source_id": "d32bb"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/ahelshikh",
+          "source_id": "d32bb"
+        },
+        "topic": {
+          "value": "Go and React todos",
+          "source_id": "d32bb"
+        },
+        "summary": {
+          "value": "Created a Go and React TypeScript todo app to get familiar with that stack.",
+          "source_id": "d32bb"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d32bb"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d32bb"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/ahelshikh/Go-React-Todos",
+          "source_id": "d32bb"
+        },
+        "date": {
+          "value": "2025-10-04",
+          "source_id": "d32bb"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/ahelshikh",
+          "source_id": "d32bb"
+        },
+        "topic": {
+          "value": "Gomoku game AI",
+          "source_id": "d32bb"
+        },
+        "summary": {
+          "value": "Works on a C++ Gomoku AI project.",
+          "source_id": "d32bb"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d32bb"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d32bb"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/ahelshikh/Gomoku-AI",
+          "source_id": "d32bb"
+        },
+        "date": {
+          "value": "2025-09-17",
+          "source_id": "d32bb"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/ahelshikh",
+          "source_id": "d32bb"
+        },
+        "topic": {
+          "value": "Two-player chess game",
+          "source_id": "d32bb"
+        },
+        "summary": {
+          "value": "Built a fully functional two-player chess game in Java.",
+          "source_id": "d32bb"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d32bb"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d32bb"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/ahelshikh/Chess-Game",
+          "source_id": "d32bb"
+        },
+        "date": {
+          "value": "2025-07-04",
+          "source_id": "d32bb"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/ahelshikh",
+          "source_id": "d32bb"
+        },
+        "topic": {
+          "value": "Mythicimals Java project",
+          "source_id": "d32bb"
+        },
+        "summary": {
+          "value": "Maintains a Java project named Mythicimals.",
+          "source_id": "d32bb"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d32bb"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d32bb"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/ahelshikh/Mythicimals",
+          "source_id": "d32bb"
+        },
+        "date": {
+          "value": "2024-12-06",
+          "source_id": "d32bb"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/gabe-manaog",
+          "source_id": "f7ac9"
+        },
+        "topic": {
+          "value": "Calendar planner web app",
+          "source_id": "f7ac9"
+        },
+        "summary": {
+          "value": "Built a calendar planner as an advanced web development project.",
+          "source_id": "f7ac9"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "f7ac9"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "f7ac9"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/Gabe-Manaog/calendar-planner-manaog-majithia",
+          "source_id": "f7ac9"
+        },
+        "date": {
+          "value": "2025-11-19",
+          "source_id": "f7ac9"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/gabe-manaog",
+          "source_id": "f7ac9"
+        },
+        "topic": {
+          "value": "Flask DevOps lab",
+          "source_id": "f7ac9"
+        },
+        "summary": {
+          "value": "Works on a Flask-based DevOps lab project.",
+          "source_id": "f7ac9"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "f7ac9"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "f7ac9"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/Gabe-Manaog/flask-devops-lab",
+          "source_id": "f7ac9"
+        },
+        "date": {
+          "value": "2025-11-13",
+          "source_id": "f7ac9"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/gabe-manaog",
+          "source_id": "f7ac9"
+        },
+        "topic": {
+          "value": "Godot lucky harvest game",
+          "source_id": "f7ac9"
+        },
+        "summary": {
+          "value": "Developed a game in GDScript called lucky-harvest.",
+          "source_id": "f7ac9"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "f7ac9"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "f7ac9"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/Gabe-Manaog/lucky-harvest",
+          "source_id": "f7ac9"
+        },
+        "date": {
+          "value": "2025-04-03",
+          "source_id": "f7ac9"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jb-cheng",
+          "source_id": "5d9e2"
+        },
+        "topic": {
+          "value": "Flutter restaurant ordering",
+          "source_id": "5d9e2"
+        },
+        "summary": {
+          "value": "Built a Flutter food-ordering app for a fictional Arknights Reclamation Algorithm restaurant.",
+          "source_id": "5d9e2"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "5d9e2"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "5d9e2"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/jb-cheng/Reclamation-restaurant",
+          "source_id": "5d9e2"
+        },
+        "date": {
+          "value": "2026-11-29",
+          "source_id": "5d9e2"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jb-cheng",
+          "source_id": "5d9e2"
+        },
+        "topic": {
+          "value": "Restaurant booking chatbot HCI",
+          "source_id": "5d9e2"
+        },
+        "summary": {
+          "value": "HCI research project on a reservation booking chatbot for a hypothetical Italian restaurant.",
+          "source_id": "5d9e2"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "5d9e2"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "5d9e2"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/jb-cheng/Marios-reservation-chatbot",
+          "source_id": "5d9e2"
+        },
+        "date": {
+          "value": "2026-11-30",
+          "source_id": "5d9e2"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jb-cheng",
+          "source_id": "5d9e2"
+        },
+        "topic": {
+          "value": "Tinder-like file sorting",
+          "source_id": "5d9e2"
+        },
+        "summary": {
+          "value": "Built swipe-sort, a Tinder-like file sorting app in TypeScript.",
+          "source_id": "5d9e2"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "5d9e2"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "5d9e2"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/jb-cheng/swipe-sort",
+          "source_id": "5d9e2"
+        },
+        "date": {
+          "value": "2026-08-15",
+          "source_id": "5d9e2"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jb-cheng",
+          "source_id": "5d9e2"
+        },
+        "topic": {
+          "value": "YouTube to Notion summaries",
+          "source_id": "5d9e2"
+        },
+        "summary": {
+          "value": "Built an app that summarizes YouTube videos into Notion pages.",
+          "source_id": "5d9e2"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "5d9e2"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "5d9e2"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/jb-cheng/YouTube-To-Notion",
+          "source_id": "5d9e2"
+        },
+        "date": {
+          "value": "2026-06-05",
+          "source_id": "5d9e2"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/jb-cheng",
+          "source_id": "5d9e2"
+        },
+        "topic": {
+          "value": "Hack the North CTF notes",
+          "source_id": "5d9e2"
+        },
+        "summary": {
+          "value": "Published notes on solving Hack the North 2025 CTF challenges from his first CTF.",
+          "source_id": "5d9e2"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "5d9e2"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "5d9e2"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/jb-cheng/htn-ctf-notes",
+          "source_id": "5d9e2"
+        },
+        "date": {
+          "value": "2025-07-12",
+          "source_id": "5d9e2"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo",
+          "source_id": "6dcc0"
+        },
+        "topic": {
+          "value": "Personal portfolio site",
+          "source_id": "6dcc0"
+        },
+        "summary": {
+          "value": "Maintains a CSS portfolio site at her GitHub pages project.",
+          "source_id": "6dcc0"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "6dcc0"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "6dcc0"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/KirstenSotelo/portfolio-site",
+          "source_id": "6dcc0"
+        },
+        "date": {
+          "value": "2026-11-25",
+          "source_id": "6dcc0"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo",
+          "source_id": "6dcc0"
+        },
+        "topic": {
+          "value": "Budget tracking app",
+          "source_id": "6dcc0"
+        },
+        "summary": {
+          "value": "Built Budget Buddy, a TypeScript budget app.",
+          "source_id": "6dcc0"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "6dcc0"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "6dcc0"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/KirstenSotelo/budget-buddy",
+          "source_id": "6dcc0"
+        },
+        "date": {
+          "value": "2026-07-22",
+          "source_id": "6dcc0"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo",
+          "source_id": "6dcc0"
+        },
+        "topic": {
+          "value": "QuickGPT chatbot UI",
+          "source_id": "6dcc0"
+        },
+        "summary": {
+          "value": "Works on a JavaScript project named QuickGPT.",
+          "source_id": "6dcc0"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "6dcc0"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "6dcc0"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/KirstenSotelo/QuickGPT",
+          "source_id": "6dcc0"
+        },
+        "date": {
+          "value": "2025-04-09",
+          "source_id": "6dcc0"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo",
+          "source_id": "6dcc0"
+        },
+        "topic": {
+          "value": "Weather app JavaScript",
+          "source_id": "6dcc0"
+        },
+        "summary": {
+          "value": "Built a JavaScript weather app.",
+          "source_id": "6dcc0"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "6dcc0"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "6dcc0"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/KirstenSotelo/WeatherApp",
+          "source_id": "6dcc0"
+        },
+        "date": {
+          "value": "2025-01-29",
+          "source_id": "6dcc0"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/kirstensotelo",
+          "source_id": "6dcc0"
+        },
+        "topic": {
+          "value": "Spotify listening statistics",
+          "source_id": "6dcc0"
+        },
+        "summary": {
+          "value": "Uses Spotify's Developer API to show personalized listening statistics in Spotistics.",
+          "source_id": "6dcc0"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "6dcc0"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "6dcc0"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/KirstenSotelo/Spotistics",
+          "source_id": "6dcc0"
+        },
+        "date": {
+          "value": "2025-01-25",
+          "source_id": "6dcc0"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/mohsin123-04",
+          "source_id": "4b344"
+        },
+        "topic": {
+          "value": "Team meeting memory platform",
+          "source_id": "4b344"
+        },
+        "summary": {
+          "value": "Building Meridian, a team memory and meeting-health platform with automated capture and decision tracking.",
+          "source_id": "4b344"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4b344"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "4b344"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/mohsin123-04/meridian",
+          "source_id": "4b344"
+        },
+        "date": {
+          "value": "2026-11-27",
+          "source_id": "4b344"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/mohsin123-04",
+          "source_id": "4b344"
+        },
+        "topic": {
+          "value": "Wildlife rescue AI assistant",
+          "source_id": "4b344"
+        },
+        "summary": {
+          "value": "Building WildAssist, an AI-powered wildlife rescue assistant for Ontario triage and routing.",
+          "source_id": "4b344"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4b344"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "4b344"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/mohsin123-04/wildassist",
+          "source_id": "4b344"
+        },
+        "date": {
+          "value": "2026-10-26",
+          "source_id": "4b344"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/mohsin123-04",
+          "source_id": "4b344"
+        },
+        "topic": {
+          "value": "Raylib game development",
+          "source_id": "4b344"
+        },
+        "summary": {
+          "value": "Semester game project in Python and raylib for CSCI 4160U.",
+          "source_id": "4b344"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4b344"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "4b344"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/mohsin123-04/gamedev-final-assignment",
+          "source_id": "4b344"
+        },
+        "date": {
+          "value": "2026-12-02",
+          "source_id": "4b344"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/mohsin123-04",
+          "source_id": "4b344"
+        },
+        "topic": {
+          "value": "Ricochet Odin language",
+          "source_id": "4b344"
+        },
+        "summary": {
+          "value": "Works on a project named ricochet written in Odin.",
+          "source_id": "4b344"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4b344"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "4b344"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/mohsin123-04/ricochet",
+          "source_id": "4b344"
+        },
+        "date": {
+          "value": "2026-10-03",
+          "source_id": "4b344"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/mohsin123-04",
+          "source_id": "4b344"
+        },
+        "topic": {
+          "value": "MuseAI Python project",
+          "source_id": "4b344"
+        },
+        "summary": {
+          "value": "Maintains MuseAI, a Python project.",
+          "source_id": "4b344"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4b344"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "4b344"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/mohsin123-04/MuseAI",
+          "source_id": "4b344"
+        },
+        "date": {
+          "value": "2025-12-06",
+          "source_id": "4b344"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/paolochan",
+          "source_id": "4a432"
+        },
+        "topic": {
+          "value": "MCP prototype tooling",
+          "source_id": "4a432"
+        },
+        "summary": {
+          "value": "Works on a Python prototype-mcp project.",
+          "source_id": "4a432"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4a432"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "4a432"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/paolochan/prototype-mcp",
+          "source_id": "4a432"
+        },
+        "date": {
+          "value": "2025-09-19",
+          "source_id": "4a432"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/paolochan",
+          "source_id": "4a432"
+        },
+        "topic": {
+          "value": "Personal finance tracking",
+          "source_id": "4a432"
+        },
+        "summary": {
+          "value": "Built Eris-Finances, a JavaScript finance project.",
+          "source_id": "4a432"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4a432"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "4a432"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/paolochan/Eris-Finances",
+          "source_id": "4a432"
+        },
+        "date": {
+          "value": "2025-08-11",
+          "source_id": "4a432"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/paolochan",
+          "source_id": "4a432"
+        },
+        "topic": {
+          "value": "Expense tracker app",
+          "source_id": "4a432"
+        },
+        "summary": {
+          "value": "Built an Expense Tracker in JavaScript.",
+          "source_id": "4a432"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4a432"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "4a432"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/paolochan/Expense_Tracker-",
+          "source_id": "4a432"
+        },
+        "date": {
+          "value": "2025-07-06",
+          "source_id": "4a432"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/paolochan",
+          "source_id": "4a432"
+        },
+        "topic": {
+          "value": "Movie recommendation neural net",
+          "source_id": "4a432"
+        },
+        "summary": {
+          "value": "Small Python app that predicts whether a fake user will like a new IMDB movie.",
+          "source_id": "4a432"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4a432"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "4a432"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/paolochan/Movie-Recommendation-Mini-Neural-Net-",
+          "source_id": "4a432"
+        },
+        "date": {
+          "value": "2025-05-12",
+          "source_id": "4a432"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/simongotera11",
+          "source_id": "07459"
+        },
+        "topic": {
+          "value": "HVAC chatbot frontend",
+          "source_id": "07459"
+        },
+        "summary": {
+          "value": "Building an HVAC chatbot frontend in JavaScript.",
+          "source_id": "07459"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "07459"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "07459"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/Simongotera11/hvac-chatbot-frontend",
+          "source_id": "07459"
+        },
+        "date": {
+          "value": "2025-12-01",
+          "source_id": "07459"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/simongotera11",
+          "source_id": "07459"
+        },
+        "topic": {
+          "value": "HVAC chatbot backend",
+          "source_id": "07459"
+        },
+        "summary": {
+          "value": "Building the Python backend for an HVAC chatbot.",
+          "source_id": "07459"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "07459"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "07459"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/Simongotera11/hvac-backend",
+          "source_id": "07459"
+        },
+        "date": {
+          "value": "2025-12-01",
+          "source_id": "07459"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/simongotera11",
+          "source_id": "07459"
+        },
+        "topic": {
+          "value": "Soccer analytics notebooks",
+          "source_id": "07459"
+        },
+        "summary": {
+          "value": "Works on soccer analytics in Jupyter notebooks.",
+          "source_id": "07459"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "07459"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "07459"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/Simongotera11/Soccer-Analytics",
+          "source_id": "07459"
+        },
+        "date": {
+          "value": "2025-04-06",
+          "source_id": "07459"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/simongotera11",
+          "source_id": "07459"
+        },
+        "topic": {
+          "value": "Flask DevOps lab",
+          "source_id": "07459"
+        },
+        "summary": {
+          "value": "Works on a Flask DevOps lab project.",
+          "source_id": "07459"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "07459"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "07459"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/Simongotera11/flask-devops-lab",
+          "source_id": "07459"
+        },
+        "date": {
+          "value": "2025-11-14",
+          "source_id": "07459"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "d81df"
+        },
+        "topic": {
+          "value": "LeetCode solutions Python",
+          "source_id": "d81df"
+        },
+        "summary": {
+          "value": "Publishes Python LeetCode solutions.",
+          "source_id": "d81df"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d81df"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d81df"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/WasayAamir/leetcode-solutions",
+          "source_id": "d81df"
+        },
+        "date": {
+          "value": "2026-11-22",
+          "source_id": "d81df"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "d81df"
+        },
+        "topic": {
+          "value": "FitSync workout mobile app",
+          "source_id": "d81df"
+        },
+        "summary": {
+          "value": "Built FitSync, a Dart workout app.",
+          "source_id": "d81df"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d81df"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d81df"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/WasayAamir/FitSync-Workout-App",
+          "source_id": "d81df"
+        },
+        "date": {
+          "value": "2024-12-25",
+          "source_id": "d81df"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "d81df"
+        },
+        "topic": {
+          "value": "WebSocket multi-room chat",
+          "source_id": "d81df"
+        },
+        "summary": {
+          "value": "Implemented a Java web chat server with WebSockets and multi-room chat.",
+          "source_id": "d81df"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d81df"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d81df"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/WasayAamir/WebChatServer",
+          "source_id": "d81df"
+        },
+        "date": {
+          "value": "2024-11-10",
+          "source_id": "d81df"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "d81df"
+        },
+        "topic": {
+          "value": "Spam detector project",
+          "source_id": "d81df"
+        },
+        "summary": {
+          "value": "Works on a SpamDetector project.",
+          "source_id": "d81df"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d81df"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d81df"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/WasayAamir/SpamDetector",
+          "source_id": "d81df"
+        },
+        "date": {
+          "value": "2025-01-09",
+          "source_id": "d81df"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wasayaamir",
+          "source_id": "d81df"
+        },
+        "topic": {
+          "value": "Personal portfolio site",
+          "source_id": "d81df"
+        },
+        "summary": {
+          "value": "Maintains wasayportfolio, a JavaScript portfolio.",
+          "source_id": "d81df"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d81df"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d81df"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/WasayAamir/wasayportfolio",
+          "source_id": "d81df"
+        },
+        "date": {
+          "value": "2025-01-07",
+          "source_id": "d81df"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/eaugustine7",
+          "source_id": "4fb8d"
+        },
+        "topic": {
+          "value": "ChatterBox",
+          "source_id": "4fb8d"
+        },
+        "summary": {
+          "value": "A modern messaging app built with Flutter and Firebase. Features real-time chat, file sharing, location sharing, and push notifications. Secure authentication and intuitive UI for a seamless communication experience.",
+          "source_id": "4fb8d"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "4fb8d"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "4fb8d"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/eaugustine7/ChatterBox",
+          "source_id": "4fb8d"
+        },
+        "date": {
+          "value": "2024-12-19",
+          "source_id": "4fb8d"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wdwlwmeaning",
+          "source_id": "d30d8"
+        },
+        "topic": {
+          "value": "Torn city userscripts",
+          "source_id": "d30d8"
+        },
+        "summary": {
+          "value": "Maintains Torn-Userscripts, JavaScript userscripts for the Torn game.",
+          "source_id": "d30d8"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d30d8"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d30d8"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/WDWLWMeaning/Torn-Userscripts",
+          "source_id": "d30d8"
+        },
+        "date": {
+          "value": "2026-12-05",
+          "source_id": "d30d8"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wdwlwmeaning",
+          "source_id": "d30d8"
+        },
+        "topic": {
+          "value": "Govee smart-home Python API",
+          "source_id": "d30d8"
+        },
+        "summary": {
+          "value": "Published GoveePy, a simple Govee API wrapper in Python.",
+          "source_id": "d30d8"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d30d8"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d30d8"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/WDWLWMeaning/GoveePy",
+          "source_id": "d30d8"
+        },
+        "date": {
+          "value": "2023-12-09",
+          "source_id": "d30d8"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wdwlwmeaning",
+          "source_id": "d30d8"
+        },
+        "topic": {
+          "value": "Discord daily coding activity",
+          "source_id": "d30d8"
+        },
+        "summary": {
+          "value": "Built DiscodeDaily, a Discord activity for solving daily coding problems.",
+          "source_id": "d30d8"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d30d8"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d30d8"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/WDWLWMeaning/DiscodeDaily",
+          "source_id": "d30d8"
+        },
+        "date": {
+          "value": "2025-05-27",
+          "source_id": "d30d8"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wdwlwmeaning",
+          "source_id": "d30d8"
+        },
+        "topic": {
+          "value": "Starscape Discord banking bot",
+          "source_id": "d30d8"
+        },
+        "summary": {
+          "value": "Published old Starscape banking Discord bot code.",
+          "source_id": "d30d8"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d30d8"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d30d8"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/WDWLWMeaning/Old-Starscape-Banking-Bot",
+          "source_id": "d30d8"
+        },
+        "date": {
+          "value": "2022-05-24",
+          "source_id": "d30d8"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/wdwlwmeaning",
+          "source_id": "d30d8"
+        },
+        "topic": {
+          "value": "Boid flocking simulation",
+          "source_id": "d30d8"
+        },
+        "summary": {
+          "value": "Wrote a Java boid simulation.",
+          "source_id": "d30d8"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "d30d8"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "d30d8"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/WDWLWMeaning/GhettoBoidSimulation",
+          "source_id": "d30d8"
+        },
+        "date": {
+          "value": "2021-01-25",
+          "source_id": "d30d8"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "topic": {
+          "value": "AI accessibility assistant Accessa",
+          "source_id": "9db89"
+        },
+        "summary": {
+          "value": "Posted that her thesis project Accessa, an AI-powered accessibility assistant for developers, won Best Undergraduate Thesis at Ontario Tech.",
+          "source_id": "9db89"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "9db89"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "9db89"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/alyesha-singh_hci-humancomputerinteraction-humanai-ugcPost-7454951558351597569-xX2v",
+          "source_id": "9db89"
+        },
+        "date": {
+          "value": "2026-05-11",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "9db89"
+        },
+        "topic": {
+          "value": "GDG student showcase events",
+          "source_id": "9db89"
+        },
+        "summary": {
+          "value": "Wrote about bringing the GDG Showcase to life with about 30 students, 15 project teams, and 11 industry and faculty guests.",
+          "source_id": "9db89"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "9db89"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "9db89"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/alyesha-singh_bringing-the-gdg-showcase-to-life-over-the-ugcPost-7441940847278931968-uj3F",
+          "source_id": "9db89"
+        },
+        "date": {
+          "value": "2026-04-24",
+          "source_id": "9db89"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "topic": {
+          "value": "HackHive student hackathon",
+          "source_id": "8ad23"
+        },
+        "summary": {
+          "value": "Posted that he is locked in for HackHive 2026 with the Computer Science Club to welcome 250 hackers at Ontario Tech.",
+          "source_id": "8ad23"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "8ad23"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "8ad23"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/taha-rana-haha_were-locked-in-for-hackhive-2026-me-wasay-activity-7419559667519094785-tv3t",
+          "source_id": "8ad23"
+        },
+        "date": {
+          "value": "2026-02-10",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "topic": {
+          "value": "OpenAI interview process",
+          "source_id": "8ad23"
+        },
+        "summary": {
+          "value": "Wrote about being rejected after a final-round interview with OpenAI, then switching gears to handle Ontario Tech work.",
+          "source_id": "8ad23"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "8ad23"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "8ad23"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/taha-rana-haha_last-week-i-had-probably-the-most-difficult-activity-7422033080506417153-kw7I",
+          "source_id": "8ad23"
+        },
+        "date": {
+          "value": "2026-01-27",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "topic": {
+          "value": "CS club student leadership",
+          "source_id": "8ad23"
+        },
+        "summary": {
+          "value": "Described spending hours planning the third annual HackHive as part of the Ontario Tech Computer Science club.",
+          "source_id": "8ad23"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "8ad23"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "8ad23"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/taha-rana-haha_when-work-needs-to-be-done-in-cs-club-we-activity-7401650768501764096-r73-",
+          "source_id": "8ad23"
+        },
+        "date": {
+          "value": "2025-12-26",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "topic": {
+          "value": "Software engineering with AI",
+          "source_id": "8ad23"
+        },
+        "summary": {
+          "value": "Commented that software engineering is here to stay even as the role has evolved with AI over three years.",
+          "source_id": "8ad23"
+        },
+        "evidence_type": {
+          "value": "comment",
+          "source_id": "8ad23"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "8ad23"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/taha-rana-haha_today-i-decided-to-give-ai-a-proper-shot-activity-7434228545905659904-KTdO",
+          "source_id": "8ad23"
+        },
+        "date": {
+          "value": "2026-03-26",
+          "source_id": "8ad23"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "e7aa1"
+        },
+        "topic": {
+          "value": "SPIN selling customer success",
+          "source_id": "e7aa1"
+        },
+        "summary": {
+          "value": "Posted about using SPIN Selling at an IBM Pinnacle Workshop to uncover customer needs through better questions.",
+          "source_id": "e7aa1"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "e7aa1"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "e7aa1"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/alyesha-singh_ibmcanada-likeanibmer-ibmpinnaclecanada-activity-7529571351339106304-1NzR",
+          "source_id": "e7aa1"
+        },
+        "date": {
+          "value": "2026-11-20",
+          "source_id": "e7aa1"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "12da2"
+        },
+        "topic": {
+          "value": "IBM customer success engineering",
+          "source_id": "12da2"
+        },
+        "summary": {
+          "value": "Wrote about her first two months as a Customer Success Engineer at IBM, including volunteering with the Salvation Army.",
+          "source_id": "12da2"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "12da2"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "12da2"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/alyesha-singh_lifeatibm-ibmcanada-activity-7524591788171440128-X1PI",
+          "source_id": "12da2"
+        },
+        "date": {
+          "value": "2026-11-06",
+          "source_id": "12da2"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/alyesha-singh",
+          "source_id": "32033"
+        },
+        "topic": {
+          "value": "Google Developer Groups campus",
+          "source_id": "32033"
+        },
+        "summary": {
+          "value": "Reflected on her year as President of Ontario Tech's Google Developer Groups on Campus, including workshops and community events.",
+          "source_id": "32033"
+        },
+        "evidence_type": {
+          "value": "post",
+          "source_id": "32033"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "32033"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/alyesha-singh_as-the-school-year-comes-to-a-close-im-activity-7310373908229074944-JpiY",
+          "source_id": "32033"
+        },
+        "date": {
+          "value": "2025-03-25",
+          "source_id": "32033"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/gabe-manaog",
+          "source_id": "f7ac9"
+        },
+        "topic": {
+          "value": "Advanced web development coursework",
+          "source_id": "f7ac9"
+        },
+        "summary": {
+          "value": "Published multiple Advanced Web Development activity repos including activity9-adv-web-dev.",
+          "source_id": "f7ac9"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "f7ac9"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "f7ac9"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/Gabe-Manaog/activity9-adv-web-dev",
+          "source_id": "f7ac9"
+        },
+        "date": {
+          "value": "2025-11-18",
+          "source_id": "f7ac9"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/gabe-manaog",
+          "source_id": "f7ac9"
+        },
+        "topic": {
+          "value": "Collaborative Python class project",
+          "source_id": "f7ac9"
+        },
+        "summary": {
+          "value": "Worked on manaog-mason-mondesire-project, a Python collaboration.",
+          "source_id": "f7ac9"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "f7ac9"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "f7ac9"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/Gabe-Manaog/manaog-mason-mondesire-project",
+          "source_id": "f7ac9"
+        },
+        "date": {
+          "value": "2024-04-08",
+          "source_id": "f7ac9"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://github.com/simongotera11",
+          "source_id": "07459"
+        },
+        "topic": {
+          "value": "JSON server backends",
+          "source_id": "07459"
+        },
+        "summary": {
+          "value": "Maintains a json_server repository for backend practice.",
+          "source_id": "07459"
+        },
+        "evidence_type": {
+          "value": "repository",
+          "source_id": "07459"
+        },
+        "surface": {
+          "value": "github",
+          "source_id": "07459"
+        },
+        "topic_source_url": {
+          "value": "https://github.com/Simongotera11/json_server",
+          "source_id": "07459"
+        },
+        "date": {
+          "value": "2025-04-05",
+          "source_id": "07459"
+        }
+      },
+      {
+        "profile_url": {
+          "value": "https://linkedin.com/in/taha-rana-haha",
+          "source_id": "8ad23"
+        },
+        "topic": {
+          "value": "CS education in the AI era",
+          "source_id": "8ad23"
+        },
+        "summary": {
+          "value": "Noted that today's computer science students are heading into a vastly different world as software engineering evolves with AI.",
+          "source_id": "8ad23"
+        },
+        "evidence_type": {
+          "value": "comment",
+          "source_id": "8ad23"
+        },
+        "surface": {
+          "value": "linkedin",
+          "source_id": "8ad23"
+        },
+        "topic_source_url": {
+          "value": "https://www.linkedin.com/posts/taha-rana-haha_today-i-decided-to-give-ai-a-proper-shot-activity-7434228545905659904-KTdO",
+          "source_id": "8ad23"
+        },
+        "date": {
+          "value": "2026-03-26",
+          "source_id": "8ad23"
+        }
+      }
+    ],
+    "output": {
+      "id": "research",
+      "name": "research",
+      "kind": "research",
+      "path": "outputs/research.jsonl",
+      "schema": {
+        "profile_url": {
+          "type": "url",
+          "description": "Profile URL of the person this topic row belongs to. Must match one of the people listed in the prompt."
+        },
+        "topic": {
+          "type": "str",
+          "description": "Short label for the interest or topic (3-6 words). Examples: 'vector databases', 'running training plans', 'swift ios development'."
+        },
+        "summary": {
+          "type": "str",
+          "description": "One-sentence summary of what the person says or has engaged with on this topic."
+        },
+        "evidence_type": {
+          "type": "str",
+          "description": "Shape of the evidence: 'post', 'comment', 'like', 'repost', 'repository', 'blog_article', 'talk', 'profile_bio', 'project_page'."
+        },
+        "surface": {
+          "type": "str",
+          "description": "Where the evidence lives: 'linkedin', 'x_twitter', 'bluesky', 'threads', 'github', 'personal_site', 'devpost', 'hackernews', 'reddit', 'medium', 'youtube', 'podcast'."
+        },
+        "topic_source_url": {
+          "type": "url",
+          "description": "Direct public URL of the specific post, comment, repo, article, or page that evidences this topic."
+        },
+        "date": {
+          "type": "date",
+          "description": "Date of the evidence item (YYYY-MM or YYYY-MM-DD) when visible."
+        }
+      },
+      "schema_order": [
+        "profile_url",
+        "topic",
+        "summary",
+        "evidence_type",
+        "surface",
+        "topic_source_url",
+        "date"
+      ],
+      "target_count": 60,
+      "created_at": "2026-12-06T16:53:38.327654+00:00",
+      "updated_at": "2026-12-06T16:54:54.476038+00:00"
+    },
+    "offset": 0
+  }
+}
