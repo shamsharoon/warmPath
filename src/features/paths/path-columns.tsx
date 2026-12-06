@@ -114,14 +114,31 @@ export function PathColumns({
   // Only show the first-hop connector of the currently picked route.
   // Direct routes (You → Target, 2 people) leave the column empty — no
   // irrelevant contacts cluttering the line.
+  // One pill for the picked route's connector (if any), plus up to 2
+  // alternate connectors from other routes — so the stage always offers a
+  // few ways in even when the best route is direct.
+  const MAX_ALT_CONNECTORS = 2;
   const targetIds = new Set(targets.map((t) => t.id));
   const pickedConnectorId =
     route && route.people.length >= 3 ? route.people[1] : null;
+  const allowedConnectors = new Set<string>();
+  if (pickedConnectorId) allowedConnectors.add(pickedConnectorId);
+  if (targets.length > 0 && !pending) {
+    // Sorted by route strength desc so the strongest alternates win.
+    const altRoutes = [...everyRoute]
+      .filter((r) => r.people.length >= 3)
+      .sort((a, b) => (b.weakest ?? 0) - (a.weakest ?? 0));
+    for (const r of altRoutes) {
+      const first = r.people[1];
+      if (!first || targetIds.has(first) || allowedConnectors.has(first)) continue;
+      allowedConnectors.add(first);
+      if (allowedConnectors.size >= MAX_ALT_CONNECTORS + (pickedConnectorId ? 1 : 0)) break;
+    }
+  }
   const visibleContacts =
     targets.length > 0 && !pending
       ? result.contacts.filter(
-          (c) =>
-            c.person.id === pickedConnectorId && !targetIds.has(c.person.id),
+          (c) => !targetIds.has(c.person.id) && allowedConnectors.has(c.person.id),
         )
       : result.contacts.filter((c) => !targetIds.has(c.person.id));
 
@@ -368,6 +385,7 @@ export function PathColumns({
           </span>
         </motion.div>
 
+        {visibleContacts.length > 0 ? (
         <div className="relative z-10 flex shrink-0 flex-col gap-3">
           {/* Rides along as the column shrinks around the people left. */}
           <motion.div
@@ -417,6 +435,7 @@ export function PathColumns({
           })}
           </AnimatePresence>
         </div>
+        ) : null}
 
         {middles.length > 0 ? (
           <motion.div

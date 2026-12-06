@@ -8,6 +8,7 @@ import { Avatar, setAvatarLinks } from "./avatar";
 import { useEffect, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { ChatPanel } from "./chat-panel";
+import { ArrowUp, Square, UserRound, Sparkles } from "lucide-react";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Search } from "./graph";
 import { Landing } from "./landing";
@@ -107,6 +108,95 @@ function pendingResultFor(
   };
 }
 
+function BottomComposer({
+  busy,
+  examples,
+  onSend,
+  onStop,
+}: {
+  busy: boolean;
+  examples: string[];
+  onSend: (message: string) => void;
+  onStop: () => void;
+}) {
+  const [draft, setDraft] = useState("");
+  function submit(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed || busy) return;
+    onSend(trimmed);
+    setDraft("");
+  }
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
+      <div className="pointer-events-auto flex w-full max-w-xl flex-col items-center gap-2.5">
+        {examples.length > 0 ? (
+          <div className="flex max-w-full flex-wrap justify-center gap-1.5 px-2 pb-1">
+            {examples.slice(0, 2).map((example) => {
+              const Icon = /teammate|shipped|goal|hackathon|vector/i.test(example) ? Sparkles : UserRound;
+              return (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => submit(example)}
+                  disabled={busy}
+                  className="pointer-events-auto relative z-10 inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-[12px] font-medium shadow-sm transition hover:border-foreground/40 hover:bg-card disabled:opacity-50"
+                >
+                  <Icon className="size-3.5 text-brand" />
+                  <span className="max-w-[18rem] truncate text-foreground/85">{example}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+        <form
+          className="w-full"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit(draft);
+          }}
+        >
+          <div className="path-composer rounded-full" data-busy={busy || undefined} style={{ borderRadius: 9999 }}>
+            <div className="flex items-center gap-2 rounded-full bg-card py-2 pr-2 pl-5 shadow-lg">
+              <input
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    submit(draft);
+                  }
+                }}
+                placeholder="Ask Path who to reach…"
+                className="block h-9 flex-1 bg-transparent text-[14px] leading-none outline-none placeholder:text-muted-foreground"
+                aria-label="Ask Path"
+              />
+              {busy ? (
+                <button
+                  type="button"
+                  onClick={onStop}
+                  aria-label="Stop"
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background hover:bg-foreground/85"
+                >
+                  <Square className="size-3 fill-current" />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  aria-label="Send"
+                  disabled={!draft.trim()}
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition hover:bg-brand/90 disabled:bg-foreground/10 disabled:text-foreground/40"
+                >
+                  <ArrowUp className="size-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export function Workspace({ me }: { me: Me }) {
   const agent = useEveAgent();
   const owner = ownerFor(me);
@@ -156,6 +246,21 @@ export function Workspace({ me }: { me: Me }) {
         latest = { callId: part.callId, search: output.search };
       }
     }
+  }
+  // Last assistant text reply, so the person panel can show it (drafted asks,
+  // explanations) in its empty vertical space instead of the removed chat log.
+  let lastReply: { text: string; busy: boolean } | null = null;
+  for (let i = agent.messages.length - 1; i >= 0; i -= 1) {
+    const message = agent.messages[i];
+    if (message.role !== "assistant") continue;
+    const text = message.parts
+      .map((part) => (part.type === "text" ? part.text : ""))
+      .filter(Boolean)
+      .join("\n\n")
+      .trim();
+    if (!text) continue;
+    lastReply = { text, busy: false };
+    break;
   }
   // If the agent is busy but hasn't produced a tool part yet (still thinking
   // about which tool to call), also show the pulse. That kills the flash of
@@ -556,6 +661,7 @@ export function Workspace({ me }: { me: Me }) {
             result={result}
             route={route}
             busy={agent.status !== "idle"}
+            reply={lastReply?.text ?? null}
             onClose={() => {
               setInspected(null);
               // Mid-conversation, closing the panel keeps you with them.
@@ -588,34 +694,19 @@ export function Workspace({ me }: { me: Me }) {
         </AnimatePresence>
         </div>
 
-        <div className="h-[22rem] shrink-0 lg:ml-2 lg:h-auto lg:w-[18.5rem]">
-        <ChatPanel
-          messages={agent.messages}
+      </div>
+      )}
+      {hasInteracted ? (
+        <BottomComposer
           busy={agent.status !== "idle"}
-          error={agent.error ? agent.error.message : null}
           examples={EXAMPLES[search.networkId] ?? []}
           onSend={(message) => {
             setJustSent(true);
             void agent.send(message);
           }}
           onStop={() => void agent.cancel().catch(() => {})}
-          onClear={() => {
-            // Stop any reply still running, then start a fresh conversation
-            // and put the stage back to the people you know.
-            if (agent.status === "busy") {
-              agent.cancel().catch(() => {});
-            }
-            agent.newSession();
-            setLocal(null);
-            setPractice(null);
-            setPicked(null);
-            setInspected(null);
-            setTrail([]);
-          }}
         />
-        </div>
-      </div>
-      )}
+      ) : null}
     </div>
   );
 }

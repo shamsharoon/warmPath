@@ -58,6 +58,7 @@ export function PersonPanel({
   onReach,
   onPractice,
   talking = false,
+  reply = null,
 }: {
   personId: string;
   result: PathResult;
@@ -73,6 +74,9 @@ export function PersonPanel({
   onPractice?: (personId: string) => void;
   // Mid-practice with this person: practising and excluding make no sense.
   talking?: boolean;
+  // Latest assistant text (drafted ask, explanation, etc.) to show in the
+  // empty space above the action buttons.
+  reply?: string | null;
 }) {
   const person = result.people[personId];
   const everyRoute = [...result.routes, ...result.leads];
@@ -291,6 +295,17 @@ export function PersonPanel({
                 {note}
               </p>
             ))}
+          </div>
+        ) : null}
+
+        {reply ? (
+          <div className="mt-auto flex flex-col gap-1.5 rounded-xl border border-foreground/[0.08] bg-foreground/[0.03] px-3 py-2.5">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              Path says
+            </p>
+            <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-foreground/90">
+              {reply}
+            </p>
           </div>
         ) : null}
       </div>
