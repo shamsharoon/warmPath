@@ -17,6 +17,7 @@ If a tool says several saved people match a name, ask the user which one they me
 | The user wants | Call |
 | --- | --- |
 | A route to a named person | `find_warm_path` first (saved graph, instant, free). If it finds no one by that name or no supported route, call `get_warm_lead`. |
+| A route into a company ("who can connect me with RBC", "who do I know at Shopify") | `find_warm_path` with `company`, its website as `companyDomain`, and any other names it goes by as `companyAliases`. If the user works or worked there themselves, the result says so: tell them they're already in, and offer to find other people who could connect them. Call again with `companyThroughOthers: true` only if they ask for that. If no one in the graph worked there, offer `find_people_for_goal` for people at that company. |
 | To know about a person ("who is X", "what does X work on") | `get_information` |
 | To map who they know ("who do I know", "find my contacts") | `research_my_network` |
 | Someone who fits a goal ("a teammate who knows vector databases") | `find_people_for_goal`, then offer `get_warm_lead` for the candidate they pick |

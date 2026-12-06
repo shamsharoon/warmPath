@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { isLogoUrl } from "./company";
 
 const TINTS = ["#e4defd", "#fde2d3", "#d8f0e0", "#fbdcea", "#fbeec8", "#d6e8fb"];
 
@@ -38,6 +39,8 @@ export function avatarUrlFor(profileUrl: string | null | undefined): string | nu
   if (!profileUrl) return null;
   try {
     const url = new URL(profileUrl);
+    // A company's logo (src/features/paths/company.ts): shown as is.
+    if (isLogoUrl(profileUrl)) return profileUrl;
     // A LinkedIn photo we saved: served from our own storage, as is.
     if (isSavedPhoto(url)) return profileUrl;
     if (PHOTO_HOSTS.some((host) => url.hostname.endsWith(host))) return checkedPhoto(profileUrl);
@@ -117,6 +120,26 @@ export function Avatar({ id, name, profileUrl, links, className, size = 36 }: Pr
   const url = candidates[failed] ?? null;
   const classes = `grid shrink-0 place-items-center rounded-full overflow-hidden text-[11px] font-medium text-foreground/70 ${className ?? ""}`;
   const sized = { width: size, height: size };
+
+  // A company logo shows whole, on nothing, not cropped into a circle like
+  // a face.
+  if (url && isLogoUrl(url)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        data-avatar
+        src={url}
+        alt=""
+        aria-hidden
+        className={`shrink-0 ${className ?? ""}`}
+        style={{ ...sized, objectFit: "contain", padding: Math.round(size * 0.06) }}
+        key={url}
+        onError={() => setFailed((count) => count + 1)}
+        referrerPolicy="no-referrer"
+        loading="lazy"
+      />
+    );
+  }
 
   if (url) {
     return (

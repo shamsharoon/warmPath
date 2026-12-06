@@ -4,6 +4,7 @@
 // the mock fixture instead (graph-mock.ts); with it off, nothing here invents
 // people.
 
+import type { CompanyQuery } from "./company";
 import { isMockData } from "./data-mode";
 import * as mock from "./graph-mock";
 
@@ -45,6 +46,9 @@ export type Search = {
   goal?: string;
   topic?: string;
   excluded: string[];
+  // Routes to anyone who works or worked there. The target is then the
+  // company itself, with id companyIdFor(company.name).
+  company?: CompanyQuery;
 };
 
 export type PersonAbout = {

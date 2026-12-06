@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { fetchPathResult } from "./actions";
 import { ChatPanel } from "./chat-panel";
 import { ArrowUp, Square, UserRound, Sparkles } from "lucide-react";
+import { companyIdFor } from "./company";
 import { setActiveMockData, setMockData, useMockData } from "./data-mode";
 import { findPaths, goals, networks, type PathResult, type Search } from "./graph";
 import { Landing } from "./landing";
@@ -141,7 +142,9 @@ function BottomComposer({
     setDraft("");
   }
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
+    // Sits in the graph stage, centered on it, so it stays in the middle of
+    // the graph when the side panel opens.
+    <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex justify-center px-4">
       <div className="pointer-events-auto flex w-full max-w-xl flex-col items-center gap-2.5">
         {examples.length > 0 ? (
           <div className="flex max-w-full flex-wrap justify-center gap-1.5 px-2 pb-1">
@@ -338,7 +341,13 @@ export function Workspace({ me }: { me: Me }) {
 
   const result = useLive
     ? pendingTarget
-      ? pendingResultFor(search, owner, liveResult, liveResult?.people[search.targetId!]?.name)
+      ? pendingResultFor(
+          search,
+          owner,
+          liveResult,
+          liveResult?.people[search.targetId!]?.name ??
+            (search.company && search.targetId === companyIdFor(search.company.name) ? search.company.name : undefined),
+        )
       : (liveResult ?? emptyResultFor(search, owner))
     : findPaths(search);
   // Saved LinkedIn photos first, and your own links for your avatar.
@@ -650,6 +659,21 @@ export function Workspace({ me }: { me: Me }) {
             }}
           />
           )}
+          {hasInteracted ? (
+            <BottomComposer
+              busy={agent.status !== "idle"}
+              examples={
+                mockData
+                  ? MOCK_EXAMPLES[search.networkId] ?? []
+                  : liveExamplesFor(result, search.networkId)
+              }
+              onSend={(message) => {
+                setJustSent(true);
+                void agent.send(message);
+              }}
+              onStop={() => void agent.cancel().catch(() => {})}
+            />
+          ) : null}
         </main>
 
         {/* Slides open and shut by animating its width; the stage reflows with it. */}
@@ -710,21 +734,6 @@ export function Workspace({ me }: { me: Me }) {
 
       </div>
       )}
-      {hasInteracted ? (
-        <BottomComposer
-          busy={agent.status !== "idle"}
-          examples={
-            mockData
-              ? MOCK_EXAMPLES[search.networkId] ?? []
-              : liveExamplesFor(result, search.networkId)
-          }
-          onSend={(message) => {
-            setJustSent(true);
-            void agent.send(message);
-          }}
-          onStop={() => void agent.cancel().catch(() => {})}
-        />
-      ) : null}
     </div>
   );
 }

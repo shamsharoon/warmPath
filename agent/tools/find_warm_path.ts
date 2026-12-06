@@ -8,9 +8,25 @@ import { signedInUser } from "../lib/me";
 // the body; the web UI reads `search` from the output to draw the routes.
 export default defineTool({
   description:
-    "Search the saved relationship graph for warm routes. Pass `target` for a named person, or `goal` to find people who fit a goal. Returns ranked routes with evidence for every hop, leads that still need verifying, and notes.",
+    "Search the saved relationship graph for warm routes. Pass `target` for a named person, `company` for routes to anyone who works or worked at a company, or `goal` to find people who fit a goal. Returns ranked routes with evidence for every hop, leads that still need verifying, and notes.",
   inputSchema: z.object({
     target: z.string().optional().describe("Name of the person to reach."),
+    company: z
+      .string()
+      .optional()
+      .describe("Name of a company or organization to reach, as the user said it, e.g. `RBC`. Use instead of target."),
+    companyDomain: z
+      .string()
+      .optional()
+      .describe("With company: its main website domain, e.g. `rbc.com`. Shown as its logo. Always pass it when you know it."),
+    companyThroughOthers: z
+      .boolean()
+      .default(false)
+      .describe("With company: also find routes through other people when the user already works or worked there. Only when the user asks for that."),
+    companyAliases: z
+      .array(z.string())
+      .default([])
+      .describe("With company: other names it goes by, e.g. `Royal Bank of Canada`. Leave out divisions; they match anyway."),
     goal: z
       .enum(["vector_database_teammate", "running_creator"])
       .optional()
@@ -28,7 +44,7 @@ export default defineTool({
       .default([])
       .describe("First names of connectors the user does not want to ask."),
   }),
-  async execute({ target, goal, topic, network, exclude }, ctx) {
+  async execute({ target, company, companyDomain, companyAliases, companyThroughOthers, goal, topic, network, exclude }, ctx) {
     // The header's "Mock data" toggle: answer from the mock fixture only.
     // Live routes start from the signed-in user.
     let findPaths: (search: Search) => PathResult | Promise<PathResult>;
@@ -47,16 +63,22 @@ export default defineTool({
       findPerson = (query) => live.findPerson(query, me.profileUrl);
     }
 
+    if (company && usesMockData(ctx)) {
+      throw new Error(
+        "Company search works on live data only. Say so and suggest turning off Mock data in the header.",
+      );
+    }
+
     let targetId: string | undefined;
-    if (target) {
+    if (target && !company) {
       const found = await findPerson(target);
       if (!found) {
         throw new Error(`No one named "${target}" in the saved graph.`);
       }
       targetId = found.id;
     }
-    if (!targetId && !goal) {
-      throw new Error("Pass a target or a goal.");
+    if (!targetId && !goal && !company) {
+      throw new Error("Pass a target, a company or a goal.");
     }
 
     const excluded: string[] = [];
@@ -73,6 +95,14 @@ export default defineTool({
       goal,
       topic,
       excluded,
+      company: company
+        ? {
+            name: company,
+            domain: companyDomain ?? null,
+            aliases: companyAliases,
+            throughOthers: companyThroughOthers,
+          }
+        : undefined,
     });
     // The UI has the people lookup already; keep the model's copy small.
     const { contacts: _contacts, ...rest } = result;
